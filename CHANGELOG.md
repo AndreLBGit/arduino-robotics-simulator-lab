@@ -2,6 +2,10 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 1.2.1
+
+- The public website counts page visits without cookies. It never sends a project. A copy on your own computer counts nothing.
+
 ## 1.2.0
 
 - A new home page. A robot runs a real sketch at the top, and the visitor changes its speed and its turn.

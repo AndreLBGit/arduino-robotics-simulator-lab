@@ -2,12 +2,17 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
-## Next version
+## 1.1.0
 
 - Four layouts: Learn, Build, Code and Canvas
 - Selection of many items with a frame, copy, paste, duplicate and move
 - Notes on the canvas and a small map
 - The list of parts is at the left side in the layouts Build and Canvas
+- Five robot challenges with a result and three stars: parking, line race, race track, maze and room cleaner
+- A share link that has the full project in it
+- LM35 temperature sensor
+- The app works on a public website. Then the browser saves the projects.
+- A guide for contributors
 
 ## 1.0.0
 

@@ -268,4 +268,4 @@ tests/        unit tests
 
 ## License
 
-[MIT](LICENSE). Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.
+[MIT](LICENSE). The heading font, Bricolage Grotesque, has the SIL Open Font License 1.1. Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.

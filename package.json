@@ -1,6 +1,6 @@
 {
   "name": "arduino-simulator",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Learn Arduino and robotics in the browser: a circuit editor, a virtual Uno, a debugger and 26 lessons.",
@@ -22,6 +22,7 @@
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check-sketches && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "6.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

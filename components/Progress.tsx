@@ -34,13 +34,14 @@ function useProgress(saved: Saved): Saved {
 }
 const isDone = (l: Lesson, p: Saved) => l.steps.every(s => p[l.id]?.done?.includes(s));
 
-export function StartButton({ lessons, saved }: { lessons: Lesson[]; saved: Saved }) {
+type StartProps = { lessons: Lesson[]; saved: Saved; look?: 'primary' | 'small' | 'onYellow' };
+export function StartButton({ lessons, saved, look = 'primary' }: StartProps) {
   const p = useProgress(saved),
     next = lessons.find(l => !isDone(l, p)) ?? lessons[0],
     fresh = !lessons.some(l => p[l.id]?.done?.length);
   return (
-    <Link className={styles.primary} href={`/lesson/${next.n}`}>
-      {fresh ? 'Start lesson 1' : `Continue: ${next.n}. ${next.title}`}
+    <Link className={styles[look]} href={`/lesson/${next.n}`} data-main-action={look === 'small' ? undefined : ''}>
+      {fresh ? 'Start lesson 1' : look === 'small' ? `Continue lesson ${next.n}` : `Continue: ${next.n}. ${next.title}`}
     </Link>
   );
 }

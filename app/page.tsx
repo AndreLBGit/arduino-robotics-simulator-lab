@@ -1,109 +1,481 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import ActionWatch from '@/components/home/ActionWatch';
+import Bench from '@/components/home/Bench';
+import Clip from '@/components/home/Clip';
+import Parts, { Part } from '@/components/home/Parts';
+import Race from '@/components/home/Race';
 import { Best, LessonRows, StartButton, type Saved } from '@/components/Progress';
-import { challenges, examples, lessons, LEVELS } from '@/lib/catalog';
-import { list } from '@/lib/server/store';
 import Questions from '@/components/Questions';
-import { OG, REPO } from '@/lib/site';
-import light from '@/docs/media/workbench-light.png';
-import dark from '@/docs/media/workbench-dark.png';
+import { carAt, challenges, examples, lessons, LEVELS, libraries, parts } from '@/lib/catalog';
+import AS from '@/lib/engine/index.js';
+import { bench, benchHtml } from '@/lib/home/draw.js';
+import { raceCode, RANGE, START } from '@/lib/home/race.js';
+import { list } from '@/lib/server/store';
+import { REPO } from '@/lib/site';
+import '@/lib/ui/editor.js';
+import real from '@/docs/media/build-for-real.png';
+import canvas from '@/docs/media/canvas.png';
+import pkg from '@/package.json';
 import styles from './home.module.css';
 
-export const metadata: Metadata = { alternates: { canonical: '/' }, openGraph: { ...OG, url: '/' } };
 export const dynamic = 'force-dynamic'; // The progress comes from the data folder.
 
-export default async function Home() {
-  const saved = ((await list()).progress?.v ?? {}) as Saved;
+const PATHS = '<path class="old" data-k="old"/><path class="trail" data-k="t"/>';
+const track = AS.world.svg('track') + PATHS + carAt('track');
+const circuit = bench(true);
+const LEVEL_PART: Record<string, string> = { 1: 'led', 2: 'pot', 3: 'servo', 4: 'seg7' };
+const FIRST = `${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`;
+
+/** A jumper wire between two sections. It draws itself with the scroll. from and to are per cent of the width. */
+function Wire({ color, from, to }: { color: string; from: number; to: number }) {
+  const [a, b] = [from, to].map(n => n * 12.88);
   return (
-    <div className={styles.page}>
+    <svg className={styles.wire} viewBox="0 0 1288 150" aria-hidden="true">
+      <path pathLength="1" d={`M${a} 12C${a} 105 ${b} 45 ${b} 138`} stroke={color} />
+      <circle cx={a} cy="12" />
+      <circle cx={b} cy="138" />
+    </svg>
+  );
+}
+
+export default async function Home() {
+  const saved = ((await list()).progress?.v ?? {}) as Saved,
+    start = { lessons, saved };
+  return (
+    <div className={styles.page} data-page="">
+      <a className={styles.skip} href="#lessons">
+        Go to the lessons
+      </a>
+      <svg className={styles.defs} width="0" height="0" aria-hidden="true">
+        <defs dangerouslySetInnerHTML={{ __html: AS.viewDefs() }} />
+      </svg>
       <header className={styles.top}>
-        <span className={styles.brand}>
-          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#0b7a83" />
-            <path d="M12 20v-7a4 4 0 0 1 8 0v7z" fill="#f2b705" />
-            <path d="M13.500 20v5M18.500 20v5" stroke="#fff" strokeWidth="2" />
-          </svg>
-          Arduino Uno simulator
-        </span>
-        <nav aria-label="Page">
-          <a href="#lessons">Lessons</a>
-          <a href="#challenges">Challenges</a>
-          <a className={styles.wide} href="#examples">
-            Examples
+        <div className={styles.in}>
+          <a className={styles.brand} href="#race">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+              <rect width="32" height="32" rx="7" fill="#0b7a83" />
+              <path d="M12 20v-7a4 4 0 0 1 8 0v7z" fill="#f2b705" />
+              <path d="M13.500 20v5M18.500 20v5" stroke="#fff" strokeWidth="2" />
+            </svg>
+            <span>Arduino Uno simulator</span>
           </a>
-          <a href={REPO}>GitHub</a>
-        </nav>
+          <nav aria-label="Page">
+            <a href="#build">Features</a>
+            <a href="#lessons">Lessons</a>
+            <a href="#challenges">Challenges</a>
+            <a href="#support">Support</a>
+            <a href={REPO}>GitHub</a>
+          </nav>
+          <span className={styles.topAction}>
+            <StartButton {...start} look="small" />
+          </span>
+        </div>
       </header>
+
       <main>
-        <section className={styles.hero}>
-          <h1>Learn Arduino and robotics without a board</h1>
-          <p>
-            A free online Arduino simulator for students. Connect parts, write the sketch and run it. When it works,
-            build the same circuit with a real Uno.
-          </p>
-          <div className={styles.actions}>
-            <StartButton lessons={lessons} saved={saved} />
-            <Link className={styles.second} href="/project/new">
-              Build freely
-            </Link>
-          </div>
-          <picture className={styles.shot}>
-            <Image
-              className={styles.light}
-              src={light}
-              alt="The workbench with lesson steps, a breadboard circuit on an Arduino Uno, the sketch and the plotter"
-              priority
-              sizes="(max-width: 1180px) 100vw, 1120px"
-            />
-            <Image className={styles.dark} src={dark} alt="" priority sizes="(max-width: 1180px) 100vw, 1120px" />
-          </picture>
-        </section>
-        <section id="lessons" className={styles.block}>
-          <h2>{lessons.length} lessons, from one LED to a robot</h2>
-          {Object.entries(LEVELS).map(([lv, name]) => (
-            <div className={styles.level} key={lv}>
-              <h3>{name}</h3>
-              <LessonRows saved={saved} lessons={lessons.filter(l => l.level === +lv)} />
+        <section id="race" className={styles.hero}>
+          <div className={styles.in}>
+            <div className={styles.pitch}>
+              <h1>
+                <span>Learn robotics.</span> <span>No robot needed.</span>
+              </h1>
+              <p>A free Arduino Uno simulator in your browser. Build circuits, write real code and race a robot.</p>
+              <div className={styles.actions}>
+                <StartButton {...start} />
+                <Link className={styles.second} href="/project/new">
+                  Build freely
+                </Link>
+              </div>
+              <p className={styles.small}>Free. No account. Nothing to install.</p>
             </div>
-          ))}
+            <Race picture={track} sketch={raceCode(START)} start={START} range={RANGE} />
+          </div>
         </section>
-        <section id="challenges" className={styles.block}>
-          <h2>Robot challenges</h2>
-          <p className={styles.lead}>
-            Write the code, drive to the goal and win three stars. Then send a link to a friend.
+
+        <nav className={styles.verbs} aria-label="Features">
+          <p className={styles.in}>
+            In the lab you <a href="#build">build a circuit</a>, <a href="#write">write code</a>,{' '}
+            <a href="#faults">find faults</a>, <a href="#inside">measure signals</a>,{' '}
+            <a href="#lessons">learn step by step</a>, <a href="#challenges">race a robot</a>,{' '}
+            <a href="#share">share your project</a> and <a href="#real">build it for real</a>.
           </p>
-          <ul className={styles.challenges}>
-            {challenges.map(c => (
-              <li key={c.id}>
-                <Link href={`/challenge/${c.slug}`}>
-                  <svg viewBox="-2 -2 204 154" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.picture }} />
-                  <strong>{c.title}</strong>
-                  <span>{c.about}</span>
-                  <Best id={c.id} unit={c.unit} saved={saved} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+        </nav>
+
+        <Wire color="#cf2e24" from={14} to={72} />
+        <div className={styles.in}>
+          <Bench circuit={benchHtml(circuit)} code={AS.highlight(circuit.code.trimEnd()).split('\n')} />
+        </div>
+
+        <section className={styles.ask}>
+          <div className={styles.in}>
+            <h2>You saw how it works. Now make your first LED blink.</h2>
+            <div>
+              <StartButton {...start} />
+              <p className={styles.small}>
+                Lesson 1 needs {lessons[0].minutes === 5 ? 'five' : lessons[0].minutes} minutes.
+              </p>
+            </div>
+          </div>
         </section>
+
+        <section id="inside" className={styles.block}>
+          <div className={styles.in}>
+            <h2>See what happens inside</h2>
+            <div className={styles.inside}>
+              <div>
+                <Clip
+                  name="debug"
+                  alt="The sketch stops at a line after a button press. The Variables tab shows the values."
+                />
+                <h3>Stop at any line</h3>
+                <p>Click a line number to stop there. Then do one line at a time and read each variable.</p>
+              </div>
+              <div>
+                <Clip name="explain" alt="Cards explain pin 3, the chip, the USB port and the 5V port of the Uno" />
+                <h3>Point at a pin to learn what it does</h3>
+                <p>A card explains each pin, hole and part. It also shows the voltage at this moment.</p>
+              </div>
+              <div>
+                <Clip
+                  name="signal"
+                  alt="The plotter draws the voltage of a knob while it turns, and an LED changes its brightness"
+                />
+                <h3>Look at a signal</h3>
+                <p>The plotter and the pin scope draw each signal. Slow the time down to 1/1000 to see one pulse.</p>
+              </div>
+              <div>
+                <Image
+                  className={styles.still}
+                  src={canvas}
+                  alt="The Canvas layout: the parts are at the left, two parts are selected, and a note explains the sensor"
+                  sizes="(max-width: 860px) 100vw, 720px"
+                />
+                <h3>Plan a large circuit</h3>
+                <p>The Canvas layout has space for many parts. Select, copy and move them together, and add notes.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Wire color="#f0c419" from={70} to={24} />
+        <section id="lessons" className={styles.block}>
+          <div className={styles.in}>
+            <h2>{lessons.length} lessons, from one LED to a robot</h2>
+            <p className={styles.lead}>
+              Each lesson adds one new idea. A step gets a tick when your circuit and your sketch work. Your own
+              solution is correct too.
+            </p>
+            {Object.entries(LEVELS).map(([lv, name]) => {
+              const set = lessons.filter(l => l.level === +lv);
+              return (
+                <div className={styles.level} key={lv}>
+                  <div className={styles.levelHead}>
+                    {LEVEL_PART[lv] ? (
+                      <Part kind={LEVEL_PART[lv]} />
+                    ) : (
+                      <svg
+                        viewBox="-10 -10 20 20"
+                        width="110"
+                        height="110"
+                        aria-hidden="true"
+                        dangerouslySetInnerHTML={{ __html: AS.world.car }}
+                      />
+                    )}
+                    <h3>{name}</h3>
+                    <p>
+                      {set.length} lessons, {set.reduce((n, l) => n + l.minutes, 0)} minutes
+                    </p>
+                  </div>
+                  <LessonRows saved={saved} lessons={set} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <Wire color="#2e9b4a" from={22} to={80} />
+        <section id="challenges" className={styles.block}>
+          <div className={styles.in}>
+            <h2>Five robot challenges</h2>
+            <p className={styles.lead}>Write the code, drive to the goal and win up to three stars.</p>
+            <ul className={styles.challenges}>
+              {challenges.map(c => (
+                <li key={c.id}>
+                  <Link href={`/challenge/${c.slug}`}>
+                    <svg viewBox="-2 -2 204 154" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.picture }} />
+                    <strong>{c.title}</strong>
+                    <span>{c.about}</span>
+                    <span className={styles.goal}>{c.goal}</span>
+                    <Best id={c.id} unit={c.unit} saved={saved} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link className={styles.second} href={`/challenge/${challenges[0].slug}`}>
+              Try the first challenge
+            </Link>
+            <div id="share" className={styles.share}>
+              <div>
+                <h3>Send a challenge to a friend</h3>
+                <p>A link to a challenge shows this card in a chat. Your friend clicks it and starts at once.</p>
+                <p>
+                  A project link has the full circuit and the sketch in it. Your friend gets a separate copy. No server
+                  keeps your project.
+                </p>
+              </div>
+              <Link href="/challenge/maze" className={styles.card}>
+                <Image
+                  src="/og/challenge-maze.png"
+                  alt="The link card of the maze challenge, with the robot at its start"
+                  width={1200}
+                  height={630}
+                  sizes="(max-width: 860px) 100vw, 480px"
+                />
+                <span>
+                  <strong>Robot challenge: Maze</strong>
+                  arduino-robotics-simulator-lab.vercel.app
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
         <section id="examples" className={styles.block}>
-          <h2>Complete projects to open and change</h2>
-          <ul className={styles.examples}>
-            {examples.map(x => (
-              <li key={x.id}>
-                <Link href={`/example/${x.id}`}>
-                  <strong>{x.title}</strong>
-                  <span>{x.about}</span>
-                </Link>
+          <div className={styles.in}>
+            <h2>{examples.length === 8 ? 'Eight' : examples.length} complete projects to open and change</h2>
+            <ul className={styles.examples}>
+              {[...examples]
+                .sort((a, b) => +(b.id === 'weather') - +(a.id === 'weather'))
+                .map(x => (
+                  <li key={x.id}>
+                    <Link href={`/example/${x.id}`}>
+                      <Image
+                        src={`/cards/example-${x.id}.png`}
+                        alt=""
+                        width={960}
+                        height={600}
+                        sizes={
+                          x.id === 'weather' ? '(max-width: 860px) 100vw, 620px' : '(max-width: 860px) 120px, 300px'
+                        }
+                      />
+                      <div>
+                        <strong>{x.title}</strong>
+                        <span>{x.about}</span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              <li>
+                <div className={styles.empty}>
+                  <strong>Or start with an empty board</strong>
+                  <Link className={styles.second} href="/project/new">
+                    Build freely
+                  </Link>
+                </div>
               </li>
-            ))}
-          </ul>
+            </ul>
+          </div>
         </section>
-        <Questions />
+
+        <section id="real" className={styles.real}>
+          <div className={styles.in}>
+            <div>
+              <h2>When it works, build it with a real Uno</h2>
+              <ul>
+                <li>The app makes a list of the parts that you need.</li>
+                <li>It lists each connection, wire by wire, with a box to mark.</li>
+                <li>It checks the project for dangerous faults first.</li>
+                <li>You get the .ino file for the Arduino IDE.</li>
+              </ul>
+              <p>The simulator helps you learn. Always test on the real board too.</p>
+              <Link className={styles.onTeal} href="/example/weather">
+                Open the weather station
+              </Link>
+            </div>
+            <Image
+              src={real}
+              alt="A list of the parts and connections for a real weather station"
+              sizes="(max-width: 860px) 100vw, 760px"
+            />
+          </div>
+        </section>
+
+        <section id="support" className={styles.block}>
+          <div className={styles.in}>
+            <h2>What the simulator supports</h2>
+            <h3>{parts.length} parts that work now</h3>
+            <Parts>
+              <h4>Do you miss a part?</h4>
+              <p>Add it. The guide shows each step, and the LM35 sensor is a small example.</p>
+              <a className={styles.second} href={`${REPO}/blob/main/CONTRIBUTING.md`}>
+                Add a part
+              </a>
+            </Parts>
+            <div className={styles.sheet}>
+              <div>
+                <h3>Data sheet</h3>
+                <dl>
+                  <div>
+                    <dt>Board</dt>
+                    <dd>Arduino Uno R3. The virtual Uno counts time in microseconds.</dd>
+                  </div>
+                  <div>
+                    <dt>Language</dt>
+                    <dd>
+                      C++ sketches with setup() and loop(). Classes and interrupts work. An int has 16 bits, as on the
+                      Uno.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Libraries</dt>
+                    <dd>
+                      <code>{libraries.join(', ')}</code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Tools</dt>
+                    <dd>
+                      Serial Monitor, plotter, pin scope, voltmeter, breakpoints, a variable view and slow motion to
+                      1/1000 speed.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Editor</dt>
+                    <dd>Four layouts, undo, copy and paste, notes, a small map, and a light and a dark theme.</dd>
+                  </div>
+                  <div>
+                    <dt>Browser</dt>
+                    <dd>Tests run in Google Chrome. Other new browsers can work, but there is no test for them.</dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>The lab works with a finger. A computer with a mouse is easier for wires.</dd>
+                  </div>
+                  <div>
+                    <dt>Without internet</dt>
+                    <dd>
+                      Run it on your own computer with Node.js 24.{' '}
+                      <a href={`${REPO}#start-on-your-own-computer`}>Install steps</a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Your data</dt>
+                    <dd>Your projects stay in your browser. There is no account.</dd>
+                  </div>
+                  <div>
+                    <dt>Price and licence</dt>
+                    <dd>
+                      Free and open source. <a href={`${REPO}/blob/main/LICENSE`}>MIT licence</a>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <div>
+                <h3>Not available yet</h3>
+                <ul>
+                  <li>Upload to a real board from the app</li>
+                  <li>A multimeter with probes and an oscilloscope</li>
+                  <li>
+                    More parts. The <a href={`${REPO}/blob/main/docs/CATALOGUE.md`}>plan</a> has more than 100.
+                  </li>
+                  <li>
+                    C++ templates, lambdas, <code>new</code> and <code>delete</code>, inheritance,{' '}
+                    <code>long long</code>, exceptions and registers such as <code>PORTB</code>
+                  </li>
+                  <li>Raspberry Pi</li>
+                </ul>
+                <h3>Where to get help</h3>
+                <ul>
+                  <li>
+                    <a href="#questions">Read the questions on this page</a>
+                  </li>
+                  <li>
+                    <a href={`${REPO}/issues/new/choose`}>Report an error or send an idea</a>
+                  </li>
+                  <li>
+                    <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>Read the guide for contributors</a>
+                  </li>
+                  <li>
+                    <a href={FIRST}>Find a small first task</a>
+                  </li>
+                </ul>
+                <p className={styles.small}>
+                  This is an open source project without a support team. An answer can take some time.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Wire color="#2a62c9" from={78} to={30} />
+        <section id="start" className={styles.block}>
+          <div className={styles.in}>
+            <h2>Where do you start?</h2>
+            <ul className={styles.who}>
+              <li>
+                <h3>You are a student</h3>
+                <p>Start with lesson 1. You need no board and no experience with code.</p>
+                <StartButton {...start} />
+              </li>
+              <li>
+                <h3>You are a parent or a teacher</h3>
+                <p>Look at the {lessons.length} lessons. All of them are free, and nothing needs an install.</p>
+                <a className={styles.second} href="#lessons">
+                  See the lessons
+                </a>
+              </li>
+              <li>
+                <h3>You write software</h3>
+                <p>
+                  Add a part, a lesson or a correction. You can also <a href={REPO}>star the project on GitHub</a>.
+                </p>
+                <a className={styles.second} href={`${REPO}/blob/main/CONTRIBUTING.md`}>
+                  Help to build it
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <div className={styles.in}>
+          <Questions />
+        </div>
+
+        <section className={styles.last}>
+          <svg className={styles.cable} viewBox="-110 -10 220 20" aria-hidden="true">
+            <path d="M-110 0H110" stroke="#1b2023" strokeWidth="2.400" />
+            <g dangerouslySetInnerHTML={{ __html: AS.world.car }} />
+          </svg>
+          <div className={styles.in}>
+            <h2>Your first LED blinks in five minutes.</h2>
+            <div>
+              <StartButton {...start} look="onYellow" />
+              <Link href="/project/new">Or build freely</Link>
+            </div>
+          </div>
+        </section>
       </main>
+
       <footer className={styles.foot}>
-        <p>Free and open source. Your projects stay in your browser or on your computer.</p>
+        <div className={styles.in}>
+          <p>
+            Free and open source under the MIT licence. Your projects stay in your browser.
+            <br />
+            Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.
+          </p>
+          <nav aria-label="Project">
+            <a href={REPO}>GitHub</a>
+            <a href={`${REPO}/issues/new/choose`}>Report an error</a>
+            <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>Help to build it</a>
+            <a href={`${REPO}/blob/main/CHANGELOG.md`}>Version {pkg.version}</a>
+          </nav>
+        </div>
       </footer>
+      <div className={styles.bar}>
+        <StartButton {...start} look="small" />
+      </div>
+      <ActionWatch />
     </div>
   );
 }

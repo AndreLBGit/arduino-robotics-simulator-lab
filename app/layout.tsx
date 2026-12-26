@@ -1,17 +1,31 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
-import { NAME, OG, SITE } from '@/lib/site';
+import { card, NAME, SITE } from '@/lib/site';
 import './lab.css';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: { default: 'Free Arduino simulator online: learn robotics and code', template: '%s | Arduino Uno simulator' },
+// The font of the headings on the home page and on the link cards. It comes from an npm package, so a build needs no other download.
+const display = localFont({
+  src: '../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2',
+  weight: '200 800',
+  variable: '--display',
+  display: 'swap'
+});
+
+const home = card({
+  path: '/',
+  file: 'home',
+  title: 'Free Arduino simulator online: learn robotics and code',
   description:
     'Learn Arduino and robotics in your browser, with no board. Build circuits, write real code and race a robot. 26 free lessons for students. No account.',
+  alt: 'A yellow robot follows the USB cable of an Arduino Uno. Text: Learn robotics. No robot needed.'
+});
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  ...home,
+  title: { default: home.title, template: '%s | Arduino Uno simulator' },
   applicationName: NAME,
-  category: 'education',
-  openGraph: OG,
-  twitter: { card: 'summary_large_image' }
+  category: 'education'
 };
 export const viewport: Viewport = {
   width: 'device-width',
@@ -28,7 +42,7 @@ const theme =
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={display.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>

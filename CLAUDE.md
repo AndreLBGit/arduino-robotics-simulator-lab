@@ -7,9 +7,10 @@ A local-first Next.js app. A learner makes a circuit, writes a sketch, runs it a
 2. Before a commit, run `npm run verify` one time. It must pass.
 3. Ask the user before a download that is not an npm package.
 4. Ask the user before each upload to a real board.
-5. Git: commit after each green task. Do not send commits to GitHub. The user does this.
+5. Git: commit after each green task on the branch `staging`. Do not send commits to GitHub. The user does this.
 6. Add an npm dependency only with a reason in `docs/DECISIONS.md`.
 7. Update `docs/STATUS.md` in the same commit as the work.
+8. `main` has stable versions only. For a new version, change `CHANGELOG.md` and the version in `package.json`, merge `staging` into `main` and add a tag such as `v1.1.0`. The tag makes the GitHub release.
 
 ## Writing rule
 All UI text, comments, README and docs use ASD-STE100 Simplified Technical English:

@@ -216,6 +216,20 @@ These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/ST
 
 You can report an error or propose a project in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
 
+| Branch | Content |
+|---|---|
+| `main` | The stable version. Students use this branch. Each version has a [release](https://github.com/arbindpd96/arduino-robotics-simulator-lab/releases). |
+| `staging` | New work for the next version |
+
+To change the code:
+
+1. Make a fork of the project on GitHub.
+2. Make your branch from `staging`.
+3. Change the code. Then run `npm run verify`.
+4. Open a pull request to `staging`.
+
+The [status](docs/STATUS.md) shows the open tasks. The [list of parts](docs/CATALOGUE.md) and the [list of lessons](docs/COURSE.md) are good for a first change.
+
 | Command | Function |
 |---|---|
 | `npm run dev` | Starts the app |

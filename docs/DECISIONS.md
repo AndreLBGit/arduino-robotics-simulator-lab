@@ -18,3 +18,9 @@ One short record for each decision.
 
 - **Decision:** the race and the circuit on the home page use `lib/engine`, not a film.
 - **Reason:** the visitor sees what the product does. `tests/home.test.js` checks each result that the page describes.
+
+## 4. Visit counter from `@vercel/analytics` (26 Dec 2026)
+
+- **Decision:** the public website uses Vercel Web Analytics. The layout adds it only in a build on Vercel.
+- **Reason:** the author wants to know which pages people use and where they come from. This tool needs no cookies and no server of our own.
+- **Privacy:** `lib/visits.js` removes the text after `#` and `?`, and the project name. A shared link has the full project there.

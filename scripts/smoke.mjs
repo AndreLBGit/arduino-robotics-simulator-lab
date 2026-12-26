@@ -227,6 +227,11 @@ const tests = {
       head.url && head.image && head.card === 'summary_large_image' && head.data === 2,
       'the search data is not complete'
     );
+    if (!online)
+      ok(
+        !(await t.page.locator('script[src*="insights"], script[src*="vercel-scripts"]').count()),
+        'a local copy counts visits'
+      );
     for (const [path, text] of [
       ['/robots.txt', 'Sitemap: https://'],
       ['/sitemap.xml', '/challenge/maze']

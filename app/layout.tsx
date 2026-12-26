@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import Visits from '@/components/Visits';
 import { card, NAME, SITE } from '@/lib/site';
 import './lab.css';
 
@@ -48,6 +49,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        {/* Vercel sets VERCEL in its build. A copy on your own computer counts nothing. */}
+        {process.env.VERCEL && <Visits />}
         <noscript>This page needs JavaScript.</noscript>
       </body>
     </html>

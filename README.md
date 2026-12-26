@@ -29,6 +29,8 @@ No install and no account. It is free.
 
 The website saves your projects in your browser only. To keep a copy, click **File**, then **Save file** or **Share with a link**.
 
+The website counts page visits with Vercel Web Analytics. It uses no cookies, and it never sends your project. A copy on your own computer counts nothing.
+
 ## Start on your own computer
 
 This part is optional. Use it if you want to work without internet or change the code. Do these steps one time.

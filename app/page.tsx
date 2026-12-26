@@ -361,7 +361,10 @@ export default async function Home() {
                   </div>
                   <div>
                     <dt>Your data</dt>
-                    <dd>Your projects stay in your browser. There is no account.</dd>
+                    <dd>
+                      Your projects stay in your browser. There is no account. This website counts page visits without
+                      cookies.
+                    </dd>
                   </div>
                   <div>
                     <dt>Price and licence</dt>

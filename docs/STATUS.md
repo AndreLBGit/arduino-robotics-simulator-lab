@@ -26,6 +26,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Public website: the server refuses its API, and the browser saves (`lib/ui/sync.js`)
 - [x] `CONTRIBUTING.md`, issue forms, first tasks on GitHub
 - [x] Home page as a lab bench (`app/page.tsx`, `components/home/`, `lib/home/`), link cards (`scripts/cards.mjs`)
+- [x] Visit counter of the public website (`components/Visits.tsx`, `lib/visits.js`)
 - [x] Website on Vercel, search data (`lib/site.ts`, `app/sitemap.ts`, `app/robots.ts`, `components/Questions.tsx`)
 
 ## M2. Part platform and P1 catalogue
@@ -58,4 +59,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-26 Dec 2026: format, lint, typecheck, 375 unit tests, 115 sketches and the build. 7 browser tests.
+26 Dec 2026: format, lint, typecheck, 377 unit tests, 115 sketches and the build. 7 browser tests.

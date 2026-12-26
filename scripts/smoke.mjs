@@ -19,7 +19,7 @@ async function open(url, options) {
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   await page.goto(URL0 + url);
-  if (/lesson|example|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
+  if (/lesson|example|challenge|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
   await page.waitForTimeout(300);
   const at = (x, y) =>
     page.evaluate(
@@ -184,6 +184,29 @@ const tests = {
     await page.keyboard.press(mod + '+a');
     await page.keyboard.press('Delete');
     ok((await state()).parts === 1, 'only the Uno must stay');
+    return t;
+  },
+  async 'challenge: run, stars and a share link'() {
+    const t = await open('/challenge/race', { viewport: { width: 1280, height: 860 } }),
+      { page } = t;
+    ok((await page.locator('.result').innerText()).includes('Ready'), 'the challenge is not ready');
+    await page.getByRole('button', { name: 'Show me one answer' }).click();
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.editor.setCode(A.editor.code + '\n// my own code\n');
+      A.syncCode();
+      A.sim.speed = 5;
+    });
+    await page.locator('.run').click();
+    await page.locator('.result.won').waitFor({ timeout: 25000 });
+    ok((await page.locator('.result .stars').getAttribute('aria-label')) === '2 stars', 'the result is not 2 stars');
+    ok(await page.getByText('Your best result:').isVisible(), 'the best result does not show');
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    const link = await page.getByLabel('Link to this project').inputValue();
+    const u = await open(link.replace(/^https?:\/\/[^/]+/, ''), { viewport: { width: 1280, height: 860 } });
+    ok(await u.page.evaluate(() => window.AS.app.editor.code.includes('// my own code')), 'the copy has no sketch');
+    ok(!u.page.url().includes('#'), 'the address still has the project');
+    t.errors.push(...u.errors);
     return t;
   },
   async 'home page'() {

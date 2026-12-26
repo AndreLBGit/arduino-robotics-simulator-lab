@@ -19,6 +19,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
     (async () => {
       const { default: AS } = await import('@/lib/ui/index.js');
       await AS.sync.pull();
+      const shared = curOf(location.pathname)?.id === 'new' ? await AS.readShared(location.hash) : undefined;
       if (!live) return;
       Object.assign(window, { AS }); // for the browser console and the tests
       const onOpen = (cur: Cur, title: string) => {
@@ -27,7 +28,12 @@ export default function Workbench({ children }: { children: ReactNode }) {
         if (location.pathname !== to)
           history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
       };
-      app.current = AS.app = new AS.App({ cur: curOf(location.pathname), onOpen, home: () => router.push('/') });
+      app.current = AS.app = new AS.App({
+        cur: curOf(location.pathname),
+        shared,
+        onOpen,
+        home: () => router.push('/')
+      });
     })().catch(e => {
       console.error(e);
       if (live) setError('The workbench did not start. Load the page again.');

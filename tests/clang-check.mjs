@@ -12,6 +12,10 @@ for (const l of AS.lessons) {
   if (l.challenge && l.challenge.sol) add(l.id + ' challenge', l.challenge.sol());
 }
 for (const e of AS.examples) add('example ' + e.id, e.make());
+for (const c of AS.challenges) {
+  add(c.id + ' start', c.start());
+  add(c.id + ' answer', c.solution());
+}
 
 if (!(await compiler())) {
   console.log('No C++ compiler here. The check did not run.');

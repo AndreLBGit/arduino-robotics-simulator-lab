@@ -191,6 +191,83 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lead {
+  margin: 0 0 18px;
+  color: var(--ink2);
+}
+.challenges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 22px 20px;
+}
+.challenges a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.challenges a:hover strong {
+  text-decoration: underline;
+}
+.challenges a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.challenges svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 9px;
+  border-radius: 8px;
+}
+.challenges strong,
+.challenges span {
+  display: block;
+}
+.challenges span {
+  margin-top: 3px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.challenges .best {
+  color: var(--good);
+  font-weight: 600;
+}
+.challenges :global(.wall) {
+  fill: #6d787c;
+}
+.challenges :global(.floor) {
+  fill: #f2f0e8;
+}
+.challenges :global(.gridl) {
+  fill: none;
+  stroke: #dfdccf;
+  stroke-width: 0.4;
+}
+.challenges :global(.track) {
+  fill: none;
+  stroke: #16191b;
+  stroke-width: 2.4;
+}
+.challenges :global(.box) {
+  fill: #b98a58;
+  stroke: #7d5a33;
+  stroke-width: 0.6;
+}
+.challenges :global(.goal) {
+  fill: #2f9e58;
+  fill-opacity: 0.32;
+  stroke: #1d7340;
+  stroke-width: 0.8;
+}
+.challenges :global(.dirt) {
+  fill: none;
+  stroke: #a08a62;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
 .examples {
   list-style: none;
   margin: 0;

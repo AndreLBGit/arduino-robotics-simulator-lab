@@ -290,6 +290,25 @@ const jobs = {
       { fps: 12 }
     );
   },
+  async challenge() {
+    const page = await open('/challenge/maze', { width: 1200, height: 760 });
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.replace(A.learn.game.c.solution());
+      A.sim.speed = 2.5;
+    });
+    await film(
+      page,
+      'challenge',
+      async h => {
+        await page.waitForTimeout(400);
+        await h.button('Run');
+        await h.move([700, 60], 400);
+        await page.waitForTimeout(11200);
+      },
+      { fps: 10 }
+    );
+  },
   async canvas() {
     const page = await open('/example/weather', { scale: 1.5 });
     await page.evaluate(() => {

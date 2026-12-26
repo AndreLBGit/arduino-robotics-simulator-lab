@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import type { Lesson } from '@/lib/catalog';
 import styles from '@/app/home.module.css';
 
-export type Saved = Record<string, { done?: string[] }>;
+export type Saved = Record<string, { done?: string[]; best?: number; stars?: number }>;
 
 const KEY = 'as.progress';
 const listen = (fn: () => void) => {
@@ -42,6 +42,17 @@ export function StartButton({ lessons, saved }: { lessons: Lesson[]; saved: Save
     <Link className={styles.primary} href={`/lesson/${next.n}`}>
       {fresh ? 'Start lesson 1' : `Continue: ${next.n}. ${next.title}`}
     </Link>
+  );
+}
+
+/** The best result of a robot challenge. */
+export function Best({ id, unit, saved }: { id: string; unit: string; saved: Saved }) {
+  const p = useProgress(saved)[id];
+  if (!p?.best || !p.stars) return null;
+  return (
+    <span className={styles.best}>
+      Your best: {unit === '%' ? `${Math.floor(p.best)} %` : `${p.best.toFixed(1)} s`}, {p.stars} of 3 stars
+    </span>
   );
 }
 

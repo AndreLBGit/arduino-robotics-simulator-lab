@@ -4,6 +4,7 @@ import { PROJECT_ID } from '@/lib/routes';
 
 export const metadata: Metadata = { title: 'My project' };
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params; if (!PROJECT_ID.test(id)) notFound();
+  const { id } = await params;
+  if (!PROJECT_ID.test(id)) notFound();
   return null;
 }

@@ -3,15 +3,23 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Arduino Uno simulator: a Next.js app with lessons, a circuit editor and a C++ check on the server.",
+  "description": "Learn Arduino and robotics in the browser: a circuit editor, a virtual Uno, a debugger and 26 lessons.",
+  "license": "MIT",
+  "repository": "github:arbindpd96/arduino-robotics-simulator-lab",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start -H localhost",
-    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "node tests/run.mjs",
-    "test:e2e": "playwright test",
-    "check-sketches": "node tests/clang-check.mjs"
+    "check-sketches": "node tests/clang-check.mjs",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check-sketches && npm run build"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -23,6 +31,9 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
     "typescript": "5.9.3"
   }
 }

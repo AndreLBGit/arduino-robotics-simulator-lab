@@ -6,11 +6,14 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Next.js 16, ES modules, server routes, projects in the `data` folder
 - [x] arduino-cli and AVR core on the laptop
 - [x] Git author and credential helper for `arbindpd96`
-- [ ] Prettier and ESLint, format pass as one commit
-- [ ] `cppCheck.ts` works with `clang++` and `g++`
-- [ ] Home page, 404 page, error pages
+- [x] Prettier and ESLint, one format pass
+- [x] `cppCheck.ts` works with `clang++` and `g++`
+- [x] Home page, 404 page, error page
+- [x] README with pictures and animations (`scripts/media.mjs`)
+- [ ] `app/global-error.tsx`, no line longer than 160 characters
 - [ ] Playwright: `api` and `chromium` projects, smoke test
-- [ ] CI file, licence, skills `add-part` and `add-lesson`
+- [x] CI file and licence
+- [ ] Skills `add-part` and `add-lesson`
 - [ ] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
 
 ## M1. Workbench
@@ -44,5 +47,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 ## M8. Release
 - [ ] P3 parts, README media, final review
 
+## Later
+- [ ] Raspberry Pi
+
 ## Last green run
-26 Dec 2026: typecheck, 331 unit tests and the build passed on the runner.
+26 Dec 2026: format, lint, typecheck, 331 unit tests, 105 sketches and the build.

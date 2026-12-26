@@ -1,78 +1,157 @@
-# Arduino Uno simulator
+<div align="center">
 
-Write a sketch, connect parts to an Arduino Uno, run it and find the errors. Then build the same circuit with real parts.
+# Arduino robotics simulator lab
+
+**Learn Arduino and robotics in your browser. You do not need a board.**
+
+Connect the parts, write the sketch, run it and find the errors.<br>
+When it works, build the same circuit with a real Uno.
+
+[Start](#start) · [Lessons](#lessons) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [What comes next](#what-comes-next)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
+  <img src="docs/media/workbench-light.png" alt="A weather station: a DHT11 sensor and an LCD on an Arduino Uno, with the sketch and the plotter" width="100%">
+</picture>
+
+</div>
 
 ## Start
 
-1. Double-click `index.html`. It opens in your browser.
-2. Click **Start lesson 1**.
+You need [Node.js 24](https://nodejs.org) and a browser.
 
-You do not install anything. It works without the internet. The browser saves your projects.
+```bash
+git clone https://github.com/arbindpd96/arduino-robotics-simulator-lab.git
+cd arduino-robotics-simulator-lab
+npm install
+npm run dev
+```
 
-## Learn
+Open **http://localhost:3000** and click **Start lesson 1**.
 
-There are 26 lessons in 5 levels. Do them in order. Each step gets a green tick when your circuit and sketch work.
+The app runs on your computer. It has no account and no tracking. Your projects stay in the `data` folder.
 
-The board shows you what to do:
+## See it work
 
-- **This step** has only the parts and wires that you need now.
-- Drag a part near its marked place. It moves into the correct holes.
-- Drag from the **Start** mark to the **End** mark to make a wire.
-- Click **Show me** to see the movement.
-- A red mark shows a wrong wire. Click **Remove it**.
-- In a challenge, click **Show me where** if you need the marks.
+### Build a circuit with a guide
 
-You can use other holes. The marks then follow your circuit.
+Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
 
-| Level | You learn |
+![A mouse drags an LED, a resistor and two wires to their marks. The LED blinks.](docs/media/guided-wiring.gif)
+
+### Find an error in your sketch
+
+Click a line number to stop there. Press the button on the breadboard. Then do one line at a time and read each variable.
+
+![The sketch stops at a line after a button press. The Variables tab shows the values.](docs/media/debug.gif)
+
+### Program a robot
+
+The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
+
+![A robot car follows a black line in the robot area](docs/media/robot.gif)
+
+### Build it for real
+
+The app makes a parts list, a list of each connection and a safety check. You also get the `.ino` file for the Arduino IDE.
+
+![A list of the parts and wires for a real weather station](docs/media/build-for-real.png)
+
+## Lessons
+
+There are 26 lessons. You start with one LED. You finish with a robot that follows a line.
+
+| Level | You make | You learn |
+|---|---|---|
+| **1. Start** | Blink, first circuit, traffic light, push button | Breadboard, resistor, `digitalWrite()`, `digitalRead()`, Serial Monitor |
+| **2. Signals** | Knob, night light, thermometer, color mixer, melody | `analogRead()`, PWM, voltage divider, `map()`, `tone()` |
+| **3. Motion and display** | Servo, motor, distance meter, LCD | Libraries, transistor, diode, I2C |
+| **4. Intermediate code** | Button counter, traffic light with states, 8 LEDs on 3 pins | `millis()`, debounce, state machine, interrupts, classes |
+| **5. Robots** | Drive, avoid obstacles, follow a line | Motor driver, sensors, control loop |
+
+Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
+
+There are also 8 complete projects to open and change.
+
+## Parts
+
+| Group | Parts |
 |---|---|
-| 1 Start | Blink, first circuit, traffic light, Serial Monitor, push button |
-| 2 Signals | Knob, PWM, `map()`, light and temperature sensors, color, melody |
-| 3 Modules | Servo, motor with a transistor, distance sensor, LCD |
-| 4 Better code | `millis()`, debounce, state machine, interrupts, shift register, classes |
-| 5 Robots | Drive a robot, avoid obstacles, follow a line |
+| **Boards** | Arduino Uno, breadboard (400 and 830 holes) |
+| **Basic** | Resistor, capacitor, diode, NPN transistor, battery |
+| **Input** | Push button, slide switch, potentiometer, light, temperature, motion, DHT11 and distance sensors |
+| **Output** | LED, RGB LED, 7-segment display, buzzer, LCD 16x2, NeoPixel strip |
+| **Motion** | Servo motor, DC motor, L293D motor driver, robot car |
+| **Chips** | 74HC595 shift register |
 
-The **Examples** tab has 8 complete projects. The **Projects** tab has your own projects.
+**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `DHT`, `EEPROM`.
 
-## Use
+**Tools:** voltmeter, plotter, pin scope, Serial Monitor, breakpoints, a variable view and slow motion up to 1/1000 speed.
 
-- **Add a part:** drag it from the list to the breadboard.
-- **Add a wire:** drag from a pin to a hole, or click the two ends. Click an empty place to make a corner.
-- **Change a part:** click it. Press R to turn it. Press Delete to remove it, or drag it to the parts list.
-- **Run:** click Run. Click a push button, turn a knob or move a slider during the run.
-- **Measure:** point at a hole to see its voltage. Use the voltmeter for two points.
-- **Find errors:** open the Problems tab. Each problem has a cause and a fix.
-- **Debug:** click a line number to stop there. Then use Step and look at the Variables tab.
-- **See signals:** use the Plotter for numbers and the Scope for pins.
-- **Build it for real:** get the parts list, each connection, the checks and the `.ino` file.
+## How it works
 
-## What the simulator knows
+```mermaid
+flowchart LR
+  A[Your sketch] --> B[C++ compiler for the simulator]
+  B --> C[Virtual Uno<br>time in microseconds]
+  C <--> D[Circuit solver<br>voltage and current]
+  D <--> E[Parts<br>LED, motor, sensor]
+  A -.-> F[C++ compiler on your computer<br>second check, optional]
+```
 
-- **Parts:** 26 parts, for example LEDs, sensors, motors, displays, chips and a robot car.
-- **Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `DHT`, `EEPROM`.
-- **Language:** functions, arrays, `struct`, `enum`, classes, `String`, pointers, references and interrupts.
-- **Number sizes:** the same as on the Uno. `int` has 16 bits, so `1000 * 60` gives -5536.
-
-These C++ features do not work: templates, lambdas, `new` and `delete`, inheritance, `long long`, `goto`, exceptions. Direct registers such as `PORTB` do not work.
+- **The circuit is real math.** The solver calculates the voltage and current of each part. An LED without a resistor gets too much current, and the app tells you.
+- **The time is real.** The virtual Uno runs at the speed of your clock.
+- **The numbers are real.** `int` has 16 bits, so `1000 * 60` gives -5536, as on the Uno.
+- **A second compiler checks your sketch.** If your computer has `clang++` or `g++`, the app shows its messages in the Problems tab.
 
 ## Different from a real board
 
+The simulator helps you learn. It does not replace the test on a real board.
+
 | Simulator | Real Uno |
 |---|---|
-| An array index that is too large stops the sketch. | The sketch continues and can do strange things. |
-| A local variable without a value is 0. | It has a random value. |
 | Too much current shows a problem. The pin continues to work. | The pin can break. |
-| A division by zero gives a warning. | You get a wrong number and no warning. |
-| The time of each line is an estimate. | The time is exact. |
+| An array index that is too large stops the sketch. | The sketch continues with wrong data. |
 | `analogRead()` is almost ideal. | It has more noise. |
+| The time of each line is an estimate. | The time is exact. |
 | I2C, NeoPixel and DHT send a complete message at one time. | They send each bit. |
-| `String` never fills the memory. | Many `String` changes can fill the memory. |
 
-Always read the checks in **Build it for real** before you connect USB.
+These C++ features do not work yet: templates, lambdas, `new` and `delete`, inheritance, `long long`, exceptions and direct registers such as `PORTB`.
 
-## Tests
+## What comes next
 
-You need Node.js only for the tests.
+These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/STATUS.md) show the progress.
 
-- `node tests/run.js` runs all tests.
-- `node tests/clang-check.js` checks all sketches with the clang compiler.
+- Hover cards that explain each port of the board
+- A large canvas with copy, paste and groups
+- More than 100 new parts ([list](docs/CATALOGUE.md))
+- A multimeter with probes, an oscilloscope and a bench supply
+- A 3D view of the bench
+- An environment with temperature, light, gas and soil moisture
+- The official Arduino compiler and upload to a real Uno
+- 72 projects, from beginner to professional ([list](docs/COURSE.md))
+- Raspberry Pi
+
+## Help to build it
+
+You can report an error or propose a project in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
+
+| Command | Function |
+|---|---|
+| `npm run dev` | Starts the app |
+| `npm run verify` | Does all checks: format, lint, types, tests, sketches and build |
+| `npm test` | Runs the unit tests |
+| `node scripts/media.mjs` | Makes the pictures of this page again |
+
+```text
+app/          pages and server routes
+components/   React parts of the pages
+lib/engine/   compiler, virtual Uno, circuit solver, parts, lessons
+lib/ui/       canvas, editor, panels
+lib/server/   project storage and the second compiler
+tests/        unit tests
+```
+
+## License
+
+[MIT](LICENSE). Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.

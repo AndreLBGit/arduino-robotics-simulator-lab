@@ -1,0 +1,285 @@
+// Makes the pictures and animations of the README. Start the app first (npm run dev), then: node scripts/media.mjs [name]
+// It needs Google Chrome and ffmpeg. It does not touch the data folder.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+
+const URL0 = process.env.APP_URL || 'http://localhost:3000',
+  OUT = 'docs/media',
+  only = process.argv[2];
+const browser = await chromium.launch({ channel: 'chrome' });
+
+/** Opens the app in a new profile with an empty store. */
+async function open(url, { width = 1440, height = 900, dark = false, scale = 1 } = {}) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: scale,
+    colorScheme: dark ? 'dark' : 'light'
+  });
+  await context.route('**/api/store**', r =>
+    r.request().method() === 'GET' ? r.fulfill({ json: { items: {} } }) : r.fulfill({ json: { ok: true } })
+  );
+  await context.addInitScript(() => localStorage.setItem('as.demo', '{"part":true,"wire":true}'));
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(URL0 + url);
+  await page.waitForFunction(() => window.AS && window.AS.app);
+  await page.addStyleTag({
+    content:
+      'nextjs-portal{display:none!important} #pt{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:22px;height:22px;margin:-2px 0 0 -3px}'
+  });
+  await page.evaluate(() => {
+    const d = document.createElement('div');
+    d.id = 'pt';
+    d.innerHTML =
+      '<svg viewBox="0 0 22 22" width="22" height="22"><path d="M3 2v16l4.300-4 2.700 6 3-1.300-2.700-5.900H16z" fill="#111" stroke="#fff" stroke-width="1.500"/></svg>';
+    document.body.append(d);
+    const go = e => {
+      d.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+    };
+    d.style.transform = 'translate(700px,450px)';
+    window.addEventListener('pointermove', go, true);
+    window.addEventListener('pointerdown', go, true);
+  });
+  await page.waitForTimeout(500);
+  return page;
+}
+
+/** A mouse with a natural speed. */
+function hand(page) {
+  let at = [700, 450];
+  const move = async (to, ms = 600) => {
+    const from = at,
+      n = Math.max(4, Math.round(ms / 16));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n,
+        k = t * t * (3 - 2 * t);
+      await page.mouse.move(from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k);
+      await page.waitForTimeout(12);
+    }
+    at = to;
+  };
+  const click = async (to, ms) => {
+    await move(to, ms);
+    await page.waitForTimeout(120);
+    await page.mouse.down();
+    await page.waitForTimeout(80);
+    await page.mouse.up();
+  };
+  const drag = async (a, b, ms = 900) => {
+    await move(a, 500);
+    await page.waitForTimeout(120);
+    await page.mouse.down();
+    await move(b, ms);
+    await page.waitForTimeout(220);
+    await page.mouse.up();
+    await page.waitForTimeout(450);
+  };
+  const mid = async loc => {
+    const b = await loc.boundingBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const at2 = (x, y) =>
+    page.evaluate(
+      ([gx, gy]) => {
+        const w = window.AS.app.ws,
+          s = w.screen(gx, gy),
+          r = w.svg.getBoundingClientRect();
+        return [s.x + r.left, s.y + r.top];
+      },
+      [x, y]
+    );
+  return {
+    move,
+    click,
+    drag,
+    mid,
+    grid: at2,
+    button: async (name, ms) => click(await mid(page.getByRole('button', { name, exact: true }).first()), ms)
+  };
+}
+
+const still = async (page, name) => {
+  await page.evaluate(() => {
+    document.getElementById('pt').style.display = 'none';
+  });
+  await page.screenshot({ path: `${OUT}/${name}.png` });
+  await page.context().close();
+  console.log(name, Math.round(fs.statSync(`${OUT}/${name}.png`).size / 1024) + ' kB');
+};
+
+/** Records all changes of the page and makes a GIF from them. */
+async function film(page, name, play, { width = 900, fps = 14 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')),
+    cdp = await page.context().newCDPSession(page),
+    frames = [],
+    writes = [];
+  let open = true;
+  cdp.on('Page.screencastFrame', f => {
+    if (!open) return;
+    const file = path.join(dir, String(frames.length).padStart(5, '0') + '.png');
+    frames.push([file, f.metadata.timestamp]);
+    writes.push(fs.promises.writeFile(file, Buffer.from(f.data, 'base64')));
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 2 });
+  await play(hand(page));
+  open = false;
+  await cdp.send('Page.stopScreencast');
+  await Promise.all(writes);
+  const list =
+    frames
+      .map(([file, t], i) => `file '${file}'\nduration ${Math.max(0.02, (frames[i + 1]?.[1] ?? t + 1) - t).toFixed(3)}`)
+      .join('\n') + `\nfile '${frames.at(-1)[0]}'\n`;
+  fs.writeFileSync(path.join(dir, 'list.txt'), list);
+  execFileSync('ffmpeg', [
+    '-y',
+    '-v',
+    'error',
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    path.join(dir, 'list.txt'),
+    '-vf',
+    `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
+    `${OUT}/${name}.gif`
+  ]);
+  fs.rmSync(dir, { recursive: true });
+  await page.context().close();
+  console.log(name, frames.length, 'frames', Math.round(fs.statSync(`${OUT}/${name}.gif`).size / 1024) + ' kB');
+}
+
+/** Does the next marked action of the lesson. */
+async function guided(page, h) {
+  const a = await page.evaluate(() => {
+    const b = window.AS.app.coach.list[0];
+    return (
+      b && {
+        type: b.type,
+        key: b.key,
+        kind: b.kind,
+        x: b.x,
+        y: b.y,
+        a: b.a && { x: b.a.x, y: b.a.y },
+        b: b.b && { x: b.b.x, y: b.b.y }
+      }
+    );
+  });
+  if (!a) return false;
+  if (a.type === 'wire') await h.drag(await h.grid(a.a.x, a.a.y), await h.grid(a.b.x, a.b.y));
+  else {
+    const off = await page.evaluate(k => {
+      const p = window.AS.parts.get(k).pins;
+      return [p.reduce((s, q) => s + q.x, 0) / p.length, p.reduce((s, q) => s + q.y, 0) / p.length];
+    }, a.kind);
+    await h.drag(await h.mid(page.locator(`#tray [data-card="${a.key}"]`)), await h.grid(a.x + off[0], a.y + off[1]));
+  }
+  return true;
+}
+
+const jobs = {
+  async workbench() {
+    for (const dark of [false, true]) {
+      const page = await open('/example/weather', { dark, scale: 1.5 });
+      await page.evaluate(() => {
+        const A = window.AS.app;
+        A.toggleLessons(false);
+        A.dock.show('plot');
+        A.run();
+      });
+      // The weather changes slowly, so the plotter has two curves.
+      for (let i = 0; i < 44; i++) {
+        await page.evaluate(k => {
+          const A = window.AS.app;
+          A.setProp('DHT1', 'temp', Math.round(22 + 5 * Math.sin(k / 6)));
+          A.setProp('DHT1', 'hum', Math.round(52 + 11 * Math.cos(k / 8)));
+        }, i);
+        await page.waitForTimeout(500);
+      }
+      await still(page, dark ? 'workbench-dark' : 'workbench-light');
+    }
+  },
+  async guided() {
+    const page = await open('/lesson/2', { width: 1200, height: 760 });
+    await film(page, 'guided-wiring', async h => {
+      await page.waitForTimeout(500);
+      while (await guided(page, h));
+      await h.button('Run');
+      await h.move([640, 470], 500);
+      await page.waitForTimeout(3200);
+    });
+  },
+  async debug() {
+    const page = await open('/lesson/18', { width: 1200, height: 760 });
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.replace(window.AS.lessons[17].solution());
+      A.toggleLessons(false);
+    });
+    await film(page, 'debug', async h => {
+      const line = await page.evaluate(
+        () =>
+          1 + window.AS.app.editor.code.split('\n').findIndex(l => /count(er)?\+\+|\+\+count|presses\+\+|\+ 1;/.test(l))
+      );
+      console.log('  stop line', line);
+      await page.evaluate(l => window.AS.app.editor.reveal(l), line);
+      await page.waitForTimeout(400);
+      await h.click(await h.mid(page.locator(`.gut [data-l="${line}"]`)));
+      await h.button('Run');
+      await page.waitForTimeout(500);
+      const p = await page.evaluate(() => {
+        const q = window.AS.app.project.parts.find(x => x.kind === 'button');
+        return [q.x + 1, q.y + 1.5];
+      });
+      await h.move(await h.grid(...p), 700);
+      await page.mouse.down();
+      await page.waitForTimeout(900);
+      await page.mouse.up();
+      await page.waitForTimeout(500);
+      for (let i = 0; i < 4; i++) {
+        await h.button('Step', 350);
+        await page.waitForTimeout(550);
+      }
+      await h.button('Continue', 400);
+      await page.waitForTimeout(900);
+    });
+  },
+  async robot() {
+    const page = await open('/lesson/26', { width: 1200, height: 760 });
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.replace(window.AS.lessons[25].solution());
+      A.toggleLessons(false);
+      document.querySelector('.arena').classList.add('big');
+    });
+    await film(
+      page,
+      'robot',
+      async h => {
+        await page.waitForTimeout(400);
+        await h.button('Run');
+        await h.move([420, 420], 500);
+        await page.waitForTimeout(8500);
+      },
+      { fps: 12 }
+    );
+  },
+  async real() {
+    const page = await open('/example/weather', { scale: 1.5 });
+    await page.evaluate(() => {
+      window.AS.app.toggleLessons(false);
+      window.AS.app.run();
+    });
+    await page.waitForTimeout(2500);
+    await page.getByRole('button', { name: 'Build it for real' }).click();
+    await page.waitForTimeout(500);
+    await still(page, 'build-for-real');
+  }
+};
+fs.mkdirSync(OUT, { recursive: true });
+for (const k of only ? [only] : Object.keys(jobs)) await jobs[k]();
+await browser.close();

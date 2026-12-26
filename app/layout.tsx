@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { NAME, OG, SITE } from '@/lib/site';
 import './lab.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Arduino Uno simulator', template: '%s | Arduino Uno simulator' },
-  description: 'Write a sketch, connect parts to an Arduino Uno and see the result. No board is necessary.'
+  metadataBase: new URL(SITE),
+  title: { default: 'Free Arduino simulator online: learn robotics and code', template: '%s | Arduino Uno simulator' },
+  description:
+    'Learn Arduino and robotics in your browser, with no board. Build circuits, write real code and race a robot. 26 free lessons for students. No account.',
+  applicationName: NAME,
+  category: 'education',
+  openGraph: OG,
+  twitter: { card: 'summary_large_image' }
 };
 export const viewport: Viewport = {
   width: 'device-width',

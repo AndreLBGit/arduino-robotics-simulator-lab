@@ -9,7 +9,13 @@ export const generateStaticParams = () => examples.map(x => ({ id: x.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params,
     x = examples.find(q => q.id === id);
-  return x ? { title: x.title, description: x.about } : {};
+  return x
+    ? {
+        title: `${x.title}: Arduino project`,
+        description: `${x.about} Open this Arduino project in your browser, run it and change it.`,
+        alternates: { canonical: `/example/${x.id}` }
+      }
+    : {};
 }
 export default async function ExamplePage({ params }: Props) {
   const { id } = await params;

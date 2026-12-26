@@ -2,6 +2,13 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 1.1.1
+
+- The simulator is online: https://arduino-robotics-simulator-lab.vercel.app
+- A wide picture in the README, and a picture for each link to the website
+- Titles, descriptions, a page list and structured data for search engines
+- Questions and answers on the home page
+
 ## 1.1.0
 
 - Four layouts: Learn, Build, Code and Canvas

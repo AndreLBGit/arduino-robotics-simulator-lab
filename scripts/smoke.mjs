@@ -4,6 +4,7 @@ import { chromium } from '@playwright/test';
 import { noStore } from './no-store.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000';
+const online = !/\/\/(localhost|127\.0\.0\.1)/.test(URL0); // The server of a public website refuses its API.
 const browser = await chromium.launch({ channel: process.env.CHANNEL || 'chrome' });
 const ok = (v, m) => {
   if (!v) throw new Error(m);
@@ -17,7 +18,10 @@ async function open(url, options) {
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(String(e)));
-  page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('console', m => {
+    if (m.type() === 'error' && !(online && m.text().includes('403') && m.location().url.includes('/api/')))
+      errors.push(m.text());
+  });
   await page.goto(URL0 + url);
   if (/lesson|example|challenge|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
   await page.waitForTimeout(300);
@@ -213,6 +217,21 @@ const tests = {
     const t = await open('/', { viewport: { width: 390, height: 844 } });
     ok((await t.page.locator('#lessons li').count()) === 26, 'the home page does not show 26 lessons');
     ok(await t.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
+    const head = await t.page.evaluate(() => ({
+      url: document.querySelector('link[rel=canonical]')?.href,
+      image: document.querySelector('meta[property="og:image"]')?.content,
+      card: document.querySelector('meta[name="twitter:card"]')?.content,
+      data: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].length
+    }));
+    ok(
+      head.url && head.image && head.card === 'summary_large_image' && head.data === 2,
+      'the search data is not complete'
+    );
+    for (const [path, text] of [
+      ['/robots.txt', 'Sitemap: https://'],
+      ['/sitemap.xml', '/challenge/maze']
+    ])
+      ok((await (await t.page.request.get(URL0 + path)).text()).includes(text), `${path} is not correct`);
     // The text depends on the saved progress.
     await t.page.getByRole('link', { name: /^(Start lesson 1|Continue: )/ }).click();
     await t.page.waitForURL('**/lesson/*');

@@ -309,6 +309,76 @@ const jobs = {
       { fps: 10 }
     );
   },
+  // The wide picture of the README, and the picture that other sites show for a link to the website.
+  async banner() {
+    for (const [file, w, h] of [
+      [OUT + '/banner.png', 1600, 640],
+      ['app/opengraph-image.png', 1200, 630]
+    ]) {
+      const page = await open('/project/new', { width: w, height: h, scale: file.includes('banner') ? 2 : 1 });
+      await page.evaluate(() => {
+        const AS = window.AS,
+          p = AS.examples.find(x => x.id === 'weather').make(),
+          led = AS.mk().led('LED1', '8', 17, 'red').done('');
+        for (const q of led.parts) if (!p.parts.some(r => r.id === q.id)) p.parts.push(q);
+        led.wires.forEach((v, i) => p.wires.push({ ...v, id: 'x' + i }));
+        p.code =
+          '#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nvoid setup() {\n  pinMode(8, OUTPUT);\n  digitalWrite(8, HIGH);\n  lcd.init();\n  lcd.backlight();\n  lcd.print("Hello, robot!");\n  lcd.setCursor(0, 1);\n  lcd.print("Follow my cable.");\n}\nvoid loop() {}\n';
+        AS.app.replace(p);
+        AS.app.run();
+      });
+      await page.waitForTimeout(900);
+      await page.evaluate(
+        ([w, h]) => {
+          const AS = window.AS,
+            wide = w / h > 2,
+            src = AS.app.ws.svg.cloneNode(true),
+            k = wide ? 1.16 : 0.86, // pixels for each unit of the drawing
+            bx = wide ? 800 : 562,
+            by = wide ? 92 : 226,
+            usb = [bx + (20 - 24) * k, by + (220 + 55) * k];
+          src.removeAttribute('class');
+          src.removeAttribute('style');
+          const world = src.querySelector('g[transform]');
+          world.setAttribute('transform', `translate(${bx} ${by}) scale(${k})`);
+          for (const e of [...src.children]) if (e !== world && e.tagName !== 'defs') e.remove();
+          const s = wide ? 8.8 : 7,
+            path = wide
+              ? `M-40 540H330C520 540 560 460 640 ${usb[1] + 16}S720 ${usb[1]} ${usb[0]} ${usb[1]}`
+              : `M-40 545H210C350 545 370 ${usb[1]} ${usb[0]} ${usb[1]}`,
+            at = wide ? [372, 538.5, -4] : [165, 545, 0],
+            place = `translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${s})`,
+            grid = [];
+          for (let x = 80; x < w; x += 80) grid.push(`M${x} 0V${h}`);
+          for (let y = 80; y < h; y += 80) grid.push(`M0 ${y}H${w}`);
+          const car =
+            '<rect x="-6" y="-8.6" width="9" height="3.6" rx="1" fill="#1b2023"/><rect x="-6" y="5" width="9" height="3.6" rx="1" fill="#1b2023"/><rect x="-8.5" y="-5" width="16.5" height="10" rx="3" fill="#f2b705" stroke="#8a6500" stroke-width=".4"/><rect x="-5" y="-3" width="7" height="6" rx=".6" fill="#0b7a83"/><path d="M-3.500-1.500h4M-3.500 0h2.500M-3.500 1.500h4" stroke="#fff" stroke-width=".4"/><rect x="5.600" y="-4" width="2.600" height="8" rx=".8" fill="#1f5fa8"/><circle cx="7" cy="-2.200" r="1.100" fill="#e8ecef"/><circle cx="7" cy="2.200" r="1.100" fill="#e8ecef"/>';
+          document.body.innerHTML = `<style>
+            html,body{margin:0;overflow:hidden;background:#f2f0e8}
+            #b{position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#1c2326}
+            #b>svg{position:absolute;inset:0;width:${w}px;height:${h}px;overflow:visible}
+            #b h1{position:absolute;margin:0;left:${wide ? 72 : 60}px;top:${wide ? 74 : 46}px;font-size:${wide ? 92 : 76}px;line-height:1.02;letter-spacing:-.032em;font-weight:750}
+            #b p{position:absolute;margin:0;left:${wide ? 76 : 63}px;top:${wide ? 288 : 212}px;width:${wide ? 560 : 480}px;font-size:${wide ? 31 : 28}px;line-height:1.36;color:#3d484d}
+          </style><div id="b"><svg viewBox="0 0 ${w} ${h}"><path d="${grid.join('')}" stroke="#dfdccf" stroke-width="1.5" fill="none"/>
+            <path transform="${place}" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="#f4e3b0"/>
+            <path d="${path}" fill="none" stroke="#1b2023" stroke-width="${s * 2}"/>
+            <g transform="translate(${usb[0]} ${usb[1]})"><rect x="-74" y="-21" width="62" height="42" rx="7" fill="#1b2023"/><rect x="-14" y="-15" width="20" height="30" rx="2" fill="#aeb6b9"/></g></svg></div>`;
+          const b = document.getElementById('b');
+          src.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          b.append(src);
+          b.insertAdjacentHTML(
+            'beforeend',
+            `<svg viewBox="0 0 ${w} ${h}"><g transform="${place}">${car}</g></svg><h1>Learn robotics.<br>No robot needed.</h1><p>${wide ? 'A free Arduino lab in your browser. Build circuits, write real code and race a robot.' : 'A free Arduino lab in your browser.'}</p>`
+          );
+        },
+        [w, h]
+      );
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: file });
+      await page.context().close();
+      console.log(file, Math.round(fs.statSync(file).size / 1024) + ' kB');
+    }
+  },
   async canvas() {
     const page = await open('/example/weather', { scale: 1.5 });
     await page.evaluate(() => {

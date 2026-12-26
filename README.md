@@ -1,5 +1,7 @@
 <div align="center">
 
+<a href="https://arduino-robotics-simulator-lab.vercel.app"><img src="docs/media/banner.png" alt="A yellow robot follows the black USB cable of an Arduino Uno. A breadboard with a red LED and a display are connected to the Uno. Text: Learn robotics. No robot needed." width="100%"></a>
+
 # Arduino robotics simulator lab
 
 **Learn Arduino and robotics in your browser. You do not need a board.**
@@ -7,7 +9,11 @@
 Connect the parts, write the sketch, run it and find the errors.<br>
 When it works, build the same circuit with a real Uno.
 
-[Start](#start) · [Help](#if-something-does-not-work) · [Lessons](#lessons) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [What comes next](#what-comes-next)
+### ▶ [Open the simulator](https://arduino-robotics-simulator-lab.vercel.app)
+
+No install and no account. It is free.
+
+[First lesson](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges) · [Lessons](#lessons) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [Help to build it](#help-to-build-it)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
@@ -16,9 +22,16 @@ When it works, build the same circuit with a real Uno.
 
 </div>
 
-## Start
+## Use it online
 
-You do not need a board, an account or experience with code. Do these steps one time.
+1. Open <https://arduino-robotics-simulator-lab.vercel.app> on a computer with a mouse.
+2. Click **Start lesson 1**.
+
+The website saves your projects in your browser only. To keep a copy, click **File**, then **Save file** or **Share with a link**.
+
+## Start on your own computer
+
+This part is optional. Use it if you want to work without internet or change the code. Do these steps one time.
 
 ### 1. Install the tools
 

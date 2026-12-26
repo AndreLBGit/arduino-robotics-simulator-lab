@@ -1,0 +1,22 @@
+name: Propose a part, a lesson or a challenge
+description: Tell us what you want to build with the simulator.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What can a student learn or build with it?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Data sheet or example
+      description: For a part, add a link to its data sheet.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I want to build this. I need some help to start.

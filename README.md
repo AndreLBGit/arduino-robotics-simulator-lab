@@ -126,6 +126,12 @@ Click a line number to stop there. Press the button on the breadboard. Then do o
 
 ![The sketch stops at a line after a button press. The Variables tab shows the values.](docs/media/debug.gif)
 
+### Design on a large canvas
+
+Use the layout **Canvas** for a large circuit. Drag a frame around some parts to move, copy or duplicate them together. Add notes to explain your circuit.
+
+![The layout Canvas: the parts are at the left, two parts are selected, and a note explains the sensor](docs/media/canvas.png)
+
 ### Program a robot
 
 The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
@@ -203,7 +209,6 @@ These C++ features do not work yet: templates, lambdas, `new` and `delete`, inhe
 
 These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/STATUS.md) show the progress.
 
-- A large canvas with copy, paste and groups
 - More than 100 new parts ([list](docs/CATALOGUE.md))
 - A multimeter with probes, an oscilloscope and a bench supply
 - A 3D view of the bench

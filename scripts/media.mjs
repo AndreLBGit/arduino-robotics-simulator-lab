@@ -290,6 +290,22 @@ const jobs = {
       { fps: 12 }
     );
   },
+  async canvas() {
+    const page = await open('/example/weather', { scale: 1.5 });
+    await page.evaluate(() => {
+      const AS = window.AS,
+        A = AS.app,
+        P = A.project,
+        u = P.parts.find(p => p.kind === 'uno'),
+        text = 'The DHT11 sensor measures temperature and humidity. The LCD shows both values.';
+      P.parts.push({ id: 'NOTE1', kind: 'note', x: u.x + 36, y: u.y + 5, rot: 0, props: { text, color: 'yellow' } });
+      A.layout.set('canvas');
+      A.changed();
+      A.ws.group.set({ parts: ['NOTE1', P.parts.find(p => p.kind === 'lcd').id], wires: [] });
+    });
+    await page.waitForTimeout(500);
+    await still(page, 'canvas');
+  },
   async real() {
     const page = await open('/example/weather', { scale: 1.5 });
     await page.evaluate(() => {

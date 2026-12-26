@@ -107,6 +107,85 @@ const tests = {
     ok((await t.page.evaluate(() => window.AS.app.project.wires.length)) === 0, 'the tap made a wire');
     return t;
   },
+  async 'canvas: frame, duplicate, drag and note'() {
+    const t = await open('/project/new', { viewport: { width: 1440, height: 860 } }),
+      { page } = t,
+      mod = process.platform === 'darwin' ? 'Meta' : 'Control',
+      state = () =>
+        page.evaluate(() => {
+          const { project: P, ws } = window.AS.app,
+            legs = window.AS.geom.leads(P).map(l => l.hole.part + l.hole.pin);
+          return {
+            parts: P.parts.length,
+            sel: ws.group.sel,
+            box: window.AS.clip.around(
+              P.parts.filter(p => ws.group.sel.parts.includes(p.id) || /^(LED|R)1$/.test(p.id))
+            ),
+            double: legs.length - new Set(legs).size,
+            legs: legs.length,
+            note: P.parts.find(p => p.kind === 'note')?.props.text
+          };
+        }),
+      drag = async (a, b) => {
+        await page.mouse.move(...(await t.at(...a)));
+        await page.mouse.down();
+        await page.mouse.move(...(await t.at(...b)), { steps: 8 });
+        await page.mouse.up();
+        await page.waitForTimeout(80);
+      };
+    await page.evaluate(() => window.AS.app.replace(window.AS.lessons[1].solution()));
+    await page.waitForTimeout(150);
+    let s = await state();
+    const n = s.parts,
+      { x, y, w, h } = s.box;
+    await page.keyboard.down('Shift');
+    await drag([x - 0.6, y - 0.6], [x + w + 0.3, y + h + 0.3]);
+    await page.keyboard.up('Shift');
+    s = await state();
+    ok(s.sel.parts.length === 2, `the frame selects 2 parts, not ${s.sel.parts.length}`);
+    await page.keyboard.press(mod + '+d');
+    s = await state();
+    ok(s.parts === n + 2 && s.sel.parts.length === 2 && !s.double, 'the copy is not correct');
+    const led = await page.evaluate(() => {
+      const { project: P, ws } = window.AS.app,
+        b = window.AS.clip.box(P.parts.find(p => p.kind === 'led' && ws.group.sel.parts.includes(p.id)));
+      return [b.x + b.w / 2, b.y + 1];
+    });
+    await drag(led, [led[0] - 12, led[1]]);
+    const m = await state();
+    ok(m.legs === s.legs && !m.double, 'the group is not in free holes');
+    const moved = await page.evaluate(() => {
+      const { project: P, ws } = window.AS.app;
+      return P.parts.filter(p => ws.group.sel.parts.includes(p.id)).map(p => p.x);
+    });
+    ok(moved.length === 2, 'the group lost its selection');
+    await page.keyboard.press(mod + '+z');
+    await page.keyboard.press(mod + '+z');
+    ok((await state()).parts === n, 'Undo does not remove the copy');
+    await page.getByRole('button', { name: 'Canvas' }).click();
+    ok(!(await page.locator('#code').isVisible()), 'the layout Canvas shows the code');
+    await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'Add a note' }).click();
+    const [ux, uy] = await t.uno();
+    await page.mouse.move(...(await t.at(ux + 34, uy + 4)));
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.locator('.insp textarea:focus').waitFor();
+    await page.keyboard.type('Pin 13 gives 5 V.');
+    ok((await state()).note === 'Pin 13 gives 5 V.', 'the note has no text');
+    ok((await page.locator('.k-note text').first().textContent()) === 'Pin 13 gives 5 V.', 'the canvas shows no text');
+    await page.mouse.click(...(await t.at(ux + 34, uy + 16)));
+    await page.keyboard.press('Delete');
+    ok((await state()).parts === n + 1, 'Delete removed an item that is not selected');
+    ok(!(await page.locator('.minimap').isVisible()), 'the map shows but all items are visible');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('+');
+    await page.waitForTimeout(100);
+    ok(await page.locator('.minimap').isVisible(), 'the map does not show');
+    await page.keyboard.press(mod + '+a');
+    await page.keyboard.press('Delete');
+    ok((await state()).parts === 1, 'only the Uno must stay');
+    return t;
+  },
   async 'home page'() {
     const t = await open('/', { viewport: { width: 390, height: 844 } });
     ok((await t.page.locator('#lessons li').count()) === 26, 'the home page does not show 26 lessons');

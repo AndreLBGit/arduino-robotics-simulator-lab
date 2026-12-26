@@ -2,6 +2,13 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+- Four layouts: Learn, Build, Code and Canvas
+- Selection of many items with a frame, copy, paste, duplicate and move
+- Notes on the canvas and a small map
+- The list of parts is at the left side in the layouts Build and Canvas
+
 ## 1.0.0
 
 The first stable version.

@@ -10,6 +10,10 @@ const config = [
     rules: {
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-this-alias': 'off',
+      'no-dupe-class-members': 'error',
+      'no-dupe-keys': 'error',
+      'no-const-assign': 'error',
+      'no-unreachable': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
       'import/no-anonymous-default-export': 'off'
     }

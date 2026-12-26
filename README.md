@@ -39,6 +39,12 @@ Drag a part near its mark. It moves into the correct holes. Then drag the wires 
 
 ![A mouse drags an LED, a resistor and two wires to their marks. The LED blinks.](docs/media/guided-wiring.gif)
 
+### Learn what each port does
+
+Point at a port, a hole or a part. A card tells you what it does and shows its voltage. On a phone, use the **Explain** button.
+
+![Cards explain pin 3, the chip, the USB port and the 5V port of the Uno](docs/media/hover-cards.gif)
+
 ### Find an error in your sketch
 
 Click a line number to stop there. Press the button on the breadboard. Then do one line at a time and read each variable.
@@ -122,7 +128,6 @@ These C++ features do not work yet: templates, lambdas, `new` and `delete`, inhe
 
 These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/STATUS.md) show the progress.
 
-- Hover cards that explain each port of the board
 - A large canvas with copy, paste and groups
 - More than 100 new parts ([list](docs/CATALOGUE.md))
 - A multimeter with probes, an oscilloscope and a bench supply
@@ -141,6 +146,7 @@ You can report an error or propose a project in [Issues](https://github.com/arbi
 | `npm run dev` | Starts the app |
 | `npm run verify` | Does all checks: format, lint, types, tests, sketches and build |
 | `npm test` | Runs the unit tests |
+| `node scripts/smoke.mjs` | Uses the running app in Google Chrome with a mouse and a finger |
 | `node scripts/media.mjs` | Makes the pictures of this page again |
 
 ```text

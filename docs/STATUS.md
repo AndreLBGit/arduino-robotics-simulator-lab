@@ -11,13 +11,14 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Home page, 404 page, error page
 - [x] README with pictures and animations (`scripts/media.mjs`)
 - [ ] `app/global-error.tsx`, no line longer than 160 characters
-- [ ] Playwright: `api` and `chromium` projects, smoke test
+- [x] Browser smoke test (`scripts/smoke.mjs`), also in CI
+- [ ] API tests for the server routes
 - [x] CI file and licence
 - [ ] Skills `add-part` and `add-lesson`
 - [ ] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
 
 ## M1. Workbench
-- [ ] Hover cards for each pin, board area, hole and part
+- [x] Hover cards for each pin, board area, hole and part, Explain tool, key I, list of ports
 - [ ] Layouts: learn, build, code, canvas
 - [ ] Selection of many items, copy, paste, duplicate, notes, mini map
 
@@ -51,4 +52,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-26 Dec 2026: format, lint, typecheck, 331 unit tests, 105 sketches and the build.
+26 Dec 2026: format, lint, typecheck, 337 unit tests, 105 sketches and the build.

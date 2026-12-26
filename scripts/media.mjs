@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import { noStore } from './no-store.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000',
   OUT = 'docs/media',
@@ -18,9 +19,7 @@ async function open(url, { width = 1440, height = 900, dark = false, scale = 1 }
     deviceScaleFactor: scale,
     colorScheme: dark ? 'dark' : 'light'
   });
-  await context.route('**/api/store**', r =>
-    r.request().method() === 'GET' ? r.fulfill({ json: { items: {} } }) : r.fulfill({ json: { ok: true } })
-  );
+  await noStore(context);
   await context.addInitScript(() => localStorage.setItem('as.demo', '{"part":true,"wire":true}'));
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
@@ -211,6 +210,29 @@ const jobs = {
       await h.button('Run');
       await h.move([640, 470], 500);
       await page.waitForTimeout(3200);
+    });
+  },
+  async explain() {
+    const page = await open('/example/weather', { width: 1200, height: 760 });
+    await page.evaluate(() => {
+      window.AS.app.toggleLessons(false);
+      window.AS.app.run();
+    });
+    await film(page, 'hover-cards', async h => {
+      const [x, y] = await page.evaluate(() => {
+        const u = window.AS.app.project.parts.find(p => p.kind === 'uno');
+        return [u.x, u.y];
+      });
+      // Pin 3, the chip, the USB port and the 5V port
+      for (const [dx, dy] of [
+        [23, 1],
+        [17, 14],
+        [-0.8, 5],
+        [15, 20]
+      ]) {
+        await h.move(await h.grid(x + dx, y + dy), 650);
+        await page.waitForTimeout(2100);
+      }
     });
   },
   async debug() {

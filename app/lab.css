@@ -2040,6 +2040,137 @@ pre.code {
   background: var(--exec);
 }
 
+/* Hover cards and the list of ports */
+.infocard {
+  position: absolute;
+  width: max-content;
+  max-width: min(300px, calc(100% - 16px));
+  padding: 11px 14px 12px;
+  display: grid;
+  gap: 6px;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  z-index: 8;
+  animation: cardin 140ms var(--ease);
+}
+.infocard[hidden] {
+  display: none;
+}
+@keyframes cardin {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.infocard header,
+.ports header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.infocard strong,
+.ports strong {
+  margin-right: 4px;
+  font-size: 15px;
+}
+.infocard p,
+.ports p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--ink2);
+}
+.tag {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 12px;
+}
+.infocard .care,
+.ports .care {
+  display: flex;
+  gap: 6px;
+  color: var(--warn);
+}
+.care svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.infocard .now {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.now[hidden] {
+  display: none;
+}
+.explain .mat {
+  cursor: help;
+}
+.real.guide {
+  width: min(1060px, calc(100vw - 32px));
+}
+.guidebody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.guidepic {
+  padding: 24px;
+  background: var(--mat);
+  display: grid;
+  align-items: center;
+}
+.guidepic .thumb {
+  width: 100%;
+  height: auto;
+}
+.ring rect {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 3;
+}
+.ports {
+  list-style: none;
+  margin: 0 -10px;
+  padding: 0;
+}
+.ports li {
+  padding: 9px 10px;
+  border-radius: 8px;
+}
+.ports li:hover {
+  background: var(--panel2);
+}
+.real .ports header {
+  padding: 0;
+  border: 0;
+}
+.ports li > div {
+  display: grid;
+  gap: 3px;
+}
+@media (max-width: 760px) {
+  .guidebody {
+    display: flex;
+    flex-direction: column;
+  }
+  .guidepic {
+    padding: 10px 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infocard {
+    animation: none;
+  }
+}
+
 /* Dialogs and messages */
 dialog {
   border: 0;

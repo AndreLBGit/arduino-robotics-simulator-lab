@@ -1,0 +1,28 @@
+{
+  "name": "arduino-simulator",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Arduino Uno simulator: a Next.js app with lessons, a circuit editor and a C++ check on the server.",
+  "scripts": {
+    "dev": "next dev -H localhost",
+    "build": "next build",
+    "start": "next start -H localhost",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.mjs",
+    "test:e2e": "playwright test",
+    "check-sketches": "node tests/clang-check.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

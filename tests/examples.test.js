@@ -1,0 +1,17 @@
+// Each example must compile and run with no problem. Some have one more check of the result.
+export default ({ AS, test, ok, eq, near }) => {
+  const more = {
+    rainbow: s => ok(s.part('NEO1').st.px.length === 8 && s.part('NEO1').st.px.some(c => c[0] !== c[1]), 'no colors'),
+    alarm: s => { s.act('PIR1', 'motion'); s.runFor(500); ok(s.part('BZ1').st.f > 500, 'no sound'); },
+    weather: s => { const P = s.part('LCD1'); ok(P.def.row(P, 0).includes('23 C'), P.def.row(P, 0)); ok(P.def.row(P, 1).includes('48 %')); },
+    reaction: s => { for (let i = 0; i < 100 && s.part('LED1').st.b < 0.3; i++) s.runFor(50); s.runFor(200); s.press('BTN1', true); s.runFor(100); s.press('BTN1', false); s.runFor(300); ok(/Time: 2\d\d ms/.test(s.serial), s.serial); },
+    charge: s => { const v = s.serial.trim().split('\r\n').map(Number); ok(v[2] < 1.5 && Math.max(...v) > 4.5, v.slice(0, 5).join()); },
+    scanner: s => ok(s.serial.includes('Device at 0x3F'), s.serial),
+    hbridge: s => { ok(s.part('M1').st.rpm > 1500, 'rpm ' + s.part('M1').st.rpm); s.runFor(3000); ok(s.part('M1').st.rpm < -1500, 'rpm back ' + s.part('M1').st.rpm); },
+    remote: s => { s.serialSend('F'); s.runFor(1000); ok(s.part('BOT1').st.path > 0.1, 'path ' + s.part('BOT1').st.path); s.serialSend('S'); s.runFor(1200); near(s.part('BOT1').st.v, 0, 0.01); }
+  };
+  for (const e of AS.examples) test(e.title, () => {
+    const s = new AS.Sim(e.make()); ok(s.start(), 'does not start: ' + s.problems().map(p => p.message).join()); s.runFor(1900);
+    eq(s.problems().filter(p => p.severity !== 'info').map(p => p.message), [], 'problems'); if (more[e.id]) more[e.id](s);
+  });
+};

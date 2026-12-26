@@ -5,7 +5,11 @@ import styles from '@/app/home.module.css';
 const QUESTIONS: [string, string][] = [
   [
     'Do I need an Arduino board?',
-    'No. The simulator has an Arduino Uno, a breadboard, sensors, motors and a robot car. When your project works, the app gives you a list of the parts and connections for a real Uno.'
+    'No. The simulator has an Arduino Uno, a breadboard, sensors, motors and a robot car. When your project works, you can build it with a real Uno.'
+  ],
+  [
+    'How do I send my sketch to a real Uno?',
+    'Click Send to my Uno. The app checks your circuit and gives you the file for the Arduino IDE. A copy of the app on your own computer sends the sketch with one click.'
   ],
   [
     'Is the Arduino simulator free?',
@@ -25,7 +29,7 @@ const QUESTIONS: [string, string][] = [
   ],
   [
     'Where are my projects?',
-    'They are in your browser. To keep a copy or to send a project to a friend, click File, then Save file or Share with a link.'
+    'They are in your browser. Click Save to get a file. Open this file on a different computer, and you continue at the same step.'
   ],
   [
     'Which browser do I need?',

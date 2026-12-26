@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (28):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot.
+**Present (29):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil.
 
 ## New parts
 
@@ -81,7 +81,6 @@
 | mq2 | VCC, GND, DO, AO | AO | gasPpm, smoke | 1 |
 | flame | VCC, GND, DO, AO | AO | flame | 2 |
 | sound | VCC, GND, DO, AO | AO | soundDb | 1 |
-| soil | VCC, GND, AO | AO | soilPct | 1 |
 | rain | VCC, GND, DO, AO | AO | rain | 2 |
 | water-level | S, VCC, GND | AO | waterPct | 2 |
 | hall | VCC, GND, OUT | DO | magnetMt | 2 |

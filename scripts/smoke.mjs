@@ -1,5 +1,5 @@
 // Uses the app in a real browser with a mouse, a keyboard and a finger. Start the app first, then: node scripts/smoke.mjs
-// CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
+// node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
 import { chromium } from '@playwright/test';
 import { noStore } from './no-store.mjs';
 
@@ -11,19 +11,21 @@ const ok = (v, m) => {
 };
 
 /** Opens a page with an empty store, so the test does not change your projects. */
-async function open(url, options) {
+async function open(url, { init, answers = {}, ...options }) {
   const context = await browser.newContext(options),
     errors = [];
   await noStore(context);
+  if (init) await context.addInitScript({ path: init });
+  for (const [path, json] of Object.entries(answers)) await context.route(path, r => r.fulfill({ json }));
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => {
     if (m.type() === 'error' && !(online && m.text().includes('403') && m.location().url.includes('/api/')))
-      errors.push(m.text());
+      errors.push(`${m.text()} ${m.location().url}`);
   });
   await page.goto(URL0 + url);
-  if (/lesson|example|challenge|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
+  if (/lesson|example|challenge|project|build/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
   await page.waitForTimeout(300);
   const at = (x, y) =>
     page.evaluate(
@@ -47,6 +49,8 @@ async function open(url, options) {
 
 /** Drags the next marked part or wire of the lesson to its place. */
 async function dragNext({ page, at }) {
+  const go = page.locator('.stepcard .go');
+  if (await go.isVisible()) await go.click();
   const a = await page.evaluate(() => {
     const m = window.AS.app.coach.list[0];
     if (!m) return null;
@@ -58,14 +62,23 @@ async function dragNext({ page, at }) {
   if (!a) return false;
   let from;
   if (a.card) {
-    const b = await page.locator(`#tray [data-card="${a.card}"]`).boundingBox();
+    const c = page.locator(`#tray [data-card="${a.card}"]`);
+    await c.waitFor();
+    await page.waitForTimeout(250); // The list of parts changes with the step.
+    const b = await c.boundingBox();
     from = [b.x + b.width / 2, b.y + b.height / 2];
   } else from = await at(...a.from);
   await page.mouse.move(...from);
   await page.mouse.down();
   await page.mouse.move(...(await at(...a.to)), { steps: 12 });
   await page.waitForTimeout(120);
+  const mark = () => {
+      const m = window.AS.app.coach.list[0];
+      return m ? m.key : '';
+    },
+    old = await page.evaluate(mark);
   await page.mouse.up();
+  await page.waitForFunction(`(${mark})() !== ${JSON.stringify(old)}`);
   await page.waitForTimeout(350);
   return true;
 }
@@ -73,6 +86,7 @@ async function dragNext({ page, at }) {
 const tests = {
   async 'lesson 2 with a mouse'() {
     const t = await open('/lesson/2', { viewport: { width: 1280, height: 800 } });
+    await t.page.getByRole('button', { name: 'Start', exact: true }).click();
     let n = 0;
     while (n < 8 && (await dragNext(t))) n++;
     ok(n === 4, `4 drags are necessary, the test did ${n}`);
@@ -96,7 +110,7 @@ const tests = {
     await t.page.getByRole('button', { name: 'Run', exact: true }).first().click();
     await t.page.waitForTimeout(500);
     ok(/Now: 5\.00 V/.test(await rest(15, 20)), 'the 5V card shows no voltage');
-    await t.page.getByRole('button', { name: 'File' }).click();
+    await t.page.getByRole('button', { name: 'File', exact: true }).click();
     await t.page.getByRole('menuitem', { name: 'Ports of the Uno' }).click();
     ok((await t.page.locator('.ports li').count()) === 40, 'the port list is not complete');
     return t;
@@ -104,6 +118,7 @@ const tests = {
   async 'explain tool with a finger'() {
     const t = await open('/lesson/2', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
       [x, y] = await t.uno();
+    await t.page.getByRole('button', { name: 'Circuit', exact: true }).tap();
     await t.page.getByRole('button', { name: /^Explain/ }).tap();
     await t.page.touchscreen.tap(...(await t.at(x + 14, y + 20)));
     await t.page.waitForTimeout(250);
@@ -213,6 +228,111 @@ const tests = {
     t.errors.push(...u.errors);
     return t;
   },
+  async 'a project: brief, one stage and the next stage'() {
+    const t = await open('/build/reaction', { viewport: { width: 1360, height: 860 } }),
+      { page } = t;
+    ok(await page.getByRole('heading', { name: 'Reaction game' }).isVisible(), 'the start card is not there');
+    await page.getByRole('button', { name: 'Start stage 1' }).click();
+    ok((await page.evaluate(() => window.AS.app.coach.list.length)) === 0, 'a project shows marks at the start');
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.showAnswer(A.learn.lesson, A.learn.step);
+      A.sim.speed = 5;
+    });
+    await page.locator('.run').click();
+    await page.getByRole('button', { name: 'Next stage' }).first().click({ timeout: 20000 });
+    ok(
+      await page
+        .getByText(/stage 2 of 5/i)
+        .first()
+        .isVisible(),
+      'the second stage does not show'
+    );
+    return t;
+  },
+  async 'a file: save on one computer and continue on a different one'() {
+    const view = { viewport: { width: 1360, height: 860 } },
+      t = await open('/lesson/2', view),
+      { page } = t;
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    ok(await dragNext(t), 'there is no part to drag');
+    await page.evaluate(() => window.AS.app.editor.setCode(window.AS.app.editor.code + '\n// from home\n'));
+    const mod = process.platform === 'darwin' ? 'Meta' : 'Control',
+      [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press(mod + '+s')]),
+      state = p =>
+        p.evaluate(() => {
+          const A = window.AS.app;
+          return JSON.stringify([A.project.parts, A.project.wires, A.editor.code, A.learn.run.current().id]);
+        }),
+      before = await state(page),
+      u = await open('/', view);
+    await u.page.getByLabel('Project file').setInputFiles(
+      await file
+        .path()
+        .then(p => ({ p }))
+        .then(async ({ p }) => ({
+          name: file.suggestedFilename(),
+          mimeType: 'application/json',
+          buffer: (await import('node:fs')).readFileSync(p)
+        }))
+    );
+    await u.page.waitForURL('**/lesson/2');
+    await u.page.waitForFunction(() => window.AS?.app?.editor.code.includes('// from home'));
+    ok((await state(u.page)) === before, 'the circuit, the sketch or the step is different');
+    t.errors.push(...u.errors);
+    return t;
+  },
+  async 'look it up'() {
+    const t = await open('/project/new', { viewport: { width: 1360, height: 860 } }),
+      { page } = t;
+    await page.getByRole('button', { name: 'Look it up', exact: true }).first().click();
+    await page.keyboard.type('blink');
+    ok(await page.locator('#pane-look').getByText('digitalWrite', { exact: false }).first().isVisible(), 'no result');
+    return t;
+  },
+  async 'a real Uno: connect, check, send and compare'() {
+    const t = await open('/build/reaction', {
+        viewport: { width: 1440, height: 900 },
+        init: 'scripts/pretend-uno.js',
+        // A program of 4 bytes. The compiler is not necessary for this test.
+        answers: {
+          '**/api/health': { ok: true, board: true },
+          '**/api/build': { status: 'ok', hex: ':0400000001020304F2\n:00000001FF\n', size: 4, max: 32256 }
+        }
+      }),
+      { page } = t;
+    await page.waitForFunction(() => window.AS?.app?.uno.maker);
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.learn.begin();
+      A.replace({
+        ...A.learn.lesson.steps[0].sol(),
+        code: 'int n = 0;\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(8, OUTPUT);\n}\nvoid loop() {\n  Serial.println(n++);\n  digitalWrite(8, n % 2);\n  delay(200);\n}\n'
+      });
+    });
+    await page.getByRole('button', { name: 'Send to my Uno' }).click();
+    const panel = page.locator('.uno');
+    await panel.getByRole('button', { name: 'Choose my Uno' }).click();
+    ok(
+      await panel
+        .getByRole('button', { name: 'Send to my Uno' })
+        .isDisabled()
+        .catch(() => true),
+      'send is too early'
+    );
+    await panel.getByRole('checkbox').check();
+    await panel.getByRole('button', { name: 'Send to my Uno' }).click();
+    await page.getByRole('button', { name: /^Send/ }).last().click();
+    await panel.getByText('Your sketch runs on your Uno.').waitFor({ timeout: 15000 });
+    ok(
+      (await page.evaluate(() => [...window.UNO.flash.slice(0, 4)].join())) === '1,2,3,4',
+      'the program is not on the board'
+    );
+    await panel.getByRole('button', { name: 'Compare with the simulator' }).click();
+    await page.locator('.run').click();
+    await page.getByText(/^The first \d+ lines are the same\.$/).waitFor();
+    return t;
+  },
   async 'home page'() {
     const t = await open('/', { viewport: { width: 390, height: 844 } });
     ok((await t.page.locator('#lessons li').count()) === 26, 'the home page does not show 26 lessons');
@@ -267,16 +387,22 @@ const tests = {
 };
 
 let bad = 0;
+const jobs = Object.entries(tests).filter(([name]) => name.includes(process.argv[2] || ''));
+async function run([name, fn]) {
+  try {
+    const { page, errors } = await fn();
+    ok(!errors.length, 'errors in the page: ' + errors.join(' | ').slice(0, 400));
+    console.log('ok   ' + name);
+    await page.context().close();
+  } catch (e) {
+    bad++;
+    console.log(`FAIL ${name}: ${String(e.message || e).split('\n')[0]}`);
+  }
+}
+// Four tests at the same time. With more, a page needs too long to load.
 await Promise.all(
-  Object.entries(tests).map(async ([name, fn]) => {
-    try {
-      const { errors } = await fn();
-      ok(!errors.length, 'errors in the page: ' + errors.join(' | ').slice(0, 400));
-      console.log('ok   ' + name);
-    } catch (e) {
-      bad++;
-      console.log(`FAIL ${name}: ${String(e.message || e).split('\n')[0]}`);
-    }
+  [0, 1, 2, 3].map(async () => {
+    while (jobs.length) await run(jobs.shift());
   })
 );
 await browser.close();

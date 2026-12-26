@@ -55,6 +55,30 @@ export const challenges: Challenge[] = AS.challenges.map((c: RawChallenge) => ({
 }));
 export const examples: Example[] = AS.examples.map((x: Example) => ({ id: x.id, title: x.title, about: x.about }));
 
+export type Build = {
+  id: string;
+  slug: string;
+  level: number;
+  title: string;
+  make: string;
+  idea: string;
+  hours: number;
+  stages: string[];
+};
+type RawBuild = Omit<Build, 'slug' | 'stages'> & { steps: { title: string }[] };
+/** The large projects, in four levels. */
+export const BUILD_LEVELS: Record<number, string> = AS.PROJECT_LEVELS;
+export const builds: Build[] = AS.projects.map((p: RawBuild) => ({
+  id: p.id,
+  slug: p.id.slice(2),
+  level: p.level,
+  title: p.title,
+  make: p.make,
+  idea: p.idea,
+  hours: p.hours,
+  stages: p.steps.map(s => s.title)
+}));
+
 /** The parts by group. A note is not an electrical part. */
 export const parts: { kind: string; name: string; group: string }[] = AS.parts
   .all()

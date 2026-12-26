@@ -1,4 +1,4 @@
-// Makes the pictures and animations of the README. Start the app first (npm run dev), then: node scripts/media.mjs [name]
+// Makes the pictures and animations of the README. Start the app first (npm run dev), then: node scripts/media.mjs [name,name]
 // It needs Google Chrome and ffmpeg. It does not touch the data folder.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ const URL0 = process.env.APP_URL || 'http://localhost:3000',
 const browser = await chromium.launch({ channel: 'chrome' });
 
 /** Opens the app in a new profile with an empty store. */
-async function open(url, { width = 1440, height = 900, dark = false, scale = 1 } = {}) {
+async function open(url, { width = 1440, height = 900, dark = false, scale = 1, init } = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: scale,
@@ -22,6 +22,7 @@ async function open(url, { width = 1440, height = 900, dark = false, scale = 1 }
   });
   await noStore(context);
   await context.addInitScript(() => localStorage.setItem('as.demo', '{"part":true,"wire":true}'));
+  if (init) await context.addInitScript({ path: init });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.goto(URL0 + url);
@@ -44,6 +45,7 @@ async function open(url, { width = 1440, height = 900, dark = false, scale = 1 }
     window.addEventListener('pointerdown', go, true);
   });
   await page.waitForTimeout(500);
+  await page.evaluate(() => window.AS.app.msgbar?.remove()); // The tip covers a part of the circuit.
   return page;
 }
 
@@ -185,6 +187,12 @@ async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
 
 /** Does the next marked action of the lesson. */
 async function guided(page, h) {
+  // The card "It works" has a button for the next step.
+  const go = page.locator('.stepcard .go');
+  if (await go.isVisible()) {
+    await h.click(await h.mid(go), 450);
+    await page.waitForTimeout(500);
+  }
   const a = await page.evaluate(() => {
     const b = window.AS.app.coach.list[0];
     return (
@@ -236,6 +244,8 @@ const jobs = {
   async guided() {
     const page = await open('/lesson/2', { width: 1200, height: 760 });
     await film(page, 'guided-wiring', async h => {
+      await page.waitForTimeout(500);
+      await h.button('Start', 500);
       await page.waitForTimeout(500);
       while (await guided(page, h));
       await h.button('Run');
@@ -358,7 +368,54 @@ const jobs = {
   // Films for the home page, in the two themes.
   async clips() {
     fs.mkdirSync('public/clips', { recursive: true });
-    await Promise.all(['light', 'dark'].flatMap(look => ['debug', 'explain', 'signal'].map(k => jobs[k](look))));
+    // Two films at the same time. With more, the computer is too slow for a smooth film.
+    for (const k of ['debug', 'explain', 'signal']) await Promise.all(['light', 'dark'].map(look => jobs[k](look)));
+  },
+  // The panel "Send to my Uno" with a pretend board. This computer must have arduino-cli.
+  async uno() {
+    const page = await open('/build/reaction', {
+      width: 1440,
+      height: 860,
+      scale: 1.5,
+      init: 'scripts/pretend-uno.js'
+    });
+    await page.evaluate(
+      async code => {
+        const A = window.AS.app,
+          U = A.uno;
+        A.learn.begin();
+        A.replace({ ...A.learn.lesson.steps[0].sol(), code });
+        window.UNO.text = Array.from({ length: 500 }, (_, i) => 'Step ' + i);
+        await U.ready;
+        await U.choose();
+        U.okWires = U.wires;
+        U.asked = true;
+        U.open();
+        await U.send();
+      },
+      `// The light changes at each step.
+const int LIGHT = 8;
+int number = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LIGHT, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LIGHT, number % 2 == 0);
+  Serial.print("Step ");
+  Serial.println(number);
+  number++;
+  delay(200);
+}
+`
+    );
+    await page.getByRole('button', { name: 'Compare with the simulator' }).click();
+    await page.getByRole('button', { name: 'Run', exact: true }).click();
+    await page.waitForTimeout(1300);
+    await page.screenshot({ path: `${OUT}/real-uno.png` });
+    await page.context().close();
   },
   cards: () => cards(open),
   drawings: () => drawings(open),
@@ -494,11 +551,12 @@ const jobs = {
       window.AS.app.run();
     });
     await page.waitForTimeout(2500);
-    await page.getByRole('button', { name: 'Build it for real' }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Build it for real' }).click();
     await page.waitForTimeout(500);
     await still(page, 'build-for-real');
   }
 };
 fs.mkdirSync(OUT, { recursive: true });
-for (const k of only ? [only] : Object.keys(jobs).filter(k => k !== 'signal')) await jobs[k]();
+for (const k of only ? only.split(',') : Object.keys(jobs).filter(k => k !== 'signal')) await jobs[k]();
 await browser.close();

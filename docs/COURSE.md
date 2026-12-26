@@ -1,6 +1,6 @@
 # Course
 
-There are 72 projects. "L" gives the present lesson that stays. A check reads the electrical result, not one exact solution.
+The plan has 72 lessons. "L" gives the present lesson that stays. The projects are at the end of this file. A check reads the electrical result, not one exact solution.
 
 | # | Title | New idea | Main parts | Type | Check |
 |---|---|---|---|---|---|
@@ -87,3 +87,26 @@ There are 72 projects. "L" gives the present lesson that stays. A check reads th
 
 - Difficulty is equal to the level number.
 - After project 72 the learner builds one project on a real Uno with the upload flow.
+
+## Projects
+
+The 16 projects are ready. A learner starts them after the lessons in `needs`. Each stage has a check.
+
+| Level | Project | The machine | Stages | Hours |
+|---|---|---|---|---|
+| 1 Maker | Reaction game (`reaction`) | Two players wait for a light. The faster player gets the point. | 5 | 1 |
+| 1 Maker | Mood lamp (`mood`) | A lamp with a knob, a button for the mode, and a light sensor for the night. | 4 | 1.5 |
+| 1 Maker | Memory game (`memory`) | Four lights show a pattern. The player repeats it, and each round adds one light. | 4 | 2 |
+| 1 Maker | Plant guard (`plant`) | It measures the water in the soil. A light and a sound tell you when the plant is dry. | 4 | 1.5 |
+| 2 Builder | Parking sensor (`parking`) | The nearer the wall is, the faster the beep and the more red pixels show. | 4 | 2 |
+| 2 Builder | Safe with a code (`safe`) | Turn the knob to three secret numbers. The correct code opens the lock. | 4 | 2.5 |
+| 2 Builder | Alarm clock (`clock`) | A clock that you can set. At the alarm time it plays a melody. | 4 | 3 |
+| 2 Builder | Smart fan (`fan`) | You set a temperature with a knob. The fan starts when the room is warmer. | 4 | 2.5 |
+| 3 Inventor | Radar (`radar`) | A distance sensor turns from side to side. It finds an object and points at it. | 5 | 3 |
+| 3 Inventor | Line racer (`racer`) | The robot follows the race track smoothly and fast. You tune it with a plot. | 5 | 3 |
+| 3 Inventor | Maze robot (`maze`) | The robot finds the way out of a maze that it did not see before. | 5 | 4 |
+| 3 Inventor | Lift with three floors (`lift`) | Three call buttons move a cabin. The lift goes to the floors in a good order. | 5 | 4 |
+| 4 Engineer | Data logger (`logger`) | A station measures on time, keeps the last values and obeys text commands. | 5 | 5 |
+| 4 Engineer | Car with speed control (`square`) | The car holds its speed, drives exact distances and obeys drive commands. | 5 | 6 |
+| 4 Engineer | Robot arm that learns (`arm`) | You show the arm some positions with three knobs. Then it repeats the movement alone. | 5 | 5 |
+| 4 Engineer | Warehouse robot (`store`) | You send an order. The robot drives to the correct shelf, comes back and reports. | 5 | 6 |

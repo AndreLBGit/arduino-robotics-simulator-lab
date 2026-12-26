@@ -6,7 +6,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { curOf, pathOf, type Cur } from '@/lib/routes';
 
-type App = { go(cur: Cur | null): void; destroy(): void };
+type App = {
+  go(cur: Cur | null): void;
+  destroy(): void;
+  files: { openText(text: string, name?: string): Promise<void> };
+};
 
 export default function Workbench({ children }: { children: ReactNode }) {
   const path = usePathname(),
@@ -34,6 +38,13 @@ export default function Workbench({ children }: { children: ReactNode }) {
         onOpen,
         home: () => router.push('/')
       });
+      // The home page gives the file that the person selected there.
+      const file = sessionStorage.getItem('as.openfile');
+      if (file) {
+        sessionStorage.removeItem('as.openfile');
+        const { name, text } = JSON.parse(file) as { name: string; text: string };
+        await AS.app.files.openText(text, name);
+      }
     })().catch(e => {
       console.error(e);
       if (live) setError('The workbench did not start. Load the page again.');

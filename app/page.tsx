@@ -3,18 +3,19 @@ import Link from 'next/link';
 import ActionWatch from '@/components/home/ActionWatch';
 import Bench from '@/components/home/Bench';
 import Clip from '@/components/home/Clip';
+import OpenFile from '@/components/home/OpenFile';
 import Parts, { Part } from '@/components/home/Parts';
 import Race from '@/components/home/Race';
 import { Best, LessonRows, StartButton, type Saved } from '@/components/Progress';
 import Questions from '@/components/Questions';
-import { carAt, challenges, examples, lessons, LEVELS, libraries, parts } from '@/lib/catalog';
+import { BUILD_LEVELS, builds, carAt, challenges, examples, lessons, LEVELS, libraries, parts } from '@/lib/catalog';
 import AS from '@/lib/engine/index.js';
 import { bench, benchHtml } from '@/lib/home/draw.js';
 import { raceCode, RANGE, START } from '@/lib/home/race.js';
 import { list } from '@/lib/server/store';
 import { REPO } from '@/lib/site';
 import '@/lib/ui/editor.js';
-import real from '@/docs/media/build-for-real.png';
+import real from '@/docs/media/real-uno.png';
 import canvas from '@/docs/media/canvas.png';
 import pkg from '@/package.json';
 import styles from './home.module.css';
@@ -25,6 +26,12 @@ const PATHS = '<path class="old" data-k="old"/><path class="trail" data-k="t"/>'
 const track = AS.world.svg('track') + PATHS + carAt('track');
 const circuit = bench(true);
 const LEVEL_PART: Record<string, string> = { 1: 'led', 2: 'pot', 3: 'servo', 4: 'seg7' };
+const BUILD_TEXT: Record<string, string> = {
+  1: 'Your first own machines, with lights, sounds and a display',
+  2: 'Machines that measure and move',
+  3: 'Robots and machines that decide',
+  4: 'Work at college level: control, protocols and memory'
+};
 const FIRST = `${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`;
 
 /** A jumper wire between two sections. It draws itself with the scroll. from and to are per cent of the width. */
@@ -63,6 +70,7 @@ export default async function Home() {
           <nav aria-label="Page">
             <a href="#build">Features</a>
             <a href="#lessons">Lessons</a>
+            <a href="#projects">Projects</a>
             <a href="#challenges">Challenges</a>
             <a href="#support">Support</a>
             <a href={REPO}>GitHub</a>
@@ -86,6 +94,7 @@ export default async function Home() {
                 <Link className={styles.second} href="/project/new">
                   Build freely
                 </Link>
+                <OpenFile />
               </div>
               <p className={styles.small}>Free. No account. Nothing to install.</p>
             </div>
@@ -97,8 +106,9 @@ export default async function Home() {
           <p className={styles.in}>
             In the lab you <a href="#build">build a circuit</a>, <a href="#write">write code</a>,{' '}
             <a href="#faults">find faults</a>, <a href="#inside">measure signals</a>,{' '}
-            <a href="#lessons">learn step by step</a>, <a href="#challenges">race a robot</a>,{' '}
-            <a href="#share">share your project</a> and <a href="#real">build it for real</a>.
+            <a href="#lessons">learn step by step</a>, <a href="#projects">make a large project</a>,{' '}
+            <a href="#challenges">race a robot</a>, <a href="#share">share your work</a> and{' '}
+            <a href="#real">send it to a real Uno</a>.
           </p>
         </nav>
 
@@ -194,6 +204,47 @@ export default async function Home() {
           </div>
         </section>
 
+        <Wire color="#e06a1b" from={24} to={68} />
+        <section id="projects" className={styles.block}>
+          <div className={styles.in}>
+            <h2>{builds.length} projects, from a game to a warehouse robot</h2>
+            <p className={styles.lead}>
+              A project has four or five stages. The text says what your machine must do, and you decide how. The
+              simulator checks each stage.
+            </p>
+            {Object.entries(BUILD_LEVELS).map(([lv, name]) => {
+              const set = builds.filter(p => p.level === +lv);
+              return (
+                <div className={styles.builds} key={lv}>
+                  <h3>
+                    {name} <span>{BUILD_TEXT[lv]}</span>
+                  </h3>
+                  <ul>
+                    {set.map(p => (
+                      <li key={p.id}>
+                        <Link href={`/build/${p.slug}`}>
+                          <Image
+                            src={`/cards/build-${p.slug}.png`}
+                            alt=""
+                            width={960}
+                            height={600}
+                            sizes="(max-width: 860px) 240px, 300px"
+                          />
+                          <strong>{p.title}</strong>
+                          <span>{p.make}</span>
+                          <span className={styles.goal}>
+                            {p.stages.length} stages, about {p.hours} {p.hours === 1 ? 'hour' : 'hours'}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <Wire color="#2e9b4a" from={22} to={80} />
         <section id="challenges" className={styles.block}>
           <div className={styles.in}>
@@ -243,7 +294,7 @@ export default async function Home() {
 
         <section id="examples" className={styles.block}>
           <div className={styles.in}>
-            <h2>{examples.length === 8 ? 'Eight' : examples.length} complete projects to open and change</h2>
+            <h2>{examples.length === 8 ? 'Eight' : examples.length} small examples to open and change</h2>
             <ul className={styles.examples}>
               {[...examples]
                 .sort((a, b) => +(b.id === 'weather') - +(a.id === 'weather'))
@@ -281,21 +332,25 @@ export default async function Home() {
         <section id="real" className={styles.real}>
           <div className={styles.in}>
             <div>
-              <h2>When it works, build it with a real Uno</h2>
+              <h2>When it works, send it to a real Uno</h2>
               <ul>
-                <li>The app makes a list of the parts that you need.</li>
-                <li>It lists each connection, wire by wire, with a box to mark.</li>
-                <li>It checks the project for dangerous faults first.</li>
-                <li>You get the .ino file for the Arduino IDE.</li>
+                <li>The app lists the parts and each wire, with a box to mark.</li>
+                <li>It checks the circuit for dangerous faults first.</li>
+                <li>A wire test tries each real part and tells you which wire is wrong.</li>
+                <li>You see the text of your real Uno beside the text of the simulator.</li>
               </ul>
-              <p>The simulator helps you learn. Always test on the real board too.</p>
+              <p>
+                This website gives you the .ino file for the Arduino IDE.{' '}
+                <a href={`${REPO}#send-your-sketch-to-a-real-uno`}>Your own copy of the app</a> sends the sketch with
+                one click. Use Chrome or Edge on a computer.
+              </p>
               <Link className={styles.onTeal} href="/example/weather">
                 Open the weather station
               </Link>
             </div>
             <Image
               src={real}
-              alt="A list of the parts and connections for a real weather station"
+              alt="The panel Send to my Uno: the board is connected, the circuit is correct, and the sketch runs on the real Uno"
               sizes="(max-width: 860px) 100vw, 760px"
             />
           </div>
@@ -362,8 +417,8 @@ export default async function Home() {
                   <div>
                     <dt>Your data</dt>
                     <dd>
-                      Your projects stay in your browser. There is no account. This website counts page visits without
-                      cookies.
+                      Your projects stay in your browser. Save a file to continue on a different computer. This website
+                      counts page visits without cookies.
                     </dd>
                   </div>
                   <div>
@@ -377,7 +432,7 @@ export default async function Home() {
               <div>
                 <h3>Not available yet</h3>
                 <ul>
-                  <li>Upload to a real board from the app</li>
+                  <li>Upload to a real board from this website. Your own copy of the app can do it.</li>
                   <li>A multimeter with probes and an oscilloscope</li>
                   <li>
                     More parts. The <a href={`${REPO}/blob/main/docs/CATALOGUE.md`}>plan</a> has more than 100.

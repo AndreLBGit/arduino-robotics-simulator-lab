@@ -12,9 +12,11 @@ if (!only || only !== '--one') {
     .readdirSync(dir)
     .filter(f => f.endsWith('.test.js') && (!only || f.includes(only)))
     .sort();
-  // The lessons take the most time, so three processes share them.
+  // The lessons and the projects take the most time, so three processes share each of them.
   const jobs = files.flatMap(f =>
-    f === 'lessons.test.js' && !process.env.LESSON ? ['0/3', '1/3', '2/3'].map(p => [f, p]) : [[f, '']]
+    (f === 'lessons.test.js' && !process.env.LESSON) || (f === 'projects.test.js' && !process.env.PROJECT)
+      ? ['0/3', '1/3', '2/3'].map(p => [f, p])
+      : [[f, '']]
   );
   let bad = 0,
     left = jobs.length;
@@ -89,7 +91,7 @@ async function one(f) {
     return s.serial.split('\r\n').slice(0, -1);
   };
   const { default: suite } = await import('./' + f);
-  suite({ AS, test, near, eq, ok, run, print });
+  await suite({ AS, test, near, eq, ok, run, print });
   for (const j of jobs) await go(j);
   console.log(`${x ? 'FAIL' : 'ok  '} ${f}  ${p} passed${x ? ', ' + x + ' failed' : ''}  (${Date.now() - t0} ms)`);
   process.exit(x ? 1 : 0);

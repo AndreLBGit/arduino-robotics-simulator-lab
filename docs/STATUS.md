@@ -9,7 +9,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Prettier and ESLint, one format pass
 - [x] `cppCheck.ts` works with `clang++` and `g++`
 - [x] Home page, 404 page, error page
-- [x] README with pictures and animations (`scripts/media.mjs`)
+- [x] README with pictures, animations (`scripts/media.mjs`) and install steps for students
 - [ ] `app/global-error.tsx`, no line longer than 160 characters
 - [x] Browser smoke test (`scripts/smoke.mjs`), also in CI
 - [ ] API tests for the server routes

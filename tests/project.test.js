@@ -85,7 +85,7 @@ export default ({ AS, test, near, eq, ok }) => {
   test('the text is short and simple', () => {
     const bad = [],
       look = (where, t) => {
-        if (!t || /[{}]|^\w+[ (.][^]*;\s*$|= .*;/.test(t)) return; // code
+        if (!t || /^\/\/|[{}]|^\w+[ (.][^]*;\s*$|= .*;/.test(t)) return; // code
         if (/;/.test(t.replace(/`[^`]*`/g, ''))) bad.push(`${where}: semicolon: ${t}`);
         if (/\b(please|simply|just|in order to|utilize|ensure|etc|e\.g\.|i\.e\.)\b/i.test(t))
           bad.push(`${where}: word: ${t}`);

@@ -2,6 +2,18 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 2.0.0
+
+- **A new design for each screen.** One step, one yellow mark, one proof. Each step says what to do, what you see and why it works.
+- New texts for all 26 lessons. A click on a marked word explains it.
+- **A new layout for phones**, with tabs for the lesson, the circuit and the sketch
+- **16 projects in four levels**, with 73 stages: from a reaction game to a warehouse robot
+- **Save and open:** a file keeps the circuit, the wires, the sketch and your place in the lesson. Continue on any computer.
+- **Look it up:** a code guide with 65 entries, a search and examples that go into your sketch
+- **Send to my Uno:** connect a real Uno, check the circuit, send the sketch and compare the two texts. The website uses the Arduino IDE for the send step. Your own copy sends with one click.
+- **Test my wires:** a small sketch tries each real part
+- Soil moisture sensor, wheel encoders for the robot, and a warehouse and a second maze for the robot
+
 ## 1.2.1
 
 - The public website counts page visits without cookies. It never sends a project. A copy on your own computer counts nothing.

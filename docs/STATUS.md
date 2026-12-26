@@ -27,6 +27,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] `CONTRIBUTING.md`, issue forms, first tasks on GitHub
 - [x] Home page as a lab bench (`app/page.tsx`, `components/home/`, `lib/home/`), link cards (`scripts/cards.mjs`)
 - [x] Visit counter of the public website (`components/Visits.tsx`, `lib/visits.js`)
+- [x] New design and new lesson texts (`app/lab.css`, `lib/ui/`, `lib/engine/learn/words.js`), layout for phones
+- [x] Project file: save, open, continue (`lib/engine/learn/file.js`, `lib/ui/files.js`, `components/home/OpenFile.tsx`)
+- [x] Code guide (`lib/engine/learn/lookup.js`, `lib/ui/lookup.js`)
+- [x] 16 projects in four levels (`lib/engine/learn/projects-1.js` to `projects-4.js`, `app/(lab)/build/`)
 - [x] Website on Vercel, search data (`lib/site.ts`, `app/sitemap.ts`, `app/robots.ts`, `components/Questions.tsx`)
 
 ## M2. Part platform and P1 catalogue
@@ -43,8 +47,11 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] World model, scenes, panel, feedback
 
 ## M5. Real compiler and real board
-- [ ] Server build, avr8js core, fixtures
-- [ ] Upload to a real Uno
+- [x] Server build with arduino-cli (`lib/server/build.ts`, `app/api/build`)
+- [x] Send to a real Uno with Web Serial (`lib/board/`, `lib/ui/uno.js`), wire test (`lib/engine/learn/wiretest.js`)
+- [ ] Test with a real board. The present tests use `scripts/pretend-uno.js`.
+- [ ] Install the Arduino libraries for Servo, LCD, DHT and NeoPixel. Ask the user first.
+- [ ] avr8js core, fixtures
 
 ## M6. 3D bench
 - [ ] Bench, models, live state, fallback
@@ -59,4 +66,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-26 Dec 2026: format, lint, typecheck, 377 unit tests, 115 sketches and the build. 7 browser tests.
+27 Dec 2026: format, lint, typecheck, 460 unit tests, 115 sketches and the build. 11 browser tests.

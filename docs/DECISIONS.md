@@ -24,3 +24,31 @@ One short record for each decision.
 - **Decision:** the public website uses Vercel Web Analytics. The layout adds it only in a build on Vercel.
 - **Reason:** the author wants to know which pages people use and where they come from. This tool needs no cookies and no server of our own.
 - **Privacy:** `lib/visits.js` removes the text after `#` and `?`, and the project name. A shared link has the full project there.
+
+## 5. Projects are a separate list (26 Dec 2026)
+
+- **Decision:** `AS.projects` is beside `AS.lessons`. The two lists use the same step shape and the same `AS.LessonRun`.
+- **Reason:** a project gives a goal and no wiring marks. The 26 lessons, their numbers and the saved progress do not change.
+- **Rule:** each stage has one answer, and the test runs it. The start of a stage must not pass its own check.
+
+## 6. The browser sends the program to the Uno (26 Dec 2026)
+
+- **Decision:** `lib/board/` speaks the STK500 protocol of the Uno through Web Serial. The server only builds the program.
+- **Reason:** the browser asks the person to select the port. The server needs no access to USB, and the same code can work on a website later.
+- **Limit:** Chrome and Edge on a computer have Web Serial. Other browsers get the file for the Arduino IDE.
+
+## 7. No compiler for the Uno in the browser (26 Dec 2026)
+
+- **Decision:** the public website does not build a sketch for a real Uno. A local copy uses arduino-cli.
+- **Reason:** the available WebAssembly build of avr-gcc has the GPLv3 licence, and its package does not include the matching source.
+- **Result:** the website gives the `.ino` file. It can still read the text of the real Uno.
+
+## 8. The wire test uses no library (26 Dec 2026)
+
+- **Decision:** `AS.wireTest()` writes a sketch that controls the servo and the LCD directly.
+- **Reason:** a beginner can run the test before the installation of a library. A failed test then shows a wire problem and not a library problem.
+
+## 9. A project file and not an account (26 Dec 2026)
+
+- **Decision:** a person continues on a different computer with a `.json` file.
+- **Reason:** the website has no server storage, and children need no account. The file has the project and the place in the lesson, but no personal data.

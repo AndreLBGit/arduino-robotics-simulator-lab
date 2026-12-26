@@ -58,6 +58,10 @@ The electrical model has these elements:
 
 Use the values of the data sheet. Put a link to the data sheet in your pull request.
 
+## Add a project
+
+Add it to `lib/engine/learn/projects-1.js` (easy) to `projects-4.js` (difficult). Each stage has a goal, a check, two hints and one answer. The check reads the electrical result, so a student can use a different solution. Run `node tests/run.mjs projects`.
+
 ## Add an example project
 
 Add it at the end of `lib/engine/learn/lessons-3.js` with the function `ex`. The present examples show you how. Then add a check to `tests/examples.test.js`.

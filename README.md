@@ -7,13 +7,13 @@
 **Learn Arduino and robotics in your browser. You do not need a board.**
 
 Connect the parts, write the sketch, run it and find the errors.<br>
-When it works, build the same circuit with a real Uno.
+When it works, build the same circuit and send the sketch to a real Uno.
 
 ### ▶ [Open the simulator](https://arduino-robotics-simulator-lab.vercel.app)
 
 No install and no account. It is free.
 
-[First lesson](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges) · [Lessons](#lessons) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [Help to build it](#help-to-build-it)
+[First lesson](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Projects](https://arduino-robotics-simulator-lab.vercel.app/#projects) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges) · [Lessons](#lessons) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [Help to build it](#help-to-build-it)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
@@ -27,7 +27,14 @@ No install and no account. It is free.
 1. Open <https://arduino-robotics-simulator-lab.vercel.app> on a computer with a mouse.
 2. Click **Start lesson 1**.
 
-The website saves your projects in your browser only. To keep a copy, click **File**, then **Save file** or **Share with a link**.
+The website saves your projects in your browser only.
+
+### Continue on a different computer
+
+1. Click **Save**. You get a file with the circuit, the wires, the sketch and your place in the lesson.
+2. Open the website on the other computer and click **Continue from a file**. You can also drag the file onto the page.
+
+The work starts at the same point. You can also send the file to a friend.
 
 The website counts page visits with Vercel Web Analytics. It uses no cookies, and it never sends your project. A copy on your own computer counts nothing.
 
@@ -159,13 +166,17 @@ Park the robot, win a line race, find the way out of a maze or clean a room. The
 
 ![The maze challenge: the robot looks for the way with its distance sensor](docs/media/challenge.gif)
 
+### Look it up
+
+Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 65 entries has a short text and an example. One click puts the example into your sketch.
+
 ### Share your project
 
 Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it. You need no account.
 
 ### Build it for real
 
-The app makes a parts list, a list of each connection and a safety check. You also get the `.ino` file for the Arduino IDE.
+The app makes a parts list and a list of each connection, with a box to mark.
 
 ![A list of the parts and wires for a real weather station](docs/media/build-for-real.png)
 
@@ -183,7 +194,47 @@ There are 26 lessons. You start with one LED. You finish with a robot that follo
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
-There are also 8 complete projects to open and change.
+There are also 8 small examples to open and change.
+
+## Projects
+
+After the lessons you make your own machines. A project has four or five stages. The text says what the machine must do, and you decide how. The simulator checks each stage.
+
+| Level | Projects | Time |
+|---|---|---|
+| **1. Maker** | Reaction game, mood lamp, memory game, plant guard | 1 to 2 hours each |
+| **2. Builder** | Parking sensor, safe with a code, alarm clock, smart fan | 2 to 3 hours each |
+| **3. Inventor** | Radar, line racer with a PD controller, maze robot, lift with three floors | 3 to 4 hours each |
+| **4. Engineer** | Data logger, car with speed control, robot arm that learns, warehouse robot | 5 to 6 hours each |
+
+## Send your sketch to a real Uno
+
+![The panel Send to my Uno: the board is connected, the circuit is correct and the sketch runs on the real Uno](docs/media/real-uno.png)
+
+| Function | Website | Your own copy |
+|---|---|---|
+| Parts list, wire list and circuit check | Yes | Yes |
+| Wire test: a small sketch tries each part and tells you what to look at | File for the Arduino IDE | One click |
+| Send the sketch to the Uno | With the Arduino IDE | One click |
+| Text and plot of the real Uno beside the simulator | Yes | Yes |
+
+You need Chrome or Edge on a computer. A phone cannot connect to the Uno.
+
+**To send with one click**, start the app [on your own computer](#start-on-your-own-computer). Then do this one time:
+
+1. Install [arduino-cli](https://arduino.github.io/arduino-cli/latest/installation/), the official Arduino compiler.
+2. Install the files for the Uno:
+
+   ```bash
+   arduino-cli core update-index
+   arduino-cli core install arduino:avr
+   ```
+
+3. Start the app again. Connect the Uno with a USB data cable and click **Send to my Uno**.
+
+If a sketch needs a library, the app shows the command that installs it.
+
+> This function is new. Its tests use a simulated board and the real Arduino compiler. If your board does not work, open an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
 
 ## Parts
 
@@ -191,7 +242,7 @@ There are also 8 complete projects to open and change.
 |---|---|
 | **Boards** | Arduino Uno, breadboard (400 and 830 holes) |
 | **Basic** | Resistor, capacitor, diode, NPN transistor, battery |
-| **Input** | Push button, slide switch, potentiometer, light, temperature (TMP36 and LM35), motion, DHT11 and distance sensors |
+| **Input** | Push button, slide switch, potentiometer, light, temperature (TMP36 and LM35), motion, soil, DHT11 and distance sensors |
 | **Output** | LED, RGB LED, 7-segment display, buzzer, LCD 16x2, NeoPixel strip |
 | **Motion** | Servo motor, DC motor, L293D motor driver, robot car |
 | **Chips** | 74HC595 shift register |
@@ -237,9 +288,9 @@ These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/ST
 - More than 100 new parts ([list](docs/CATALOGUE.md))
 - A multimeter with probes, an oscilloscope and a bench supply
 - A 3D view of the bench
-- An environment with temperature, light, gas and soil moisture
-- The official Arduino compiler and upload to a real Uno
-- 72 projects, from beginner to professional ([list](docs/COURSE.md))
+- An environment with temperature, light and gas for all parts
+- The program of the official Arduino compiler inside the simulator
+- More lessons, 72 in total ([list](docs/COURSE.md))
 - Raspberry Pi
 
 ## Help to build it
@@ -264,7 +315,8 @@ app/          pages and server routes
 components/   React parts of the pages
 lib/engine/   compiler, virtual Uno, circuit solver, parts, lessons
 lib/ui/       canvas, editor, panels
-lib/server/   project storage and the second compiler
+lib/board/    sends a program to a real Uno and reads its text
+lib/server/   project storage, the second compiler and the build for a real Uno
 tests/        unit tests
 ```
 

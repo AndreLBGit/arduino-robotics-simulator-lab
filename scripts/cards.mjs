@@ -10,14 +10,22 @@ const drawing = (page, kind, id) =>
         A = AS.app,
         item = AS[kind].find(x => x.id === id),
         project =
-          kind === 'examples'
-            ? item.make()
-            : kind === 'challenges'
-              ? item.start()
-              : (item.solution ?? item.steps.findLast(s => s.sol).sol)();
+          kind === 'projects'
+            ? item.steps.at(-1).sol()
+            : kind === 'examples'
+              ? item.make()
+              : kind === 'challenges'
+                ? item.start()
+                : (item.solution ?? item.steps.findLast(s => s.sol).sol)();
       A.replace(project);
       const bot = project.parts.find(p => p.kind === 'robot');
       if (kind !== 'challenges') A.run();
+      // The orders and the long way of a robot: the picture shows the path.
+      if (bot && kind === 'projects') {
+        A.sim.speed = 8;
+        A.sim.serialSend('GO 3\n');
+        for (const t of ['F 500\n', 'R 90\n', 'F 400\n', 'R 90\n', 'F 300\n']) A.sim.serialSend(t);
+      }
       await new Promise(r => setTimeout(r, bot ? 4200 : 1500));
       if (bot) {
         const s = document.querySelector('.arena svg:not(.ico)').cloneNode(true);
@@ -92,6 +100,13 @@ const lists = async open => {
         car: AS.world.car,
         lessons: AS.lessons.map((l, i) => ({ id: l.id, n: i + 1, title: l.title, minutes: l.minutes })),
         examples: AS.examples.map(x => ({ id: x.id, title: x.title })),
+        builds: AS.projects.map(p => ({
+          id: p.id,
+          title: p.title,
+          level: AS.PROJECT_LEVELS[p.level],
+          hours: p.hours,
+          stages: p.steps.length
+        })),
         challenges: AS.challenges.map(c => ({ id: c.id, title: c.title, unit: c.unit, best: c.stars[1] }))
       };
     });
@@ -142,6 +157,15 @@ export async function cards(open) {
         330
       )
     ),
+    ...v.builds.map((p, i) =>
+      make(
+        'projects',
+        p.id,
+        `build-${p.id.slice(2)}`,
+        [`${p.level} project`, p.title, `${p.stages} stages, about ${p.hours} ${p.hours === 1 ? 'hour' : 'hours'}.`],
+        150 + (i / v.builds.length) * 960
+      )
+    ),
     ...v.examples.map(x =>
       make('examples', x.id, `example-${x.id}`, ['Example project', x.title, 'Open it. Run it. Change it.'], 330)
     )
@@ -155,18 +179,21 @@ export async function drawings(open) {
   const v = await lists(open);
   await pool(
     open,
-    v.examples.map(x => async page => {
-      const d = await drawing(page, 'examples', x.id),
+    [
+      ...v.examples.map(x => ['examples', x.id, 'example-' + x.id]),
+      ...v.builds.map(p => ['projects', p.id, 'build-' + p.id.slice(2)])
+    ].map(([kind, id, file]) => async page => {
+      const d = await drawing(page, kind, id),
         [, , bw, bh] = d.box,
         k = Math.min(900 / bw, (d.bot ? 600 : 550) / bh);
       await shot(
         page,
-        `public/cards/example-${x.id}.png`,
+        `public/cards/${file}.png`,
         960,
         600,
         fit(d, (960 - bw * k) / 2, (600 - bh * k) / 2, bw * k, bh * k)
       );
     })
   );
-  console.log(v.examples.length, 'drawings');
+  console.log(v.examples.length + v.builds.length, 'drawings');
 }

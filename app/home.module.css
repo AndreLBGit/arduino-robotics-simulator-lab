@@ -296,6 +296,20 @@
   color: var(--ink2);
   font-size: 14px;
 }
+.questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 26px 40px;
+  margin: 0;
+}
+.questions dt {
+  font-weight: 650;
+}
+.questions dd {
+  max-width: 58ch;
+  margin: 5px 0 0;
+  color: var(--ink2);
+}
 .foot {
   margin-top: clamp(56px, 9vw, 104px);
   padding: 22px 0 34px;

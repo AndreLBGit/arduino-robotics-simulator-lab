@@ -9,7 +9,9 @@ export const generateStaticParams = () => challenges.map(c => ({ id: c.slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params,
     c = challenges.find(q => q.slug === id);
-  return c ? { title: `Robot challenge: ${c.title}`, description: c.about } : {};
+  return c
+    ? { title: `Robot challenge: ${c.title}`, description: c.about, alternates: { canonical: `/challenge/${c.slug}` } }
+    : {};
 }
 export default async function ChallengePage({ params }: Props) {
   const { id } = await params;

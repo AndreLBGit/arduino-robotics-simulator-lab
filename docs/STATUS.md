@@ -25,6 +25,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Robot challenges (`lib/engine/learn/challenges.js`, `lib/ui/challenge.js`) and share links (`lib/engine/learn/share.js`, `lib/ui/share.js`)
 - [x] Public website: the server refuses its API, and the browser saves (`lib/ui/sync.js`)
 - [x] `CONTRIBUTING.md`, issue forms, first tasks on GitHub
+- [x] Website on Vercel, search data (`lib/site.ts`, `app/sitemap.ts`, `app/robots.ts`, `components/Questions.tsx`)
 
 ## M2. Part platform and P1 catalogue
 - [ ] One file for each part, contract test, demos

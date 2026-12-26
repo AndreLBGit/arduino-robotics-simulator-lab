@@ -1,12 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { Best, LessonRows, StartButton, type Saved } from '@/components/Progress';
 import { challenges, examples, lessons, LEVELS } from '@/lib/catalog';
 import { list } from '@/lib/server/store';
+import Questions from '@/components/Questions';
+import { OG, REPO } from '@/lib/site';
 import light from '@/docs/media/workbench-light.png';
 import dark from '@/docs/media/workbench-dark.png';
 import styles from './home.module.css';
 
+export const metadata: Metadata = { alternates: { canonical: '/' }, openGraph: { ...OG, url: '/' } };
 export const dynamic = 'force-dynamic'; // The progress comes from the data folder.
 
 export default async function Home() {
@@ -28,13 +32,16 @@ export default async function Home() {
           <a className={styles.wide} href="#examples">
             Examples
           </a>
-          <a href="https://github.com/arbindpd96/arduino-robotics-simulator-lab">GitHub</a>
+          <a href={REPO}>GitHub</a>
         </nav>
       </header>
       <main>
         <section className={styles.hero}>
           <h1>Learn Arduino and robotics without a board</h1>
-          <p>Connect parts, write the sketch and run it. When it works, build the same circuit with a real Uno.</p>
+          <p>
+            A free online Arduino simulator for students. Connect parts, write the sketch and run it. When it works,
+            build the same circuit with a real Uno.
+          </p>
           <div className={styles.actions}>
             <StartButton lessons={lessons} saved={saved} />
             <Link className={styles.second} href="/project/new">
@@ -92,6 +99,7 @@ export default async function Home() {
             ))}
           </ul>
         </section>
+        <Questions />
       </main>
       <footer className={styles.foot}>
         <p>Free and open source. Your projects stay in your browser or on your computer.</p>

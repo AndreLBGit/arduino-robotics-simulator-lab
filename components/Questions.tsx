@@ -26,6 +26,14 @@ const QUESTIONS: [string, string][] = [
   [
     'Where are my projects?',
     'They are in your browser. To keep a copy or to send a project to a friend, click File, then Save file or Share with a link.'
+  ],
+  [
+    'Which browser do I need?',
+    'Tests run in Google Chrome on a computer. Other new browsers can work, but there is no test for them yet.'
+  ],
+  [
+    'Can I use it on a phone?',
+    'Yes. You can read the lessons, run a sketch and change code. To connect wires, a computer with a mouse is easier.'
   ]
 ];
 
@@ -36,7 +44,7 @@ const data = {
       '@type': 'WebApplication',
       name: NAME,
       url: SITE,
-      image: `${SITE}/opengraph-image.png`,
+      image: `${SITE}/og/home.png`,
       description:
         'A free Arduino Uno simulator for students. Build circuits, write code and drive a robot in the browser.',
       applicationCategory: 'EducationalApplication',

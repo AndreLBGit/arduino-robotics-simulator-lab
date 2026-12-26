@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { noStore } from './no-store.mjs';
+import { cards, drawings } from './cards.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000',
   OUT = 'docs/media',
@@ -110,7 +111,7 @@ const still = async (page, name) => {
 };
 
 /** Records all changes of the page and makes a GIF from them. */
-async function film(page, name, play, { width = 900, fps = 14 } = {}) {
+async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')),
     cdp = await page.context().newCDPSession(page),
     frames = [],
@@ -133,6 +134,36 @@ async function film(page, name, play, { width = 900, fps = 14 } = {}) {
       .map(([file, t], i) => `file '${file}'\nduration ${Math.max(0.02, (frames[i + 1]?.[1] ?? t + 1) - t).toFixed(3)}`)
       .join('\n') + `\nfile '${frames.at(-1)[0]}'\n`;
   fs.writeFileSync(path.join(dir, 'list.txt'), list);
+  if (clip) {
+    // A film for the home page, and its first picture.
+    const from = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt')];
+    execFileSync('ffmpeg', [
+      ...from,
+      ...[
+        '-vf',
+        'fps=24,format=yuv420p',
+        '-c:v',
+        'libx264',
+        '-crf',
+        '27',
+        '-preset',
+        'slow',
+        '-movflags',
+        '+faststart',
+        '-an'
+      ],
+      `public/clips/${name}.mp4`
+    ]);
+    fs.copyFileSync(frames[0][0], `public/clips/${name}.png`);
+    fs.rmSync(dir, { recursive: true });
+    await page.context().close();
+    return console.log(
+      name,
+      frames.length,
+      'frames',
+      Math.round(fs.statSync(`public/clips/${name}.mp4`).size / 1024) + ' kB'
+    );
+  }
   execFileSync('ffmpeg', [
     '-y',
     '-v',
@@ -212,64 +243,125 @@ const jobs = {
       await page.waitForTimeout(3200);
     });
   },
-  async explain() {
-    const page = await open('/example/weather', { width: 1200, height: 760 });
+  async explain(look) {
+    const page = await open('/example/weather', { width: 1200, height: 760, dark: look === 'dark' });
     await page.evaluate(() => {
       window.AS.app.toggleLessons(false);
       window.AS.app.run();
     });
-    await film(page, 'hover-cards', async h => {
-      const [x, y] = await page.evaluate(() => {
-        const u = window.AS.app.project.parts.find(p => p.kind === 'uno');
-        return [u.x, u.y];
-      });
-      // Pin 3, the chip, the USB port and the 5V port
-      for (const [dx, dy] of [
-        [23, 1],
-        [17, 14],
-        [-0.8, 5],
-        [15, 20]
-      ]) {
-        await h.move(await h.grid(x + dx, y + dy), 650);
-        await page.waitForTimeout(2100);
-      }
-    });
+    await film(
+      page,
+      look ? `explain-${look}` : 'hover-cards',
+      async h => {
+        const [x, y] = await page.evaluate(() => {
+          const u = window.AS.app.project.parts.find(p => p.kind === 'uno');
+          return [u.x, u.y];
+        });
+        // Pin 3, the chip, the USB port and the 5V port
+        for (const [dx, dy] of [
+          [23, 1],
+          [17, 14],
+          [-0.8, 5],
+          [15, 20]
+        ]) {
+          await h.move(await h.grid(x + dx, y + dy), 650);
+          await page.waitForTimeout(2100);
+        }
+      },
+      { clip: look }
+    );
   },
-  async debug() {
-    const page = await open('/lesson/18', { width: 1200, height: 760 });
+  async debug(look) {
+    const page = await open('/lesson/18', { width: 1200, height: 760, dark: look === 'dark' });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(window.AS.lessons[17].solution());
       A.toggleLessons(false);
     });
-    await film(page, 'debug', async h => {
-      const line = await page.evaluate(
-        () =>
-          1 + window.AS.app.editor.code.split('\n').findIndex(l => /count(er)?\+\+|\+\+count|presses\+\+|\+ 1;/.test(l))
-      );
-      console.log('  stop line', line);
-      await page.evaluate(l => window.AS.app.editor.reveal(l), line);
-      await page.waitForTimeout(400);
-      await h.click(await h.mid(page.locator(`.gut [data-l="${line}"]`)));
-      await h.button('Run');
-      await page.waitForTimeout(500);
-      const p = await page.evaluate(() => {
-        const q = window.AS.app.project.parts.find(x => x.kind === 'button');
-        return [q.x + 1, q.y + 1.5];
-      });
-      await h.move(await h.grid(...p), 700);
-      await page.mouse.down();
-      await page.waitForTimeout(900);
-      await page.mouse.up();
-      await page.waitForTimeout(500);
-      for (let i = 0; i < 4; i++) {
-        await h.button('Step', 350);
-        await page.waitForTimeout(550);
-      }
-      await h.button('Continue', 400);
-      await page.waitForTimeout(900);
-    });
+    await film(
+      page,
+      look ? `debug-${look}` : 'debug',
+      async h => {
+        const line = await page.evaluate(
+          () =>
+            1 +
+            window.AS.app.editor.code.split('\n').findIndex(l => /count(er)?\+\+|\+\+count|presses\+\+|\+ 1;/.test(l))
+        );
+        console.log('  stop line', line);
+        await page.evaluate(l => window.AS.app.editor.reveal(l), line);
+        await page.waitForTimeout(400);
+        await h.click(await h.mid(page.locator(`.gut [data-l="${line}"]`)));
+        await h.button('Run');
+        await page.waitForTimeout(500);
+        const p = await page.evaluate(() => {
+          const q = window.AS.app.project.parts.find(x => x.kind === 'button');
+          return [q.x + 1, q.y + 1.5];
+        });
+        await h.move(await h.grid(...p), 700);
+        await page.mouse.down();
+        await page.waitForTimeout(900);
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        for (let i = 0; i < 4; i++) {
+          await h.button('Step', 350);
+          await page.waitForTimeout(550);
+        }
+        await h.button('Continue', 400);
+        await page.waitForTimeout(900);
+      },
+      { clip: look }
+    );
   },
+  async signal(look) {
+    const page = await open('/lesson/8', { width: 1200, height: 760, dark: look === 'dark' });
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.replace(window.AS.lessons[7].solution());
+      A.toggleLessons(false);
+      A.editor.setCode(
+        '// The knob sets the brightness.\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  int knob = analogRead(A0);\n  analogWrite(9, knob / 4);\n  Serial.println(knob);\n  delay(20);\n}\n'
+      );
+      A.syncCode();
+      document.getElementById('code').style.setProperty('--dockh', '330px');
+    });
+    await page.getByRole('tab', { name: 'Plotter' }).click();
+    await film(
+      page,
+      `signal-${look}`,
+      async h => {
+        await h.button('Run', 200);
+        const at = await page.evaluate(() => {
+          const q = window.AS.app.project.parts.find(x => x.kind === 'pot'),
+            b = window.AS.clip.box(q);
+          return [b.x + b.w / 2, b.y + b.h / 2];
+        });
+        await h.move(await h.grid(...at), 500);
+        await page.evaluate(
+          () =>
+            new Promise(done => {
+              const A = window.AS.app,
+                id = A.project.parts.find(x => x.kind === 'pot').id,
+                t0 = performance.now();
+              const turn = t => {
+                const s = (t - t0) / 1000;
+                A.setProp(id, 'pos', 0.5 + 0.46 * Math.sin(s * 1.5) * Math.cos(s * 0.4));
+                if (s < 8.4) requestAnimationFrame(turn);
+                else done();
+              };
+              requestAnimationFrame(turn);
+            })
+        );
+      },
+      { clip: look }
+    );
+  },
+  // Films for the home page, in the two themes.
+  async clips() {
+    fs.mkdirSync('public/clips', { recursive: true });
+    await Promise.all(['light', 'dark'].flatMap(look => ['debug', 'explain', 'signal'].map(k => jobs[k](look))));
+  },
+  cards: () => cards(open),
+  drawings: () => drawings(open),
   async robot() {
     const page = await open('/lesson/26', { width: 1200, height: 760 });
     await page.evaluate(() => {
@@ -313,7 +405,7 @@ const jobs = {
   async banner() {
     for (const [file, w, h] of [
       [OUT + '/banner.png', 1600, 640],
-      ['app/opengraph-image.png', 1200, 630]
+      ['public/og/home.png', 1200, 630]
     ]) {
       const page = await open('/project/new', { width: w, height: h, scale: file.includes('banner') ? 2 : 1 });
       await page.evaluate(() => {
@@ -357,7 +449,7 @@ const jobs = {
             html,body{margin:0;overflow:hidden;background:#f2f0e8}
             #b{position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#1c2326}
             #b>svg{position:absolute;inset:0;width:${w}px;height:${h}px;overflow:visible}
-            #b h1{position:absolute;margin:0;left:${wide ? 72 : 60}px;top:${wide ? 74 : 46}px;font-size:${wide ? 92 : 76}px;line-height:1.02;letter-spacing:-.032em;font-weight:750}
+            #b h1{position:absolute;margin:0;left:${wide ? 72 : 60}px;top:${wide ? 74 : 46}px;font-size:${wide ? 92 : 76}px;line-height:1;letter-spacing:-.03em;font-weight:800;font-family:var(--display)}
             #b p{position:absolute;margin:0;left:${wide ? 76 : 63}px;top:${wide ? 288 : 212}px;width:${wide ? 560 : 480}px;font-size:${wide ? 31 : 28}px;line-height:1.36;color:#3d484d}
           </style><div id="b"><svg viewBox="0 0 ${w} ${h}"><path d="${grid.join('')}" stroke="#dfdccf" stroke-width="1.5" fill="none"/>
             <path transform="${place}" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="#f4e3b0"/>
@@ -408,5 +500,5 @@ const jobs = {
   }
 };
 fs.mkdirSync(OUT, { recursive: true });
-for (const k of only ? [only] : Object.keys(jobs)) await jobs[k]();
+for (const k of only ? [only] : Object.keys(jobs).filter(k => k !== 'signal')) await jobs[k]();
 await browser.close();

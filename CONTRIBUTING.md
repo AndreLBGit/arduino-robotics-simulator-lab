@@ -62,6 +62,8 @@ Use the values of the data sheet. Put a link to the data sheet in your pull requ
 
 Add it at the end of `lib/engine/learn/lessons-3.js` with the function `ex`. The present examples show you how. Then add a check to `tests/examples.test.js`.
 
+Make the picture for the link and for the home page. Start the app, then run `node scripts/media.mjs cards` and `node scripts/media.mjs drawings`. You need Google Chrome.
+
 ## Add a robot challenge
 
 Add the area to `MAPS` in `lib/engine/parts/robot.js`. Add the goal, the rules and one answer to `lib/engine/learn/challenges.js`. The answer must give two stars, so a student can do better. The tests check this.

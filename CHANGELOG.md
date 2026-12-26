@@ -2,6 +2,14 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 1.2.0
+
+- A new home page. A robot runs a real sketch at the top, and the visitor changes its speed and its turn.
+- A circuit that builds itself with the scroll. The visitor can remove the resistor and burn the LED.
+- Films of the debugger, the pin cards and the plotter, in the light and the dark theme
+- A list of all parts, a data sheet, the limits, and the places to get help
+- A picture for each link to a lesson, a challenge or an example
+
 ## 1.1.1
 
 - The simulator is online: https://arduino-robotics-simulator-lab.vercel.app

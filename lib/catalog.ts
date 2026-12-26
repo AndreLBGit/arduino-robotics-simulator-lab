@@ -29,14 +29,38 @@ export const lessons: Lesson[] = AS.lessons.map((l: Raw, i: number) => ({
   learn: l.learn,
   steps: l.steps.map(s => s.id)
 }));
-export type Challenge = { id: string; slug: string; title: string; about: string; unit: string; picture: string };
-type RawChallenge = Omit<Challenge, 'slug' | 'picture'> & { map: string };
+export type Challenge = {
+  id: string;
+  slug: string;
+  title: string;
+  about: string;
+  unit: string;
+  picture: string;
+  goal: string;
+};
+type RawChallenge = Omit<Challenge, 'slug' | 'picture' | 'goal'> & { map: string; stars: number[] };
+/** The robot at its start position in an area. */
+export const carAt = (map: string) => {
+  const { x, y, deg } = AS.world.MAPS[map].start;
+  return `<g data-k="r" transform="translate(${x * 100} ${y * 100}) rotate(${deg})"><g class="drive">${AS.world.car}</g></g>`;
+};
 export const challenges: Challenge[] = AS.challenges.map((c: RawChallenge) => ({
   id: c.id,
   slug: c.id.slice(2),
   title: c.title,
   about: c.about,
   unit: c.unit,
-  picture: AS.world.svg(c.map)
+  picture: AS.world.svg(c.map) + carAt(c.map),
+  goal: c.unit === '%' ? `Three stars: ${c.stars[1]} % or more` : `Three stars: ${c.stars[1]} s or less`
 }));
 export const examples: Example[] = AS.examples.map((x: Example) => ({ id: x.id, title: x.title, about: x.about }));
+
+/** The parts by group. A note is not an electrical part. */
+export const parts: { kind: string; name: string; group: string }[] = AS.parts
+  .all()
+  .filter((d: { kind: string }) => d.kind !== 'note')
+  .map((d: { kind: string; name: string; category: string }) => ({ kind: d.kind, name: d.name, group: d.category }));
+export const libraries: string[] = Object.values(AS.cpp.builtins.libs as Record<string, { header?: string }>)
+  .map(l => l.header?.replace('.h', '') ?? '')
+  .filter(Boolean)
+  .sort();

@@ -233,8 +233,30 @@ const tests = {
     ])
       ok((await (await t.page.request.get(URL0 + path)).text()).includes(text), `${path} is not correct`);
     // The text depends on the saved progress.
-    await t.page.getByRole('link', { name: /^(Start lesson 1|Continue: )/ }).click();
+    await t.page
+      .locator('#race')
+      .getByRole('link', { name: /^(Start lesson 1|Continue: )/ })
+      .click();
     await t.page.waitForURL('**/lesson/*');
+    return t;
+  },
+  async 'home page: the race and the burned LED'() {
+    const t = await open('/', { viewport: { width: 1360, height: 860 } }),
+      set = (name, v) =>
+        t.page.getByRole('slider', { name }).evaluate((e, v) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, v);
+          e.dispatchEvent(new Event('input', { bubbles: true }));
+        }, v);
+    await t.page.locator('#race button:enabled').first().waitFor({ timeout: 15000 });
+    await set('Speed of the robot', 255);
+    await set('Turn of the robot', 20);
+    await t.page.getByText('The robot lost the line.').waitFor({ timeout: 20000 });
+    ok(await t.page.getByText('Make turn larger').isVisible(), 'the tip is not correct');
+    await t.page.locator('#faults').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await t.page.getByRole('button', { name: 'Remove the resistor' }).click();
+    await t.page.getByText('LED1 is burned.').waitFor({ timeout: 15000 });
+    await t.page.getByRole('button', { name: 'Put the resistor back' }).click();
+    await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
   }
 };

@@ -1,0 +1,48 @@
+# Status
+
+Read this file first. Do the first open task. Change this file in the same commit as the work.
+
+## M0. Foundation
+- [x] Next.js 16, ES modules, server routes, projects in the `data` folder
+- [x] arduino-cli and AVR core on the laptop
+- [x] Git author and credential helper for `arbindpd96`
+- [ ] Prettier and ESLint, format pass as one commit
+- [ ] `cppCheck.ts` works with `clang++` and `g++`
+- [ ] Home page, 404 page, error pages
+- [ ] Playwright: `api` and `chromium` projects, smoke test
+- [ ] CI file, licence, skills `add-part` and `add-lesson`
+- [ ] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
+
+## M1. Workbench
+- [ ] Hover cards for each pin, board area, hole and part
+- [ ] Layouts: learn, build, code, canvas
+- [ ] Selection of many items, copy, paste, duplicate, notes, mini map
+
+## M2. Part platform and P1 catalogue
+- [ ] One file for each part, contract test, demos
+- [ ] New solver elements
+- [ ] Bus decoders and libraries
+- [ ] All P1 parts
+
+## M3. Instruments
+- [ ] Multimeter with probes and fuses
+- [ ] Oscilloscope, supply, function generator, logic analyser
+
+## M4. Environment
+- [ ] World model, scenes, panel, feedback
+
+## M5. Real compiler and real board
+- [ ] Server build, avr8js core, fixtures
+- [ ] Upload to a real Uno
+
+## M6. 3D bench
+- [ ] Bench, models, live state, fallback
+
+## M7. Course
+- [ ] Lessons 27 to 72
+
+## M8. Release
+- [ ] P3 parts, README media, final review
+
+## Last green run
+26 Dec 2026: typecheck, 331 unit tests and the build passed on the runner.

@@ -7,3 +7,5 @@ next-env.d.ts
 /playwright-report/
 .env*.local
 .DS_Store
+CLAUDE.local.md
+.claude/settings.local.json

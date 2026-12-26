@@ -97,6 +97,7 @@ export default ({ AS, test, near, eq, ok }) => {
       for (const s of l.steps.concat(l.challenge || []))
         [...s.text, s.hint].forEach(t => look(l.id + ' ' + (s.id || 'challenge'), t));
     }
+    for (const c of AS.challenges) [c.title, c.about, ...c.goal, ...c.rules, c.tip].forEach(t => look(c.id, t));
     for (const e of AS.examples) look(e.id, e.title + '. ' + e.about);
     for (const d of AS.parts.all()) [d.about, ...(d.real || [])].forEach(t => look(d.kind, t));
     ok(!bad.length, '\n' + bad.join('\n'));

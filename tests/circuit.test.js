@@ -15,6 +15,12 @@ export default ({ AS, test, near, eq, ok, run }) => {
     near(st(s, 'LED1').i * 1000, ((5 - 1.8) / (220 + 25 + 10)) * 1000, 0.05, 'mA');
     eq(s.problems().length, 0, 'problems');
   });
+  test('LM35: 0.01 V for each degree', () => {
+    const p = AS.mk().power().put('lm35', 'LM1', 'e6', { temp: 30 }).to5V('a6').wire('A0', 'a7').toGnd('a8');
+    const s = run('void setup() { Serial.begin(9600); Serial.println(analogRead(A0)); } void loop() {}', 200, p.done());
+    near(+s.serial, (0.3 / 5) * 1024, 1, 'analogRead');
+    eq(s.problems().length, 0, 'problems');
+  });
   test('LED without resistor burns', () => {
     const s = run(HIGH8, 600, AS.mk().gnd().wire('8', 'a19').put('led', 'LED1', 'e19').wire('a20', 'bn20').done());
     ok(st(s, 'LED1').burned);

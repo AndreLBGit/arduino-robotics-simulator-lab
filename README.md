@@ -126,11 +126,27 @@ Click a line number to stop there. Press the button on the breadboard. Then do o
 
 ![The sketch stops at a line after a button press. The Variables tab shows the values.](docs/media/debug.gif)
 
+### Design on a large canvas
+
+Use the layout **Canvas** for a large circuit. Drag a frame around some parts to move, copy or duplicate them together. Add notes to explain your circuit.
+
+![The layout Canvas: the parts are at the left, two parts are selected, and a note explains the sensor](docs/media/canvas.png)
+
 ### Program a robot
 
 The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
 
 ![A robot car follows a black line in the robot area](docs/media/robot.gif)
+
+### Win a robot challenge
+
+Park the robot, win a line race, find the way out of a maze or clean a room. The app measures your result and gives you up to three stars.
+
+![The maze challenge: the robot looks for the way with its distance sensor](docs/media/challenge.gif)
+
+### Share your project
+
+Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it. You need no account.
 
 ### Build it for real
 
@@ -160,7 +176,7 @@ There are also 8 complete projects to open and change.
 |---|---|
 | **Boards** | Arduino Uno, breadboard (400 and 830 holes) |
 | **Basic** | Resistor, capacitor, diode, NPN transistor, battery |
-| **Input** | Push button, slide switch, potentiometer, light, temperature, motion, DHT11 and distance sensors |
+| **Input** | Push button, slide switch, potentiometer, light, temperature (TMP36 and LM35), motion, DHT11 and distance sensors |
 | **Output** | LED, RGB LED, 7-segment display, buzzer, LCD 16x2, NeoPixel strip |
 | **Motion** | Servo motor, DC motor, L293D motor driver, robot car |
 | **Chips** | 74HC595 shift register |
@@ -203,7 +219,6 @@ These C++ features do not work yet: templates, lambdas, `new` and `delete`, inhe
 
 These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/STATUS.md) show the progress.
 
-- A large canvas with copy, paste and groups
 - More than 100 new parts ([list](docs/CATALOGUE.md))
 - A multimeter with probes, an oscilloscope and a bench supply
 - A 3D view of the bench
@@ -214,21 +229,12 @@ These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/ST
 
 ## Help to build it
 
-You can report an error or propose a project in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
+Beginners are welcome. The [guide for contributors](CONTRIBUTING.md) shows each step, and the label [good first issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) has small tasks.
 
 | Branch | Content |
 |---|---|
 | `main` | The stable version. Students use this branch. Each version has a [release](https://github.com/arbindpd96/arduino-robotics-simulator-lab/releases). |
-| `staging` | New work for the next version |
-
-To change the code:
-
-1. Make a fork of the project on GitHub.
-2. Make your branch from `staging`.
-3. Change the code. Then run `npm run verify`.
-4. Open a pull request to `staging`.
-
-The [status](docs/STATUS.md) shows the open tasks. The [list of parts](docs/CATALOGUE.md) and the [list of lessons](docs/COURSE.md) are good for a first change.
+| `staging` | New work for the next version. Send your pull request to this branch. |
 
 | Command | Function |
 |---|---|

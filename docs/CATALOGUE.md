@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (26):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, 74hc595, l293d, lcd, neopixel, robot.
+**Present (28):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot.
 
 ## New parts
 
@@ -74,7 +74,6 @@
 | uln2003 | 16 | LOG | | 1 |
 | pcf8574 | 16 | I2C | address | 2 |
 | mcp23017, ads1115, mcp4725, at24c256, pca9685 | module | I2C | address | 3 |
-| lm35 | VCC, OUT, GND | AO | tempC | 1 |
 | ds18b20 | GND, DQ, VDD | TIM | tempC | 1 |
 | dht22 | VCC, OUT, GND | TIM | tempC, humidity | 1 |
 | bmp280 | VCC, GND, SCL, SDA | I2C | tempC, pressureHpa | 2 |
@@ -132,7 +131,6 @@
 | sd-card | CS, SCK, MOSI, MISO, VCC, GND | SPI | virtual files | 3 |
 | dmm, scope, psu | probes | INS | dial, knobs | 1 |
 | fgen, logic8 | probes | INS | knobs | 2 |
-| note | none | | text | 1 |
 
 ## Engine additions
 - **Solver:** MOSFET, zener, op-amp limit, regulator, relay contact, current limit.

@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false, // The button of Next.js covers the list of parts.
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [

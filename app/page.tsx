@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { LessonRows, StartButton, type Saved } from '@/components/Progress';
-import { examples, lessons, LEVELS } from '@/lib/catalog';
+import { Best, LessonRows, StartButton, type Saved } from '@/components/Progress';
+import { challenges, examples, lessons, LEVELS } from '@/lib/catalog';
 import { list } from '@/lib/server/store';
 import light from '@/docs/media/workbench-light.png';
 import dark from '@/docs/media/workbench-dark.png';
@@ -24,6 +24,7 @@ export default async function Home() {
         </span>
         <nav aria-label="Page">
           <a href="#lessons">Lessons</a>
+          <a href="#challenges">Challenges</a>
           <a className={styles.wide} href="#examples">
             Examples
           </a>
@@ -60,6 +61,24 @@ export default async function Home() {
             </div>
           ))}
         </section>
+        <section id="challenges" className={styles.block}>
+          <h2>Robot challenges</h2>
+          <p className={styles.lead}>
+            Write the code, drive to the goal and win three stars. Then send a link to a friend.
+          </p>
+          <ul className={styles.challenges}>
+            {challenges.map(c => (
+              <li key={c.id}>
+                <Link href={`/challenge/${c.slug}`}>
+                  <svg viewBox="-2 -2 204 154" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.picture }} />
+                  <strong>{c.title}</strong>
+                  <span>{c.about}</span>
+                  <Best id={c.id} unit={c.unit} saved={saved} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section id="examples" className={styles.block}>
           <h2>Complete projects to open and change</h2>
           <ul className={styles.examples}>
@@ -75,7 +94,7 @@ export default async function Home() {
         </section>
       </main>
       <footer className={styles.foot}>
-        <p>Free and open source. Your projects stay on your computer.</p>
+        <p>Free and open source. Your projects stay in your browser or on your computer.</p>
       </footer>
     </div>
   );

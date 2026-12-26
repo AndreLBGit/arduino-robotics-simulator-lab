@@ -29,4 +29,14 @@ export const lessons: Lesson[] = AS.lessons.map((l: Raw, i: number) => ({
   learn: l.learn,
   steps: l.steps.map(s => s.id)
 }));
+export type Challenge = { id: string; slug: string; title: string; about: string; unit: string; picture: string };
+type RawChallenge = Omit<Challenge, 'slug' | 'picture'> & { map: string };
+export const challenges: Challenge[] = AS.challenges.map((c: RawChallenge) => ({
+  id: c.id,
+  slug: c.id.slice(2),
+  title: c.title,
+  about: c.about,
+  unit: c.unit,
+  picture: AS.world.svg(c.map)
+}));
 export const examples: Example[] = AS.examples.map((x: Example) => ({ id: x.id, title: x.title, about: x.about }));

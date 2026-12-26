@@ -19,8 +19,12 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ## M1. Workbench
 - [x] Hover cards for each pin, board area, hole and part, Explain tool, key I, list of ports
-- [ ] Layouts: learn, build, code, canvas
-- [ ] Selection of many items, copy, paste, duplicate, notes, mini map
+- [x] Layouts: learn, build, code, canvas (`lib/ui/layout.js`)
+- [x] Selection of many items, copy, paste, duplicate, notes, mini map (`lib/ui/group.js`, `lib/ui/minimap.js`, `lib/engine/circuit/clip.js`)
+
+- [x] Robot challenges (`lib/engine/learn/challenges.js`, `lib/ui/challenge.js`) and share links (`lib/engine/learn/share.js`, `lib/ui/share.js`)
+- [x] Public website: the server refuses its API, and the browser saves (`lib/ui/sync.js`)
+- [x] `CONTRIBUTING.md`, issue forms, first tasks on GitHub
 
 ## M2. Part platform and P1 catalogue
 - [ ] One file for each part, contract test, demos
@@ -52,4 +56,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-26 Dec 2026: format, lint, typecheck, 337 unit tests, 105 sketches and the build.
+26 Dec 2026: format, lint, typecheck, 368 unit tests, 115 sketches and the build. 6 browser tests.

@@ -19,7 +19,7 @@ async function open(url, options) {
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   await page.goto(URL0 + url);
-  if (/lesson|example|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
+  if (/lesson|example|challenge|project/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
   await page.waitForTimeout(300);
   const at = (x, y) =>
     page.evaluate(
@@ -105,6 +105,108 @@ const tests = {
     await t.page.waitForTimeout(250);
     ok((await t.card()).includes('3.3 V'), 'the 3.3V port has no card');
     ok((await t.page.evaluate(() => window.AS.app.project.wires.length)) === 0, 'the tap made a wire');
+    return t;
+  },
+  async 'canvas: frame, duplicate, drag and note'() {
+    const t = await open('/project/new', { viewport: { width: 1440, height: 860 } }),
+      { page } = t,
+      mod = process.platform === 'darwin' ? 'Meta' : 'Control',
+      state = () =>
+        page.evaluate(() => {
+          const { project: P, ws } = window.AS.app,
+            legs = window.AS.geom.leads(P).map(l => l.hole.part + l.hole.pin);
+          return {
+            parts: P.parts.length,
+            sel: ws.group.sel,
+            box: window.AS.clip.around(
+              P.parts.filter(p => ws.group.sel.parts.includes(p.id) || /^(LED|R)1$/.test(p.id))
+            ),
+            double: legs.length - new Set(legs).size,
+            legs: legs.length,
+            note: P.parts.find(p => p.kind === 'note')?.props.text
+          };
+        }),
+      drag = async (a, b) => {
+        await page.mouse.move(...(await t.at(...a)));
+        await page.mouse.down();
+        await page.mouse.move(...(await t.at(...b)), { steps: 8 });
+        await page.mouse.up();
+        await page.waitForTimeout(80);
+      };
+    await page.evaluate(() => window.AS.app.replace(window.AS.lessons[1].solution()));
+    await page.waitForTimeout(150);
+    let s = await state();
+    const n = s.parts,
+      { x, y, w, h } = s.box;
+    await page.keyboard.down('Shift');
+    await drag([x - 0.6, y - 0.6], [x + w + 0.3, y + h + 0.3]);
+    await page.keyboard.up('Shift');
+    s = await state();
+    ok(s.sel.parts.length === 2, `the frame selects 2 parts, not ${s.sel.parts.length}`);
+    await page.keyboard.press(mod + '+d');
+    s = await state();
+    ok(s.parts === n + 2 && s.sel.parts.length === 2 && !s.double, 'the copy is not correct');
+    const led = await page.evaluate(() => {
+      const { project: P, ws } = window.AS.app,
+        b = window.AS.clip.box(P.parts.find(p => p.kind === 'led' && ws.group.sel.parts.includes(p.id)));
+      return [b.x + b.w / 2, b.y + 1];
+    });
+    await drag(led, [led[0] - 12, led[1]]);
+    const m = await state();
+    ok(m.legs === s.legs && !m.double, 'the group is not in free holes');
+    const moved = await page.evaluate(() => {
+      const { project: P, ws } = window.AS.app;
+      return P.parts.filter(p => ws.group.sel.parts.includes(p.id)).map(p => p.x);
+    });
+    ok(moved.length === 2, 'the group lost its selection');
+    await page.keyboard.press(mod + '+z');
+    await page.keyboard.press(mod + '+z');
+    ok((await state()).parts === n, 'Undo does not remove the copy');
+    await page.getByRole('button', { name: 'Canvas' }).click();
+    ok(!(await page.locator('#code').isVisible()), 'the layout Canvas shows the code');
+    await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'Add a note' }).click();
+    const [ux, uy] = await t.uno();
+    await page.mouse.move(...(await t.at(ux + 34, uy + 4)));
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.locator('.insp textarea:focus').waitFor();
+    await page.keyboard.type('Pin 13 gives 5 V.');
+    ok((await state()).note === 'Pin 13 gives 5 V.', 'the note has no text');
+    ok((await page.locator('.k-note text').first().textContent()) === 'Pin 13 gives 5 V.', 'the canvas shows no text');
+    await page.mouse.click(...(await t.at(ux + 34, uy + 16)));
+    await page.keyboard.press('Delete');
+    ok((await state()).parts === n + 1, 'Delete removed an item that is not selected');
+    ok(!(await page.locator('.minimap').isVisible()), 'the map shows but all items are visible');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('+');
+    await page.waitForTimeout(100);
+    ok(await page.locator('.minimap').isVisible(), 'the map does not show');
+    await page.keyboard.press(mod + '+a');
+    await page.keyboard.press('Delete');
+    ok((await state()).parts === 1, 'only the Uno must stay');
+    return t;
+  },
+  async 'challenge: run, stars and a share link'() {
+    const t = await open('/challenge/race', { viewport: { width: 1280, height: 860 } }),
+      { page } = t;
+    ok((await page.locator('.result').innerText()).includes('Ready'), 'the challenge is not ready');
+    await page.getByRole('button', { name: 'Show me one answer' }).click();
+    await page.evaluate(() => {
+      const A = window.AS.app;
+      A.editor.setCode(A.editor.code + '\n// my own code\n');
+      A.syncCode();
+      A.sim.speed = 5;
+    });
+    await page.locator('.run').click();
+    await page.locator('.result.won').waitFor({ timeout: 25000 });
+    ok((await page.locator('.result .stars').getAttribute('aria-label')) === '2 stars', 'the result is not 2 stars');
+    ok(await page.getByText('Your best result:').isVisible(), 'the best result does not show');
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    const link = await page.getByLabel('Link to this project').inputValue();
+    const u = await open(link.replace(/^https?:\/\/[^/]+/, ''), { viewport: { width: 1280, height: 860 } });
+    ok(await u.page.evaluate(() => window.AS.app.editor.code.includes('// my own code')), 'the copy has no sketch');
+    ok(!u.page.url().includes('#'), 'the address still has the project');
+    t.errors.push(...u.errors);
     return t;
   },
   async 'home page'() {

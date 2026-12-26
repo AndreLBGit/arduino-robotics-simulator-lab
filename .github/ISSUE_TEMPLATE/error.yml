@@ -1,0 +1,23 @@
+name: Report an error
+description: Something does not work as on a real Arduino, or the app has a fault.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: Tell us what you did, what you saw and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Your project
+      description: Click File, then Share with a link. Paste the link here. You can also paste the sketch.
+  - type: input
+    id: system
+    attributes:
+      label: Browser and computer
+      placeholder: Chrome on Windows 11
+    validations:
+      required: true

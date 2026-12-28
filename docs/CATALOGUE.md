@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (33):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, keypad, stepper.
+**Present (38):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, keypad, stepper, oled, ds3231, ir-receiver, remote.
 
 ## New parts
 
@@ -84,12 +84,10 @@
 | hall-analog | VCC, GND, OUT | AO | magnetMt | 3 |
 | ir-obstacle | OUT, GND, VCC | DO | distance | 1 |
 | line-sensor | VCC, GND, DO, AO | AO | surface | 1 |
-| ir-receiver | OUT, GND, VCC | TIM | virtual remote control | 1 |
 | vl53l0x | VIN, GND, SCL, SDA | I2C | distance | 3 |
 | mpu6050 | VCC, GND, SCL, SDA, INT | I2C | tilt, accel | 1 |
 | adxl335 | VCC, X, Y, Z, GND | AO | accel | 3 |
 | compass | VCC, GND, SCL, SDA | I2C | heading | 3 |
-| ds3231 | VCC, GND, SCL, SDA, SQW | I2C | clock | 1 |
 | hx711 | DT, SCK, VCC, GND | TIM | weight slider | 2 |
 | acs712 | VCC, OUT, GND, IP+, IP- | AO | measured current | 2 |
 | ina219 | VCC, GND, SCL, SDA, VIN+, VIN- | I2C | measured current | 3 |
@@ -110,7 +108,6 @@
 | matrix8x8 | 16 | LED | | 3 |
 | lcd-parallel | 16 | DSP | | 2 |
 | lcd2004 | GND, VCC, SDA, SCL | I2C | | 2 |
-| oled | GND, VCC, SCL, SDA | I2C | | 1 |
 | tft | 8 | SPI | | 3 |
 | neo-ring, neo-matrix | GND, DIN, VCC | TIM | | 2 |
 | nema17, a4988 | 4 wires, 16 | MOT | | 3 |

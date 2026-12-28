@@ -4,10 +4,18 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 ## 2.2.0 (in work)
 
+- **IR receiver with remote control:** press its 17 keys with the mouse, a finger or the keyboard. The library is `IRremote` 4.
+- **New example:** a robot arm that you move with the remote control
 - **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
 - **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
+- **OLED display 128x64:** a small screen for text and shapes. The picture shows each pixel.
 - **New libraries:** `Keypad` and `Stepper`
+- **Libraries for the OLED display:** `Adafruit_SSD1306` and `Adafruit_GFX`, with the same pixels as the real libraries
 - **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
+- **Clock DS3231:** a new part with a battery and the library `RTClib`. You set its date and time in its panel. The new example is a clock with an alarm.
+- **New example for the OLED display:** a graph that follows a knob
+- **OLED sketches from the internet:** `#include <SPI.h>`, `getTextBounds()` and `setFont()` work. A sketch that uses the SPI bus gets a clear message.
+- **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
 - **A new README** with a moving picture, a gallery of all parts and a separate install guide
 
 ## 2.1.1

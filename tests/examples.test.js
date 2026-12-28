@@ -70,6 +70,26 @@ export default ({ AS, test, ok, eq, near }) => {
       near(s.part('SERVO1').st.angle, 0, 2, 'right');
       ok(s.part('LED1').st.b < 0.1, 'the LED is on');
     },
+    'ir-remote': s => {
+      const arm = s.part('SERVO1').st,
+        tap = (key, ms) => {
+          s.press('REMOTE1', true, key);
+          s.runFor(ms);
+          s.press('REMOTE1', false, key);
+          s.runFor(400);
+        };
+      near(arm.angle, 90, 2, 'start');
+      tap('LEFT', 50);
+      near(arm.angle, 95, 2, 'one step');
+      tap('LEFT', 1100);
+      ok(arm.angle > 135, 'a key that stays down moves the arm again and again');
+      tap('RIGHT', 4000);
+      near(arm.angle, 0, 2, 'the end');
+      tap('OK', 1000);
+      ok(s.part('LED1').st.b > 0.5, 'the LED is on, one time for a long press');
+      tap('OK', 50);
+      ok(s.part('LED1').st.b < 0.1, 'the LED is off');
+    },
     'relay-fan': s => {
       const fan = s.part('M1').st;
       for (const [temp, on] of [
@@ -81,6 +101,29 @@ export default ({ AS, test, ok, eq, near }) => {
         s.setProp('TMP1', 'temp', temp);
         s.runFor(4000);
         eq(fan.rpm > 1000, on, temp + ' degrees');
+      }
+    },
+    clock: s => {
+      const lcd = s.part('LCD1');
+      eq([lcd.def.row(lcd, 0).trim(), lcd.def.row(lcd, 1).trim()], ['07:29:51', '28.12.2026']);
+      eq(s.part('BZ1').st.f, 0, 'too early');
+      s.runFor(8600);
+      near(s.part('BZ1').st.f, 880, 20, 'alarm');
+      s.runFor(10500);
+      eq(s.part('BZ1').st.f, 0, 'the alarm does not stop');
+    },
+    oled: s => {
+      const P = s.part('OLED1'),
+        point = () => [...Array(44).keys()].map(i => i + 18).find(y => P.def.pixel(P.st, 125, y));
+      ok(P.def.text(P.st, 0, 2).startsWith('2.5'), P.def.text(P.st, 0, 2));
+      for (const [pos, text, row] of [
+        [0, '0.00 V', 62],
+        [1, '5.00 V', 18]
+      ]) {
+        s.setProp('POT1', 'pos', pos);
+        s.runFor(300);
+        ok(P.def.text(P.st, 0, 2).startsWith(text), P.def.text(P.st, 0, 2));
+        ok(P.def.pixel(P.st, 125, row), 'the point is in row ' + point());
       }
     },
     keypad: s => {

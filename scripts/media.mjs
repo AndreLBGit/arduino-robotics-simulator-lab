@@ -567,7 +567,10 @@ void loop() {
     const page = await open('/project/new', { scale: 3 });
     fs.mkdirSync(OUT + '/parts', { recursive: true });
     const list = await page.evaluate(() =>
-      window.AS.parts.all().map(d => ({ kind: d.kind, name: d.name, category: d.category }))
+      window.AS.parts
+        .all()
+        .filter(d => d.kind !== 'note')
+        .map(d => ({ kind: d.kind, name: d.name, category: d.category }))
     );
     for (const { kind } of list) {
       await page.evaluate(kind => {
@@ -587,13 +590,10 @@ void loop() {
     await page.context().close();
     for (const d of list) console.log([d.category, d.kind, d.name].join(' | '));
   },
-  // The wide picture of the README, and the picture that other sites show for a link to the website.
+  // The picture that other sites show for a link to the website.
   async banner() {
-    for (const [file, w, h] of [
-      [OUT + '/banner.png', 1600, 640],
-      ['public/og/home.png', 1200, 630]
-    ]) {
-      const page = await open('/project/new', { width: w, height: h, scale: file.includes('banner') ? 2 : 1 });
+    for (const [file, w, h] of [['public/og/home.png', 1200, 630]]) {
+      const page = await open('/project/new', { width: w, height: h });
       await page.evaluate(() => {
         const AS = window.AS,
           p = AS.examples.find(x => x.id === 'weather').make(),
@@ -609,22 +609,19 @@ void loop() {
       await page.evaluate(
         ([w, h]) => {
           const AS = window.AS,
-            wide = w / h > 2,
             src = AS.app.ws.svg.cloneNode(true),
-            k = wide ? 1.16 : 0.86, // pixels for each unit of the drawing
-            bx = wide ? 800 : 562,
-            by = wide ? 92 : 226,
+            k = 0.86, // pixels for each unit of the drawing
+            bx = 562,
+            by = 226,
             usb = [bx + (20 - 24) * k, by + (220 + 55) * k];
           src.removeAttribute('class');
           src.removeAttribute('style');
           const world = src.querySelector('g[transform]');
           world.setAttribute('transform', `translate(${bx} ${by}) scale(${k})`);
           for (const e of [...src.children]) if (e !== world && e.tagName !== 'defs') e.remove();
-          const s = wide ? 8.8 : 7,
-            path = wide
-              ? `M-40 540H330C520 540 560 460 640 ${usb[1] + 16}S720 ${usb[1]} ${usb[0]} ${usb[1]}`
-              : `M-40 545H210C350 545 370 ${usb[1]} ${usb[0]} ${usb[1]}`,
-            at = wide ? [372, 538.5, -4] : [165, 545, 0],
+          const s = 7,
+            path = `M-40 545H210C350 545 370 ${usb[1]} ${usb[0]} ${usb[1]}`,
+            at = [165, 545, 0],
             place = `translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${s})`,
             grid = [];
           for (let x = 80; x < w; x += 80) grid.push(`M${x} 0V${h}`);
@@ -635,8 +632,8 @@ void loop() {
             html,body{margin:0;overflow:hidden;background:#f2f0e8}
             #b{position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#1c2326}
             #b>svg{position:absolute;inset:0;width:${w}px;height:${h}px;overflow:visible}
-            #b h1{position:absolute;margin:0;left:${wide ? 72 : 60}px;top:${wide ? 74 : 46}px;font-size:${wide ? 92 : 76}px;line-height:1;letter-spacing:-.03em;font-weight:800;font-family:var(--display)}
-            #b p{position:absolute;margin:0;left:${wide ? 76 : 63}px;top:${wide ? 288 : 212}px;width:${wide ? 560 : 480}px;font-size:${wide ? 31 : 28}px;line-height:1.36;color:#3d484d}
+            #b h1{position:absolute;margin:0;left:60px;top:46px;font-size:76px;line-height:1;letter-spacing:-.03em;font-weight:800;font-family:var(--display)}
+            #b p{position:absolute;margin:0;left:63px;top:212px;width:480px;font-size:28px;line-height:1.36;color:#3d484d}
           </style><div id="b"><svg viewBox="0 0 ${w} ${h}"><path d="${grid.join('')}" stroke="#dfdccf" stroke-width="1.5" fill="none"/>
             <path transform="${place}" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="#f4e3b0"/>
             <path d="${path}" fill="none" stroke="#1b2023" stroke-width="${s * 2}"/>
@@ -646,7 +643,7 @@ void loop() {
           b.append(src);
           b.insertAdjacentHTML(
             'beforeend',
-            `<svg viewBox="0 0 ${w} ${h}"><g transform="${place}">${car}</g></svg><h1>Learn robotics.<br>No robot needed.</h1><p>${wide ? 'A free Arduino lab in your browser. Build circuits, write real code and race a robot.' : 'A free Arduino lab in your browser.'}</p>`
+            `<svg viewBox="0 0 ${w} ${h}"><g transform="${place}">${car}</g></svg><h1>Learn robotics.<br>No robot needed.</h1><p>A free Arduino lab in your browser.</p>`
           );
         },
         [w, h]

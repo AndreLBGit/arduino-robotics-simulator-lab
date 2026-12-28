@@ -11,12 +11,18 @@ const HEADERS = path.join(process.cwd(), 'lib/server/arduino'),
     'Arduino.h',
     'Servo.h',
     'Wire.h',
+    'SPI.h',
     'LiquidCrystal_I2C.h',
     'Adafruit_NeoPixel.h',
+    'Adafruit_GFX.h',
+    'Adafruit_SSD1306.h',
     'DHT.h',
     'EEPROM.h',
     'Keypad.h',
-    'Stepper.h'
+    'Stepper.h',
+    'RTClib.h',
+    'IRremote.hpp',
+    'IRremote.h'
   ]);
 
 /** Makes a C++ file from a sketch. The Arduino IDE also adds the include and a prototype for each function. */

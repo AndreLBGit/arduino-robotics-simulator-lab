@@ -67,7 +67,7 @@ No install and no account. It is free.
 
 **And more:**
 
-- **Code guide:** click **Look it up** and type a function, a sign or a plain word such as `wait`. One click puts the example into your sketch.
+- **Code guide:** click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
 - **Large canvas:** use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
 - **Share with a link:** click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
 - **Measure:** voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
@@ -79,25 +79,32 @@ No install and no account. It is free.
 
 ## New in version 2.2
 
-Four new parts from the usual starter kits, each with an example:
+Seven new parts from the usual starter kits, each with an example:
 
 <p>
 <a href="https://arduino-robotics-simulator-lab.vercel.app/example/joystick"><img src="docs/media/parts/joystick.png" width="104" alt="Joystick"></a>
 <a href="https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan"><img src="docs/media/parts/relay-module.png" width="104" alt="Relay module"></a>
 <a href="https://arduino-robotics-simulator-lab.vercel.app/example/keypad"><img src="docs/media/parts/keypad.png" width="104" alt="Keypad 4x4"></a>
 <a href="https://arduino-robotics-simulator-lab.vercel.app/example/stepper"><img src="docs/media/parts/stepper.png" width="104" alt="Stepper motor"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/oled"><img src="docs/media/parts/oled.png" width="104" alt="OLED display 128x64"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/clock"><img src="docs/media/parts/ds3231.png" width="104" alt="Clock DS3231"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/ir-receiver.png" width="104" alt="IR receiver"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/remote.png" width="104" alt="Remote control"></a>
 </p>
 
 - **Joystick:** Move the stick with the mouse or a finger. Push it to close its switch. [Example: move a servo arm](https://arduino-robotics-simulator-lab.vercel.app/example/joystick).
 - **Relay module:** A small signal opens and closes a real contact for a larger load. [Example: switch a fan](https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan).
 - **Keypad 4x4:** Press the 16 keys with the mouse, a finger or the keyboard. [Example: open a lock with a code](https://arduino-robotics-simulator-lab.vercel.app/example/keypad).
 - **Stepper motor:** It turns in exact steps. One turn has 2048 steps. [Example: move a pointer](https://arduino-robotics-simulator-lab.vercel.app/example/stepper).
+- **OLED display 128x64:** A small screen for text and shapes. The picture shows each of its 128 x 64 pixels. [Example: draw a graph](https://arduino-robotics-simulator-lab.vercel.app/example/oled).
+- **Clock DS3231:** It keeps the date and the time with its own battery. [Example: sound an alarm](https://arduino-robotics-simulator-lab.vercel.app/example/clock).
+- **IR receiver and remote control:** It sees the light of the remote control. Press the 17 keys with the mouse, a finger or the keyboard. [Example: move a robot arm](https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote).
 
 The [list of changes](CHANGELOG.md) has all versions.
 
 ## Lessons
 
-**26 lessons, 16 projects, 5 robot challenges and 13 examples.** You start with one LED. You finish with a robot that follows a line.
+**26 lessons, 16 projects, 5 robot challenges and 16 examples.** You start with one LED. You finish with a robot that follows a line.
 
 [**Start lesson 1**](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Projects](https://arduino-robotics-simulator-lab.vercel.app/#projects) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges)
 
@@ -141,7 +148,7 @@ The website counts page visits without cookies. It never sends a project. Your o
 
 ## Parts
 
-33 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
+37 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
 
 <p align="center">
 <img src="docs/media/parts/uno.png" width="104" alt="Arduino Uno">
@@ -164,6 +171,9 @@ The website counts page visits without cookies. It never sends a project. Your o
 <img src="docs/media/parts/sonar.png" width="104" alt="Distance sensor">
 <img src="docs/media/parts/joystick.png" width="104" alt="Joystick">
 <img src="docs/media/parts/keypad.png" width="104" alt="Keypad 4x4">
+<img src="docs/media/parts/ds3231.png" width="104" alt="Clock DS3231">
+<img src="docs/media/parts/ir-receiver.png" width="104" alt="IR receiver">
+<img src="docs/media/parts/remote.png" width="104" alt="Remote control">
 <img src="docs/media/parts/led.png" width="104" alt="LED">
 <img src="docs/media/parts/rgb.png" width="104" alt="RGB LED">
 <img src="docs/media/parts/seg7.png" width="104" alt="7-segment display">
@@ -174,12 +184,13 @@ The website counts page visits without cookies. It never sends a project. Your o
 <img src="docs/media/parts/neopixel.png" width="104" alt="NeoPixel strip">
 <img src="docs/media/parts/relay-module.png" width="104" alt="Relay module">
 <img src="docs/media/parts/stepper.png" width="104" alt="Stepper motor">
+<img src="docs/media/parts/oled.png" width="104" alt="OLED display 128x64">
 <img src="docs/media/parts/74hc595.png" width="104" alt="Shift register">
 <img src="docs/media/parts/l293d.png" width="104" alt="Motor driver">
 <img src="docs/media/parts/robot.png" width="104" alt="Robot car">
 </p>
 
-**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `DHT`, `EEPROM`, `Keypad`, `Stepper`.
+**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `Adafruit_SSD1306`, `Adafruit_GFX`, `DHT`, `Keypad`, `Stepper`, `RTClib`, `IRremote`, `EEPROM`.
 
 ## Start on your own computer
 

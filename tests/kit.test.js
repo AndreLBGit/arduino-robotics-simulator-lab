@@ -1,4 +1,4 @@
-// The parts of the starter kits: joystick, relay module, keypad and stepper motor.
+// The parts of the starter kits: joystick, relay module, keypad, stepper motor, IR receiver and remote control.
 export default ({ AS, test, ok, eq, near }) => {
   const live = (p, ms = 50) => {
     const s = new AS.Sim(p);
@@ -185,6 +185,20 @@ Keypad pad = Keypad(makeKeymap(keys), rows, cols, 4, 4);
     eq(type(slow, '7', 30), '', 'a short press between two scans');
   });
 
+  test('Keypad: the type KeyState works, but only with the library', () => {
+    const s = live(
+      keypad(`KeyState old = IDLE;
+void show(KeyState k) { switch (k) { case PRESSED: Serial.print("P"); break; case HOLD: Serial.print("H"); break; case RELEASED: Serial.print("R"); break; case IDLE: Serial.print("I"); } }
+void setup() { Serial.begin(9600); }
+void loop() { pad.getKeys(); KeyState now = pad.getState(); if (now != old) { show(now); old = now; } }`)
+    );
+    type(s, '5', 900);
+    s.runFor(100);
+    eq(s.serial, 'PHRI');
+    ok(!AS.cpp.compile('KeyState a; void setup() {} void loop() {}').ok, 'compiles with no #include');
+    ok(AS.cpp.compile('enum KeyState { UP, DOWN }; KeyState a = UP; void setup() {} void loop() {}').ok, 'own type');
+  });
+
   const stepper = (body, { order = '8, 10, 9, 11', rpm = 10, power = true } = {}) => {
     const b = AS.mk().power().at('stepper', 'STEP1', 38, 18).wire('bn24', 'STEP1.GND');
     [8, 9, 10, 11].forEach((pin, i) => b.wire(String(pin), 'STEP1.IN' + (i + 1)));
@@ -226,6 +240,86 @@ void loop() {}`);
     ok(Math.abs(a) < 300, 'angle ' + a);
     ok(codes.includes('P_STEP_FAST'), codes.join());
   });
+  // The motor turns all the time. This is the usual sketch of a beginner.
+  const loop = (rpm, ms = 6000) => {
+    const p = stepper('', { rpm });
+    p.code = `#include <Stepper.h>
+Stepper motor(2048, 8, 10, 9, 11);
+void setup() { motor.setSpeed(${rpm}); }
+void loop() { motor.step(2048); }`;
+    const s = live(p, ms);
+    return [Math.abs(s.part('STEP1').st.angle) / ((rpm * 360 * ms) / 60000), s.problems().map(q => q.code)];
+  };
+  test('Stepper: a motor that turns all the time shows a problem when it loses steps', () => {
+    for (const rpm of [17, 20, 26, 33, 40, 48, 70, 100]) {
+      const [part, codes] = loop(rpm);
+      ok(part < 0.9, `${rpm}: turns ${part}`);
+      ok(codes.includes('P_STEP_FAST'), `${rpm}: ${codes}`);
+    }
+    for (const rpm of [1, 5, 14, 15, 16]) {
+      const [part, codes] = loop(rpm);
+      near(part, 1, 0.02, rpm + ' turns per minute');
+      eq(
+        codes.filter(c => /^P_STEP/.test(c)),
+        [],
+        rpm + ' turns per minute'
+      );
+    }
+  });
+  // Runs a loop() for 5 seconds. Gives the message about lost steps, or ''.
+  const lossOf = (rpm, body) => {
+    const p = stepper('', { rpm });
+    p.code = `#include <Stepper.h>
+Stepper motor(2048, 8, 10, 9, 11);
+void off() { for (int i = 8; i < 12; i++) digitalWrite(i, LOW); }
+void setup() { for (int i = 8; i < 12; i++) pinMode(i, OUTPUT); motor.setSpeed(${rpm}); }
+void loop() { ${body} }`;
+    const q = live(p, 5000)
+      .problems()
+      .find(x => x.code === 'P_STEP_FAST');
+    return q ? q.message + ' ' + q.fix : '';
+  };
+  test('Stepper: coils that go off directly after step() lose steps, and the problem tells why', () => {
+    for (const rpm of [5, 10, 14])
+      for (const n of [4, -4, 30, -30, -50, 1]) {
+        const text = lossOf(rpm, `motor.step(${n}); off(); delay(50);`);
+        ok(text.includes('coils go off too early') && text.includes('delay(5)'), `${rpm}, step(${n}): ${text}`);
+        eq(lossOf(rpm, `motor.step(${n}); delay(5); off(); delay(50);`), '', `${rpm}, step(${n}) with the delay`);
+      }
+    // The sketch has the delay, so the speed is the cause. With no delay, the two causes are true.
+    for (const [rpm, n] of [
+      [30, 4],
+      [30, -5],
+      [40, 30],
+      [40, -30]
+    ]) {
+      const text = lossOf(rpm, `motor.step(${n}); delay(5); off(); delay(50);`);
+      ok(text.includes('too fast'), `${rpm}, step(${n}): ${text}`);
+      ok(lossOf(rpm, `motor.step(${n}); off(); delay(50);`), `${rpm}, step(${n}): no message`);
+    }
+  });
+  test('Stepper: a sketch with one coil at a time gets the correct reason', () => {
+    for (const next of ['(i + 1) % 4', '(i + 3) % 4']) {
+      const wave = wait =>
+        lossOf(10, `static int i = 0; digitalWrite(8 + i, LOW); i = ${next}; digitalWrite(8 + i, HIGH); ${wait}`);
+      for (const wait of ['delay(1);', 'delayMicroseconds(900);', 'delayMicroseconds(1500);'])
+        ok(wave(wait).includes('too fast'), `${next} ${wait}: ${wave(wait)}`);
+      eq(wave('delay(2);'), '', next);
+    }
+  });
+  test('Stepper: a speed of 0 or less shows a problem, and the motor stands still', () => {
+    for (const rpm of [0, -10]) {
+      const s = live(stepper('', { rpm }), 3000),
+        found = s.problems().filter(q => /^P_STEP/.test(q.code));
+      eq(
+        found.map(q => q.code),
+        ['P_STEP_SPEED'],
+        rpm + ''
+      );
+      ok(found[0].message.includes(`gets ${rpm}.`), found[0].message);
+      ok(Math.abs(s.part('STEP1').st.angle) < 1, 'angle');
+    }
+  });
   test('Stepper: with no 5V wire it does not turn', () => {
     const s = live(stepper('motor.step(2048);', { power: false }), 3000);
     eq(s.part('STEP1').st.angle, 0);
@@ -244,5 +338,145 @@ void loop() {}`);
     p.code = m.code;
     const s = live(p, 15000);
     near(Math.abs(s.part('STEP1').st.angle), 90, 2, 'a quarter turn');
+  });
+
+  // ---------- IR receiver and remote control ----------
+  const PRINT = `#include <IRremote.hpp>
+void setup() { Serial.begin(9600); IrReceiver.begin(11); }
+void loop() {
+  if (IrReceiver.decode()) {
+    Serial.print(IrReceiver.decodedIRData.command, HEX); Serial.print(" ");
+    Serial.println(IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT);
+    IrReceiver.resume();
+  }
+}`;
+  const infrared = (code = PRINT, { vcc = 'bp20', out = true } = {}) => {
+    const b = AS.mk().power().put('ir-receiver', 'IR1', 'e5').toGnd('a6').at('remote', 'REMOTE1', 37, 1);
+    if (out) b.wire('11', 'a5');
+    if (vcc) b.wire(vcc, 'a7');
+    return live(b.done(code));
+  };
+  const hold = (s, key, ms = 50, after = 250) => {
+    s.press('REMOTE1', true, key);
+    s.runFor(ms);
+    s.press('REMOTE1', false, key);
+    s.runFor(after);
+  };
+  const lines = s => s.serial.split('\r\n').slice(0, -1);
+  const codes = s => s.problems().map(q => q.code);
+  // The command numbers of the usual remote control with 17 keys.
+  const COMMANDS = {
+    ...{ 0: '19', 1: '45', 2: '46', 3: '47', 4: '44', 5: '40', 6: '43', 7: '7', 8: '15', 9: '9' },
+    ...{ UP: '18', LEFT: '8', OK: '1C', RIGHT: '5A', DOWN: '52', '*': '16', '#': 'D' }
+  };
+
+  test('Remote control: each key gives its command', () => {
+    const s = infrared(),
+      keys = AS.parts.get('remote').keys;
+    eq(keys.map(k => k.id).sort(), Object.keys(COMMANDS).sort(), 'the keys');
+    for (const k of keys) {
+      s.serial = '';
+      hold(s, k.id);
+      eq(lines(s), [COMMANDS[k.id] + ' 0'], 'key ' + k.id);
+    }
+    eq(s.problems(), [], 'problems');
+  });
+  test('Remote control: a key that stays down sends the repeat code each 110 ms', () => {
+    const s = infrared();
+    hold(s, '5', 500);
+    eq(lines(s), ['40 0', '40 1', '40 1', '40 1', '40 1']);
+  });
+  test('Remote control: two fast presses give two messages, and a second key waits for the first', () => {
+    const s = infrared();
+    hold(s, '1', 20, 20);
+    hold(s, '1');
+    eq(lines(s), ['45 0', '45 0']);
+    s.press('REMOTE1', true, '2');
+    hold(s, '3', 20, 20);
+    s.press('REMOTE1', false, '2');
+    s.runFor(300);
+    eq(lines(s), ['45 0', '45 0', '46 0'], 'only one key at a time');
+  });
+  test('IR receiver: the signal has the times of the NEC protocol', () => {
+    const s = infrared('void setup() { pinMode(11, INPUT); } void loop() {}'),
+      from = s.us,
+      t = [];
+    hold(s, '1', 150);
+    s.circuit.pins[11].trace.each(from, (at, v) => t.push([at, v > 2.5]));
+    const e = t.filter(q => q[0] >= from),
+      d = e.slice(1).map((q, i) => q[0] - e[i][0]);
+    eq(e[0][1], false, 'light gives LOW');
+    [9000, 4500, 562.5, 562.5].forEach((us, i) => near(d[i], us, 1, 'time ' + i));
+    near(e[68][0] - e[0][0], 110000, 1, 'the repeat code');
+    [9000, 2250, 562.5].forEach((us, i) => near(d[68 + i], us, 1, 'repeat ' + i));
+  });
+  test('IR receiver: all data of a message, a copy of it and the printed text', () => {
+    const s = infrared(`#include <IRremote.h>
+void setup() { Serial.begin(115200); IrReceiver.begin(11, ENABLE_LED_FEEDBACK); }
+void loop() {
+  if (!IrReceiver.decode()) return;
+  auto d = IrReceiver.decodedIRData;
+  IrReceiver.printIRResultShort(&Serial);
+  IrReceiver.resume();
+  if (d.protocol == NEC) { Serial.println(IrReceiver.getProtocolString()); Serial.println(d.address); Serial.println(d.numberOfBits); }
+}`);
+    hold(s, '1');
+    const [text, ...rest] = lines(s);
+    ok(
+      /^Protocol=NEC Address=0x0, Command=0x45, Raw-Data=0xBA45FF00, 32 bits, LSB first, Gap=\d+us, Duration=6\d{4}us$/.test(
+        text
+      ),
+      text
+    );
+    eq(rest, ['NEC', '0', '32']);
+  });
+  test('IR receiver: it also works with 3.3 V', () => {
+    const s = infrared(PRINT, { vcc: '3V3' });
+    hold(s, 'OK');
+    eq(lines(s), ['1C 0']);
+    eq(s.problems(), [], 'problems');
+  });
+  test('IR receiver: a missing wire, begin() or resume() gives a clear message', () => {
+    for (const o of [{ vcc: null }, { out: false }]) {
+      const s = infrared(PRINT, o);
+      hold(s, '1');
+      eq(lines(s), [], 'no key');
+      ok(codes(s).includes('P_IR_NONE'), codes(s).join());
+    }
+    ok(codes(infrared(PRINT.replace('IrReceiver.begin(11);', ''))).includes('P_IR_BEGIN'), 'begin');
+    const s = infrared(PRINT.replace('IrReceiver.resume();', 'delay(100);'));
+    hold(s, '1', 50, 2500);
+    ok(!codes(s).includes('P_IR_RESUME'), 'too early');
+    hold(s, '2');
+    ok(codes(s).includes('P_IR_RESUME'), 'resume');
+    ok(!lines(s).includes('46 0'), 'the second key is lost');
+  });
+  test('IR receiver: tone() stops it, start() starts it again, and pin 3 has no PWM', () => {
+    const TONE = PRINT.replace('IrReceiver.begin(11);', 'IrReceiver.begin(11); tone(7, 440, 50); delay(100);');
+    const s = infrared(TONE);
+    s.runFor(200);
+    hold(s, '1');
+    eq(lines(s), [], 'stopped');
+    ok(codes(s).includes('P_IR_TONE'), codes(s).join());
+    const r = infrared(TONE.replace('delay(100);', 'delay(100); IrReceiver.start();'));
+    r.runFor(200);
+    hold(r, '1');
+    eq(lines(r), ['45 0'], 'started again');
+    ok(!codes(r).includes('P_IR_TONE'), 'no message');
+    const w = infrared(PRINT.replace('IrReceiver.begin(11);', 'IrReceiver.begin(11); analogWrite(3, 100);'));
+    ok(codes(w).includes('P_IR_PWM'), 'PWM');
+  });
+  test('IR receiver: the wire test finds a good wire and a missing wire', () => {
+    const circuit = AS.examples.find(e => e.id === 'ir-remote').make(),
+      t = AS.wireTest(circuit);
+    eq(t.skipped, [], 'skipped');
+    for (const press of [true, false]) {
+      const s = live({ ...circuit, code: t.code });
+      for (let n = 0; s.ms < 60000 && !s.serial.includes('is complete.'); n++) {
+        if (press) s.press('REMOTE1', n % 4 < 2, '5');
+        s.runFor(100);
+      }
+      ok(s.serial.includes(press ? 'IR1: OK' : 'IR1: NO SIGNAL'), s.serial);
+    }
   });
 };

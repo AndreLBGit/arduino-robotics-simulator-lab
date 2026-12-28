@@ -85,6 +85,6 @@ export const parts: { kind: string; name: string; group: string }[] = AS.parts
   .filter((d: { kind: string }) => d.kind !== 'note')
   .map((d: { kind: string; name: string; category: string }) => ({ kind: d.kind, name: d.name, group: d.category }));
 export const libraries: string[] = Object.values(AS.cpp.builtins.libs as Record<string, { header?: string }>)
-  .map(l => l.header?.replace('.h', '') ?? '')
+  .map(l => l.header?.replace(/\.h(pp)?$/, '') ?? '')
   .filter(Boolean)
   .sort();

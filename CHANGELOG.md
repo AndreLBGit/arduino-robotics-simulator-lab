@@ -2,6 +2,11 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 2.2.0 (in work)
+
+- **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
+- **New examples:** a joystick that moves a servo arm, and a fan with a relay
+
 ## 2.1.1
 
 - Rules for a friendly project, a private form for security problems and a guide for the maintainer

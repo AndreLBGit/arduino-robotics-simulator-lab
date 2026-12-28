@@ -39,6 +39,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Bus decoders and libraries
 - [ ] All P1 parts
 
+### Version 2.2.0: seven common parts (milestone on GitHub)
+- [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
+- [ ] Keypad (#15), stepper motor (#16), clock DS3231 (#17), IR receiver (#18), OLED (#19)
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser

@@ -60,6 +60,29 @@ export default ({ AS, test, ok, eq, near }) => {
         'problems after distance changes'
       );
     },
+    joystick: s => {
+      near(s.part('SERVO1').st.angle, 90, 2, 'middle');
+      s.setProp('JOY1', 'x', 1);
+      s.act('JOY1', 'push');
+      s.runFor(200);
+      ok(s.part('LED1').st.b > 0.5, 'the LED is off');
+      s.runFor(800);
+      near(s.part('SERVO1').st.angle, 0, 2, 'right');
+      ok(s.part('LED1').st.b < 0.1, 'the LED is on');
+    },
+    'relay-fan': s => {
+      const fan = s.part('M1').st;
+      for (const [temp, on] of [
+        [24, false],
+        [30, true],
+        [27, true],
+        [24, false]
+      ]) {
+        s.setProp('TMP1', 'temp', temp);
+        s.runFor(4000);
+        eq(fan.rpm > 1000, on, temp + ' degrees');
+      }
+    },
     remote: s => {
       s.serialSend('F');
       s.runFor(1000);

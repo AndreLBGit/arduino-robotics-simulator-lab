@@ -5,7 +5,9 @@ Each version has a tag on the `main` branch and a release on GitHub.
 ## 2.2.0 (in work)
 
 - **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
-- **New examples:** a joystick that moves a servo arm, and a fan with a relay
+- **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
+- **New libraries:** `Keypad` and `Stepper`
+- **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
 - **Clock DS3231:** a new part with a battery and the library `RTClib`. You set its date and time in its panel. The new example is a clock with an alarm.
 
 ## 2.1.1

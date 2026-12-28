@@ -13,6 +13,8 @@ const LIBS: Record<string, string> = {
   'LiquidCrystal_I2C.h': 'LiquidCrystal I2C',
   'Keypad.h': 'Keypad',
   'Stepper.h': 'Stepper',
+  'IRremote.hpp': 'IRremote',
+  'IRremote.h': 'IRremote',
   'DHT.h': 'DHT sensor library',
   'Adafruit_NeoPixel.h': 'Adafruit NeoPixel'
 };
@@ -61,7 +63,7 @@ export function readReport(text: string): Diagnostic[] | { size: number; max: nu
   } catch {
     return [{ line: 1, col: 1, severity: 'error', message: 'The compiler stopped with an error.' }];
   }
-  const header = /([\w.]+\.h): No such file or directory/.exec(r.compiler_err ?? '')?.[1];
+  const header = /([\w.]+\.h(?:pp)?): No such file or directory/.exec(r.compiler_err ?? '')?.[1];
   if (header && LIBS[header]) return { header };
   const list = (r.builder_result?.diagnostics ?? [])
     .filter(d => /error/i.test(d.severity))

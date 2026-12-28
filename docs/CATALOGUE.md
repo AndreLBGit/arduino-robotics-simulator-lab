@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (31):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module.
+**Present (33):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, ir-receiver, remote.
 
 ## New parts
 
@@ -85,7 +85,6 @@
 | hall-analog | VCC, GND, OUT | AO | magnetMt | 3 |
 | ir-obstacle | OUT, GND, VCC | DO | distance | 1 |
 | line-sensor | VCC, GND, DO, AO | AO | surface | 1 |
-| ir-receiver | OUT, GND, VCC | TIM | virtual remote control | 1 |
 | vl53l0x | VIN, GND, SCL, SDA | I2C | distance | 3 |
 | mpu6050 | VCC, GND, SCL, SDA, INT | I2C | tilt, accel | 1 |
 | adxl335 | VCC, X, Y, Z, GND | AO | accel | 3 |

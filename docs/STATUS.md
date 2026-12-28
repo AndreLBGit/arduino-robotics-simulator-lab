@@ -41,7 +41,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.2.0: seven common parts (milestone on GitHub)
 - [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
-- [ ] Keypad (#15), stepper motor (#16), clock DS3231 (#17), IR receiver (#18), OLED (#19)
+- [ ] Full check (`npm run verify`) of the joystick and the relay module. It did not run yet.
+- [ ] Keypad (#15): the part, the `Keypad` library, the wire test and the example `keypad` work. Open: tests, code guide entry, pictures, README, catalogue.
+- [ ] Stepper motor (#16): the part, the `Stepper` library and the wire test exist. The example `stepper` has two wiring errors: the potentiometer has no wires, and the wire on `bp25` uses an occupied hole. Open: the same list as the keypad.
+- [ ] Clock DS3231 (#17), IR receiver (#18), OLED (#19)
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses

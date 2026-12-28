@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (29):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil.
+**Present (33):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, keypad, stepper.
 
 ## New parts
 
@@ -49,15 +49,12 @@
 | reed | A, B | SW | magnetMt | 2 |
 | limit-switch | C, NO, NC | SW | push | 2 |
 | dip4 | 8 | SW | 4 switches | 2 |
-| keypad4x4 | R1-4, C1-4 | SW | 16 keys | 1 |
 | encoder | CLK, DT, SW, +, GND | DO | turn, push | 1 |
-| joystick | VRX, VRY, SW, +5V, GND | AO | stick | 1 |
 | touch | SIG, VCC, GND | DO | touch | 2 |
 | pnp | E, B, C | BJT | | 2 |
 | nmos | G, D, S | MOS | | 1 |
 | pmos | G, D, S | MOS | | 3 |
 | darlington | B, C, E | BJT | | 3 |
-| relay-module | IN, VCC, GND, COM, NO, NC | RLY | | 1 |
 | relay | C1, C2, COM, NO, NC | RLY | | 2 |
 | optocoupler | A, K, C, E | BJT | | 3 |
 | reg7805, reg3v3 | IN, GND, OUT | REG | | 2 |
@@ -116,7 +113,6 @@
 | oled | GND, VCC, SCL, SDA | I2C | | 1 |
 | tft | 8 | SPI | | 3 |
 | neo-ring, neo-matrix | GND, DIN, VCC | TIM | | 2 |
-| stepper | 5 wires | MOT | | 1 |
 | nema17, a4988 | 4 wires, 16 | MOT | | 3 |
 | l298n | 13 terminals | MOT | | 1 |
 | tb6612 | 16 | MOT | | 3 |

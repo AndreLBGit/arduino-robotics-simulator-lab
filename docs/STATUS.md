@@ -39,6 +39,12 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Bus decoders and libraries
 - [ ] All P1 parts
 
+### Version 2.2.0: seven common parts (milestone on GitHub)
+- [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
+- [x] Keypad (#15) and stepper motor (#16): `lib/engine/parts/kit.js`, libraries `Keypad` and `Stepper`
+- [x] The examples of these four parts compile for the Uno with arduino-cli
+- [ ] Clock DS3231 (#17), IR receiver (#18), OLED (#19)
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -66,4 +72,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-28 Dec 2026: format, lint, typecheck, 461 unit tests, 116 sketches and the build. 11 browser tests.
+28 Dec 2026: format, lint, typecheck, 487 unit tests, 120 sketches and the build. 13 browser tests.

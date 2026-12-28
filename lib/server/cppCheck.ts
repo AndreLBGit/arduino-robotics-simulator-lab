@@ -7,7 +7,17 @@ export type CheckResult = { status: 'ok' | 'errors' | 'unavailable'; compiler?: 
 export const MAX_CODE = 200_000;
 const HEADERS = path.join(process.cwd(), 'lib/server/arduino'),
   TRY = process.env.CXX_PATH ? [process.env.CXX_PATH] : ['clang++', 'g++'],
-  LIBS = new Set(['Arduino.h', 'Servo.h', 'Wire.h', 'LiquidCrystal_I2C.h', 'Adafruit_NeoPixel.h', 'DHT.h', 'EEPROM.h']);
+  LIBS = new Set([
+    'Arduino.h',
+    'Servo.h',
+    'Wire.h',
+    'LiquidCrystal_I2C.h',
+    'Adafruit_NeoPixel.h',
+    'DHT.h',
+    'EEPROM.h',
+    'Keypad.h',
+    'Stepper.h'
+  ]);
 
 /** Makes a C++ file from a sketch. The Arduino IDE also adds the include and a prototype for each function. */
 export function toCpp(code: string): string {

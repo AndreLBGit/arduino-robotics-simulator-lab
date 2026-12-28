@@ -48,6 +48,15 @@ This example is the LM35 temperature sensor. Search for `lm35` in the code to se
 | 6 | `tests/circuit.test.js` | A test that measures the correct voltage or current |
 | 7 | `docs/CATALOGUE.md` | Move the part to the list "Present" |
 
+A part with its own logic gets its own files:
+
+- `lib/engine/parts/<kind>.js` has the part. The stepper motor in `stepper.js` is an example.
+- `lib/engine/rt/<library>.js` has its library, if the part needs one. Call it at the end of `lib/engine/rt/runtime.js`.
+- `lib/ui/module-views.js` has its picture.
+- `tests/<kind>.test.js` has its tests. Use the functions of `tests/helpers.js`.
+
+Add each new file of the engine to `lib/engine/index.js`.
+
 The electrical model has these elements:
 
 | Element | Function |

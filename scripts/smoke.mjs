@@ -83,7 +83,6 @@ async function dragNext({ page, at }) {
   return true;
 }
 
-/** Waits until the sketch prints the text. */
 const serial = (page, text) => page.waitForFunction(q => window.AS.app.sim.serial.includes(q), text);
 /** Waits until the OLED display shows the text in size 2, and compares the picture with the pixels of the part. */
 async function oledShows(page, text) {
@@ -91,7 +90,6 @@ async function oledShows(page, text) {
     const P = window.AS.app.sim.part('OLED1');
     return P && P.def.text(P.st, 0, 2).startsWith(q);
   }, text);
-  // The sizes of all lines of the picture, and the pixels of the part at the same time
   const [drawn, lit, nodes] = await page.evaluate(() => {
     const A = window.AS.app,
       P = A.sim.part('OLED1'),
@@ -104,7 +102,6 @@ async function oledShows(page, text) {
   ok(lit > 300 && drawn === lit, `the picture has ${drawn} pixels, the display has ${lit}`);
   ok(nodes === 8, nodes + ' paths');
 }
-/** The place of a key of the keypad or the remote control on the screen. */
 const keyOf = async ({ page, at }, id, kind = 'keypad') =>
   at(
     ...(await page.evaluate(
@@ -116,6 +113,17 @@ const keyOf = async ({ page, at }, id, kind = 'keypad') =>
       [id, kind]
     ))
   );
+/** Gives a function that presses a place for 80 ms. A tap of Playwright has no length. */
+async function finger(page) {
+  const cdp = await page.context().newCDPSession(page),
+    touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return async (x, y) => {
+    await touch('touchStart', [{ x, y }]);
+    await page.waitForTimeout(80);
+    await touch('touchEnd', []);
+    await page.waitForTimeout(120);
+  };
+}
 /** Presses each key of the remote control and reads its command in the Serial text. */
 const remote = async (t, press) => {
   const { page } = t,
@@ -402,14 +410,8 @@ const tests = {
     await page.getByRole('button', { name: 'Circuit', exact: true }).tap();
     await page.evaluate(() => window.AS.app.run());
     await serial(page, 'Type the code');
-    const cdp = await page.context().newCDPSession(page);
-    for (const k of '2580#') {
-      const [x, y] = await keyOf(t, k);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-      await page.waitForTimeout(80);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await page.waitForTimeout(80);
-    }
+    const press = await finger(page);
+    for (const k of '2580#') await press(...(await keyOf(t, k)));
     await serial(page, 'Open');
     return t;
   },
@@ -473,13 +475,7 @@ const tests = {
     await page.getByRole('button', { name: 'Circuit', exact: true }).tap();
     await page.evaluate(() => window.AS.app.run());
     await page.waitForFunction(() => window.AS.app.sim.us > 100000);
-    const cdp = await page.context().newCDPSession(page);
-    await remote(t, async (x, y) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-      await page.waitForTimeout(80);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await page.waitForTimeout(120);
-    });
+    await remote(t, await finger(page));
     return t;
   },
   async 'home page'() {

@@ -103,22 +103,26 @@ function hand(page) {
   };
 }
 
-const still = async (page, name) => {
+const still = async (page, name, clip) => {
   await page.evaluate(() => {
     document.getElementById('pt').style.display = 'none';
   });
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  await page.screenshot({ path: `${OUT}/${name}.png`, clip });
   await page.context().close();
   console.log(name, Math.round(fs.statSync(`${OUT}/${name}.png`).size / 1024) + ' kB');
 };
 
-/** Records all changes of the page and makes a GIF from them. */
-async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
+/** Records all changes of the page and makes a GIF from them. area: the part of the page that the GIF shows, [x, y, width, height]. */
+async function film(page, name, play, { width = 900, fps = 14, clip, area } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')),
     cdp = await page.context().newCDPSession(page),
     frames = [],
     writes = [];
   let open = true;
+  const view = page.viewportSize(),
+    cut = area
+      ? `crop=iw*${area[2] / view.width}:ih*${area[3] / view.height}:iw*${area[0] / view.width}:ih*${area[1] / view.height},`
+      : '';
   cdp.on('Page.screencastFrame', f => {
     if (!open) return;
     const file = path.join(dir, String(frames.length).padStart(5, '0') + '.png');
@@ -177,7 +181,7 @@ async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
     '-i',
     path.join(dir, 'list.txt'),
     '-vf',
-    `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
+    `${cut}fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
     `${OUT}/${name}.gif`
   ]);
   fs.rmSync(dir, { recursive: true });
@@ -242,19 +246,29 @@ const jobs = {
     }
   },
   async guided() {
-    const page = await open('/lesson/2', { width: 1200, height: 760 });
-    await film(page, 'guided-wiring', async h => {
-      await page.waitForTimeout(500);
-      await h.button('Start', 500);
-      await page.waitForTimeout(500);
-      while (await guided(page, h));
-      await h.button('Run');
-      await h.move([640, 470], 500);
-      await page.waitForTimeout(3200);
-    });
+    const page = await open('/lesson/2', { width: 1200, height: 760, scale: 2 });
+    await film(
+      page,
+      'guided-wiring',
+      async h => {
+        await page.waitForTimeout(500);
+        await h.button('Start', 500);
+        await page.waitForTimeout(500);
+        while (await guided(page, h));
+        await h.button('Run');
+        await h.move([350, 330], 500); // An empty place: no card opens over the LED.
+        await page.waitForTimeout(3200);
+      },
+      { width: 560, fps: 10, area: [305, 128, 430, 632] }
+    );
   },
   async explain(look) {
-    const page = await open('/example/weather', { width: 1200, height: 760, dark: look === 'dark' });
+    const page = await open('/example/weather', {
+      width: 1200,
+      height: 760,
+      dark: look === 'dark',
+      scale: look ? 1 : 2
+    });
     await page.evaluate(() => {
       window.AS.app.toggleLessons(false);
       window.AS.app.run();
@@ -278,16 +292,23 @@ const jobs = {
           await page.waitForTimeout(2100);
         }
       },
-      { clip: look }
+      { clip: look, width: 720, fps: 12, area: [200, 262, 560, 432] }
     );
   },
   async debug(look) {
-    const page = await open('/lesson/18', { width: 1200, height: 760, dark: look === 'dark' });
+    const page = await open('/lesson/18', { width: 1200, height: 760, dark: look === 'dark', scale: look ? 1 : 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(window.AS.lessons[17].solution());
       A.toggleLessons(false);
     });
+    // The README shows only the sketch and its variables. The sketch is short there and keeps its width.
+    if (!look)
+      await page.evaluate(() => {
+        const code = document.getElementById('code');
+        code.style.setProperty('--dockh', '490px');
+        code.parentElement.style.setProperty('--codew', '400px');
+      });
     await film(
       page,
       look ? `debug-${look}` : 'debug',
@@ -319,7 +340,7 @@ const jobs = {
         await h.button('Continue', 400);
         await page.waitForTimeout(900);
       },
-      { clip: look }
+      { clip: look, width: 720, fps: 12, area: [800, 55, 400, 370] }
     );
   },
   async signal(look) {
@@ -420,7 +441,7 @@ void loop() {
   cards: () => cards(open),
   drawings: () => drawings(open),
   async robot() {
-    const page = await open('/lesson/26', { width: 1200, height: 760 });
+    const page = await open('/lesson/26', { width: 1200, height: 760, scale: 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(window.AS.lessons[25].solution());
@@ -436,11 +457,11 @@ void loop() {
         await h.move([420, 420], 500);
         await page.waitForTimeout(8500);
       },
-      { fps: 12 }
+      { width: 720, fps: 12, area: [205, 215, 590, 450] }
     );
   },
   async challenge() {
-    const page = await open('/challenge/maze', { width: 1200, height: 760 });
+    const page = await open('/challenge/maze', { width: 1200, height: 760, scale: 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(A.learn.game.c.solution());
@@ -455,7 +476,7 @@ void loop() {
         await h.move([700, 60], 400);
         await page.waitForTimeout(11200);
       },
-      { fps: 10 }
+      { width: 720, fps: 10, area: [306, 230, 548, 420] }
     );
   },
   // The moving picture at the top of the README, in the two themes. The circuit is a real run of the simulator.
@@ -485,7 +506,7 @@ void setup() {
 }
 void loop() {
   digitalWrite(8, millis() / 500 % 2 == 0);
-  if (millis() > 5000) {
+  if (millis() > 6000) {
     lcd.setCursor(0, 1);
     lcd.print("You found me!   ");
   }
@@ -494,6 +515,8 @@ void loop() {
 `;
           A.replace(p);
           A.run();
+          // The display has its text in the first picture. Some visitors stop the animation and see only this picture.
+          await new Promise(r => setTimeout(r, 1000));
           const shots = [],
             t0 = performance.now();
           for (let i = 0; i < count; i++) {
@@ -530,7 +553,7 @@ void loop() {
             way = $('way'),
             end = way.getTotalLength() - 200;
           window.frame = (i, part) => {
-            const at = part * end,
+            const at = (0.32 + 0.68 * part) * end,
               a = way.getPointAtLength(Math.max(0, at - 4)),
               b = way.getPointAtLength(at + 4),
               turn = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
@@ -680,7 +703,7 @@ void loop() {
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Build it for real' }).click();
     await page.waitForTimeout(500);
-    await still(page, 'build-for-real');
+    await still(page, 'build-for-real', { x: 318, y: 425, width: 560, height: 422 });
   }
 };
 fs.mkdirSync(OUT, { recursive: true });

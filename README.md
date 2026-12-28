@@ -1,9 +1,11 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif">
-  <img src="docs/media/hero-light.gif" alt="Learn robotics. No robot needed. A yellow robot follows the USB cable to an Arduino Uno. An LED blinks and a display says: You found me!" width="100%">
-</picture>
+<a href="https://arduino-robotics-simulator-lab.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif">
+    <img src="docs/media/hero-light.gif" alt="Learn robotics. No robot needed. A yellow robot follows the USB cable to an Arduino Uno. An LED blinks and a display says: You found me!" width="100%">
+  </picture>
+</a>
 
 # Arduino robotics simulator lab
 
@@ -26,44 +28,57 @@ No install and no account. It is free.
 
 ## See it work
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/media/guided-wiring.gif" alt="A mouse drags an LED, a resistor and two wires to their marks. The LED blinks." width="100%">
-      <h3>Build with a guide</h3>
-      Drag a part near its mark. It moves into the correct holes. Then drag the wires and click <b>Run</b>.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/media/debug.gif" alt="The sketch stops at a line after a button press. The Variables tab shows the values." width="100%">
-      <h3>Find an error</h3>
-      Click a line number to stop there. Then do one line at a time and read each variable.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/media/robot.gif" alt="A robot car follows a black line in the robot area" width="100%">
-      <h3>Program a robot</h3>
-      The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/media/challenge.gif" alt="The maze challenge: the robot looks for the way with its distance sensor" width="100%">
-      <h3>Win a challenge</h3>
-      Park, win a race, leave a maze or clean a room. The app gives you up to three stars.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/media/hover-cards.gif" alt="Cards explain pin 3, the chip, the USB port and the 5V port of the Uno" width="100%">
-      <h3>Point and learn</h3>
-      Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use <b>Explain</b>.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/media/build-for-real.png" alt="A list of the parts and wires for a real weather station" width="100%">
-      <h3>Build it for real</h3>
-      The app makes a parts list and a list of each connection, with a box to mark.
-    </td>
-  </tr>
-</table>
+<img align="left" width="360" vspace="12" src="docs/media/guided-wiring.gif" alt="A mouse drags an LED, a resistor and two wires to their marks. The LED blinks.">
+
+### Build with a guide
+
+Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
+
+Each step says what to do, what you see and why it works.
+
+<br clear="left">
+
+<img align="left" width="360" vspace="12" src="docs/media/debug.gif" alt="The sketch stops at line 21. The Variables tab shows the values after each step.">
+
+### Find an error
+
+Click a line number to stop there. Then do one line at a time and read each variable.
+
+<br clear="left">
+
+<img align="left" width="360" vspace="12" src="docs/media/robot.gif" alt="A robot car follows a black line in the robot area">
+
+### Program a robot
+
+The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
+
+<br clear="left">
+
+<img align="left" width="360" vspace="12" src="docs/media/challenge.gif" alt="The maze challenge: the robot looks for the way with its distance sensor">
+
+### Win a challenge
+
+Park the robot, win a line race, find the way out of a maze or clean a room.
+
+The app measures your result and gives you up to three stars.
+
+<br clear="left">
+
+<img align="left" width="360" vspace="12" src="docs/media/hover-cards.gif" alt="Cards explain pin 3, the chip, the USB port and the 5V port of the Uno">
+
+### Point and learn
+
+Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use **Explain**.
+
+<br clear="left">
+
+<img align="left" width="360" vspace="12" src="docs/media/build-for-real.png" alt="A list of the parts and wires for a real weather station">
+
+### Build it for real
+
+The app makes a parts list and a list of each connection, with a box to mark.
+
+<br clear="left">
 
 **And more:**
 
@@ -144,7 +159,7 @@ The website saves your projects in your browser only. To continue on a different
 
 You can also send the file to a friend.
 
-The website counts page visits without cookies. It never sends a project. Your own copy counts nothing.
+The website counts page visits with Vercel Web Analytics, without cookies. It never sends a project. Your own copy counts nothing.
 
 ## Parts
 
@@ -189,6 +204,8 @@ The website counts page visits without cookies. It never sends a project. Your o
 <img src="docs/media/parts/l293d.png" width="100" alt="Motor driver">
 <img src="docs/media/parts/robot.png" width="100" alt="Robot car">
 </p>
+
+**Part numbers:** TMP36 and LM35 (temperature), HC-SR04 (distance), L293D (motor driver), 74HC595 (shift register) and ULN2003 (stepper motor driver). The breadboards have 400 and 830 holes.
 
 **Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `Adafruit_SSD1306`, `Adafruit_GFX`, `DHT`, `Keypad`, `Stepper`, `RTClib`, `IRremote`, `EEPROM`.
 

@@ -82,6 +82,7 @@ async function one(f) {
     s.runFor(ms);
     return s;
   };
+  const live = (project, ms = 50) => run('', ms, project);
   // Compiles statements, runs them in setup() and returns the printed lines.
   const print = (body, top = '') => {
     const s = run(`${top}\nvoid setup() { Serial.begin(115200);\n${body}\n}\nvoid loop() {}`, 0);
@@ -91,7 +92,7 @@ async function one(f) {
     return s.serial.split('\r\n').slice(0, -1);
   };
   const { default: suite } = await import('./' + f);
-  await suite({ AS, test, near, eq, ok, run, print });
+  await suite({ AS, test, near, eq, ok, run, live, print });
   for (const j of jobs) await go(j);
   console.log(`${x ? 'FAIL' : 'ok  '} ${f}  ${p} passed${x ? ', ' + x + ' failed' : ''}  (${Date.now() - t0} ms)`);
   process.exit(x ? 1 : 0);

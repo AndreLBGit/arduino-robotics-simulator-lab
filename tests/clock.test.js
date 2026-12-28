@@ -1,5 +1,7 @@
 // The clock DS3231: the part, its registers, its battery and the library RTClib.
-export default ({ AS, test, ok, eq, near, print }) => {
+import { faults, lastLine as last, lines } from './helpers.js';
+
+export default ({ AS, test, ok, eq, near, live, print }) => {
   const LIB = '#include <RTClib.h>\nRTC_DS3231 rtc;\n',
     SHOW = `${LIB}void setup() { Serial.begin(9600); rtc.begin(); }
 void loop() { Serial.println(rtc.now().timestamp()); delay(100); }`;
@@ -14,27 +16,14 @@ void loop() { Serial.println(rtc.now().timestamp()); delay(100); }`;
       if (leg !== skip) b.wire(hole, 'RTC1.' + leg);
     return b.done(code);
   };
-  const live = (p, ms = 50) => {
-    const s = new AS.Sim(p);
-    ok(s.start(), 'does not start: ' + (s.problems()[0] || {}).message);
-    s.runFor(ms);
-    return s;
-  };
-  const lines = s => s.serial.split('\r\n').slice(0, -1),
-    last = s => lines(s).at(-1),
-    time = s => AS.clock.text(s.part('RTC1').def.now(s.part('RTC1'), s.us));
-  const errors = s =>
-    s
-      .problems()
-      .filter(p => p.severity !== 'info')
-      .map(p => p.message);
+  const time = s => AS.clock.text(s.part('RTC1').def.now(s.part('RTC1'), s.us));
 
   test('Clock: it runs with the time of the simulator', () => {
     const s = live(bench(SHOW, { time: '2026-12-28T07:29:50' }), 200);
     eq(last(s), '2026-12-28T07:29:50');
     s.runFor(15000);
     eq(last(s), '2026-12-28T07:30:05');
-    eq(errors(s), [], 'problems');
+    eq(faults(s), [], 'problems');
   });
   test('Clock: midnight, 29 February and the end of a year', () => {
     for (const [from, to] of [
@@ -131,7 +120,7 @@ void loop() { Serial.println(rtc.now().timestamp()); delay(100); }`;
       const s = live(bench(code, {}, leg), 100);
       eq(last(s), '0', leg);
       ok(
-        errors(s).some(m => m.includes('0x68')),
+        faults(s).some(m => m.includes('0x68')),
         leg + ': no problem text'
       );
     }

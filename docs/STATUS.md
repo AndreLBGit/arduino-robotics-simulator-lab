@@ -40,12 +40,13 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] All P1 parts
 
 ### Version 2.2.0: seven common parts (milestone on GitHub)
-- [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
-- [x] Keypad (#15) and stepper motor (#16): `lib/engine/parts/kit.js`, libraries `Keypad` and `Stepper`
+- [x] Joystick (#13) and relay module (#14): `joystick.js` and `relay-module.js` in `lib/engine/parts/`
+- [x] Keypad (#15) and stepper motor (#16): `keypad.js` and `stepper.js` in `lib/engine/parts/`, libraries with the same file names in `lib/engine/rt/`
 - [x] The examples of these four parts compile for the Uno with arduino-cli
 - [x] OLED display (#19): `lib/engine/parts/oled.js`, libraries in `lib/engine/rt/gfx.js`. Its example compiles with arduino-cli.
-- [x] Clock DS3231 (#17): `lib/engine/parts/kit.js`, the `RTClib` library, the example `clock`, `tests/clock.test.js` Its example compiles with arduino-cli.
-- [x] IR receiver with remote control (#18): `lib/engine/parts/kit.js`, library `IRremote`. The example compiles for the Uno with arduino-cli.
+- [x] Clock DS3231 (#17): `lib/engine/parts/ds3231.js`, the library `lib/engine/rt/rtclib.js`, the example `clock`, `tests/clock.test.js` Its example compiles with arduino-cli.
+- [x] IR receiver with remote control (#18): `ir-receiver.js` and `remote.js` in `lib/engine/parts/`, library `lib/engine/rt/irremote.js`. The example compiles for the Uno with arduino-cli.
+- [x] One file for each of these parts and libraries. `lib/ui/module-views.js` has their pictures.
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses

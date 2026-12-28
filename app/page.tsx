@@ -13,7 +13,7 @@ import AS from '@/lib/engine/index.js';
 import { bench, benchHtml } from '@/lib/home/draw.js';
 import { raceCode, RANGE, START } from '@/lib/home/race.js';
 import { list } from '@/lib/server/store';
-import { REPO } from '@/lib/site';
+import { REPO, SITE } from '@/lib/site';
 import '@/lib/ui/editor.js';
 import real from '@/docs/media/real-uno.png';
 import canvas from '@/docs/media/canvas.png';
@@ -285,7 +285,7 @@ export default async function Home() {
                 />
                 <span>
                   <strong>Robot challenge: Maze</strong>
-                  arduino-robotics-simulator-lab.vercel.app
+                  {new URL(SITE).host}
                 </span>
               </Link>
             </div>

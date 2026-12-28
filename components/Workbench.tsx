@@ -27,10 +27,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
       if (!live) return;
       Object.assign(window, { AS }); // for the browser console and the tests
       const onOpen = (cur: Cur, title: string) => {
-        const to = pathOf(cur);
-        document.title = `${title} | Arduino Uno simulator`;
-        if (location.pathname !== to)
-          history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
+        const to = pathOf(cur),
+          moved = location.pathname !== to;
+        if (moved || cur.type === 'free') document.title = `${title} | Arduino Uno simulator`;
+        if (moved) history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
       };
       app.current = AS.app = new AS.App({
         cur: curOf(location.pathname),
@@ -57,45 +57,48 @@ export default function Workbench({ children }: { children: ReactNode }) {
   }, [router]);
 
   useEffect(() => {
+    scrollTo({ top: 0, behavior: 'instant' }); // Next.js scrolls to the text below the workbench.
     app.current?.go(curOf(path));
   }, [path]);
 
   return (
-    <div id="lab">
-      <header id="top" />
-      <main id="main">
-        <aside id="learn" aria-label="Lessons" />
-        <section id="work" aria-label="Circuit">
-          <div id="stage" />
-          <div id="tray" />
-        </section>
-        <div
-          className="split v"
-          id="splitV"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Width of the code panel"
-          tabIndex={0}
-        />
-        <section id="code" aria-label="Code">
-          <div id="codebar" />
-          <div id="editor" />
+    <>
+      <div id="lab">
+        <header id="top" />
+        <main id="main">
+          <aside id="learn" aria-label="Lessons" />
+          <section id="work" aria-label="Circuit">
+            <div id="stage" />
+            <div id="tray" />
+          </section>
           <div
-            className="split h"
-            id="splitH"
+            className="split v"
+            id="splitV"
             role="separator"
-            aria-orientation="horizontal"
-            aria-label="Height of the tools panel"
+            aria-orientation="vertical"
+            aria-label="Width of the code panel"
             tabIndex={0}
           />
-          <div id="dock" />
-        </section>
-      </main>
-      <nav id="tabs" aria-label="Panels" />
-      <p className="loading" role="status">
-        {error || 'The workbench starts…'}
-      </p>
+          <section id="code" aria-label="Code">
+            <div id="codebar" />
+            <div id="editor" />
+            <div
+              className="split h"
+              id="splitH"
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Height of the tools panel"
+              tabIndex={0}
+            />
+            <div id="dock" />
+          </section>
+        </main>
+        <nav id="tabs" aria-label="Panels" />
+        <p className="loading" role="status">
+          {error || 'The workbench starts…'}
+        </p>
+      </div>
       {children}
-    </div>
+    </>
   );
 }

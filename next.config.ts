@@ -4,6 +4,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false, // The button of Next.js covers the list of parts.
+  // Fewer sizes make the home page smaller. No picture on it is wider than 860 px.
+  images: { deviceSizes: [640, 828, 1200, 1920], imageSizes: [128, 256, 384] },
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [

@@ -1,4 +1,4 @@
-// All parts of the simulator, as drawings that the server makes.
+// All parts of the simulator. Each drawing is a file, because a drawing in the page comes two times: as HTML and as React data.
 import type { ReactNode } from 'react';
 import { parts } from '@/lib/catalog';
 import { partSvg } from '@/lib/home/draw.js';
@@ -18,16 +18,21 @@ const names: Record<string, string> = {
 };
 
 export function Part({ kind, scale = SCALE }: { kind: string; scale?: number }) {
-  const { box, html } = partSvg(kind);
-  return (
-    <svg
-      viewBox={box.join(' ')}
-      width={Math.round(box[2] * scale)}
-      height={Math.round(box[3] * scale)}
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  const { box, html } = partSvg(kind),
+    [width, height] = box.slice(2).map(n => Math.round(n * scale));
+  // The arm of the servo leaves its box, and an image cuts it there.
+  if (kind === 'servo')
+    return (
+      <svg
+        viewBox={box.join(' ')}
+        width={width}
+        height={height}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/drawings/${kind}.svg`} width={width} height={height} alt="" loading="lazy" />;
 }
 
 export default function Parts({ children }: { children: ReactNode }) {

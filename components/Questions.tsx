@@ -1,4 +1,5 @@
 // The questions at the end of the home page. Search engines read the same text as structured data.
+import JsonLd from '@/components/JsonLd';
 import { NAME, REPO, SITE } from '@/lib/site';
 import styles from '@/app/home.module.css';
 
@@ -41,35 +42,32 @@ const QUESTIONS: [string, string][] = [
   ]
 ];
 
-const data = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebApplication',
-      name: NAME,
-      url: SITE,
-      image: `${SITE}/og/home.png`,
-      description:
-        'A free Arduino Uno simulator for students. Build circuits, write code and drive a robot in the browser.',
-      applicationCategory: 'EducationalApplication',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript',
-      inLanguage: 'en',
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      license: `${REPO}/blob/main/LICENSE`,
-      sameAs: REPO
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: QUESTIONS.map(([name, text]) => ({
-        '@type': 'Question',
-        name,
-        acceptedAnswer: { '@type': 'Answer', text }
-      }))
-    }
-  ]
-};
+const data = [
+  {
+    '@type': 'WebApplication',
+    name: NAME,
+    url: SITE,
+    image: `${SITE}/og/home.png`,
+    description:
+      'A free Arduino Uno simulator for students. Build circuits, write code and drive a robot in the browser.',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    license: `${REPO}/blob/main/LICENSE`,
+    sameAs: REPO
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: QUESTIONS.map(([name, text]) => ({
+      '@type': 'Question',
+      name,
+      acceptedAnswer: { '@type': 'Answer', text }
+    }))
+  }
+];
 
 export default function Questions() {
   return (
@@ -83,10 +81,7 @@ export default function Questions() {
           </div>
         ))}
       </dl>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
-      />
+      <JsonLd data={data} />
     </section>
   );
 }

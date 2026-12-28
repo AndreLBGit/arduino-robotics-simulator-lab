@@ -75,6 +75,8 @@ Add it to `lib/engine/learn/projects-1.js` (easy) to `projects-4.js` (difficult)
 
 Add it at the end of `lib/engine/learn/lessons-3.js` with the function `ex`. The present examples show you how. Then add a check to `tests/examples.test.js`.
 
+Add a title for search engines to `lib/titles.js`. Use the words that a student types, for example "Arduino servo motor".
+
 Make the picture for the link and for the home page. Start the app, then run `node scripts/media.mjs cards` and `node scripts/media.mjs drawings`. You need Google Chrome.
 
 ## Add a robot challenge

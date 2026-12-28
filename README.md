@@ -297,6 +297,8 @@ These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/ST
 
 Beginners are welcome. The [guide for contributors](CONTRIBUTING.md) shows each step, and the label [good first issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) has small tasks.
 
+Thank you to all [contributors](https://github.com/arbindpd96/arduino-robotics-simulator-lab/graphs/contributors). The first two were [@TaichungLester](https://github.com/TaichungLester) (parking sensor) and [@Mohamedajab](https://github.com/Mohamedajab) (Windows).
+
 | Branch | Content |
 |---|---|
 | `main` | The stable version. Students use this branch. Each version has a [release](https://github.com/arbindpd96/arduino-robotics-simulator-lab/releases). |

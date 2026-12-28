@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/arbindpd96/arduino-robotics-simulator-lab/security/advisories/new
+    about: Only the maintainer can read this report.
+  - name: Find a small task
+    url: https://github.com/arbindpd96/arduino-robotics-simulator-lab/contribute
+    about: These tasks are good for your first pull request.

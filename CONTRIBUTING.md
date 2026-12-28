@@ -87,7 +87,20 @@ Many students do not have English as their first language. Use this for all text
 - For a change that you can see, add a picture.
 - `npm run verify` must pass.
 - Ask before you add an npm package.
-- Be friendly. Beginners are welcome here.
+- Be friendly. Beginners are welcome here. The [rules for a friendly project](CODE_OF_CONDUCT.md) apply to each person.
+
+## After you open a pull request
+
+1. The maintainer reads your change and starts the checks. For your first pull request, the checks wait for this.
+2. You get a review. If it asks for a change, push a new commit to the same branch.
+3. The maintainer merges it into `staging`. It gets to `main` and the website with the next version.
+4. The [list of changes](CHANGELOG.md) shows your name.
+
+The maintainer uses [these steps](docs/MAINTAINING.md).
+
+## Report a security problem
+
+Do not open a public issue. Read [SECURITY.md](SECURITY.md).
 
 ## Report an error
 

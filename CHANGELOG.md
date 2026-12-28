@@ -2,6 +2,11 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 2.1.1
+
+- Rules for a friendly project, a private form for security problems and a guide for the maintainer
+- The guide for contributors shows what happens after you open a pull request
+
 ## 2.1.0
 
 - **New example:** a parking distance sensor. The buzzer beeps faster when an object comes nearer. Thanks to @TaichungLester.

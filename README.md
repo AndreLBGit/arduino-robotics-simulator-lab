@@ -29,12 +29,12 @@ No install and no account. It is free.
 ## See it work
 
 <p align="center">
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/guided-wiring.png"><img src="docs/media/guided-wiring.gif" width="420" alt="Build with a guide: a mouse drags an LED, a resistor and two wires to their marks. The LED blinks."></picture>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/debug.png"><img src="docs/media/debug.gif" width="420" alt="Find an error: the sketch stops at line 21. The Variables tab shows the values after each step."></picture>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/robot.png"><img src="docs/media/robot.gif" width="420" alt="Program a robot: a robot car follows a black line in the robot area"></picture>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/challenge.png"><img src="docs/media/challenge.gif" width="420" alt="Win a challenge: the maze challenge: the robot looks for the way with its distance sensor"></picture>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hover-cards.png"><img src="docs/media/hover-cards.gif" width="420" alt="Point and learn: cards explain pin 3, the chip, the USB port and the 5V port of the Uno"></picture>
-<img src="docs/media/build-for-real.png" width="420" alt="Build it for real: a list of the parts and wires for a weather station">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/guided-wiring.png"><img src="docs/media/guided-wiring.gif" width="410" alt="Build with a guide: a mouse drags an LED, a resistor and two wires to their marks. The LED blinks."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/debug.png"><img src="docs/media/debug.gif" width="410" alt="Find an error: the sketch stops at line 21. The Variables tab shows the values after each step."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/robot.png"><img src="docs/media/robot.gif" width="410" alt="Program a robot: a robot car follows a black line in the robot area"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/challenge.png"><img src="docs/media/challenge.gif" width="410" alt="Win a challenge: in the maze, the robot looks for the way with its distance sensor"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hover-cards.png"><img src="docs/media/hover-cards.gif" width="410" alt="Point and learn: cards explain pin 3, the chip, the USB port and the 5V port of the Uno"></picture>
+<img src="docs/media/build-for-real.png" width="410" alt="Build it for real: a list of the parts and wires for a weather station">
 </p>
 
 - **Build with a guide:** Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.

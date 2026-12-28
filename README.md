@@ -82,14 +82,14 @@ No install and no account. It is free.
 Seven new parts from the usual starter kits, each with an example:
 
 <p>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/joystick"><img src="docs/media/parts/joystick.png" width="104" alt="Joystick"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan"><img src="docs/media/parts/relay-module.png" width="104" alt="Relay module"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/keypad"><img src="docs/media/parts/keypad.png" width="104" alt="Keypad 4x4"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/stepper"><img src="docs/media/parts/stepper.png" width="104" alt="Stepper motor"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/oled"><img src="docs/media/parts/oled.png" width="104" alt="OLED display 128x64"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/clock"><img src="docs/media/parts/ds3231.png" width="104" alt="Clock DS3231"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/ir-receiver.png" width="104" alt="IR receiver"></a>
-<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/remote.png" width="104" alt="Remote control"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/joystick"><img src="docs/media/parts/joystick.png" width="100" alt="Joystick"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan"><img src="docs/media/parts/relay-module.png" width="100" alt="Relay module"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/keypad"><img src="docs/media/parts/keypad.png" width="100" alt="Keypad 4x4"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/stepper"><img src="docs/media/parts/stepper.png" width="100" alt="Stepper motor"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/oled"><img src="docs/media/parts/oled.png" width="100" alt="OLED display 128x64"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/clock"><img src="docs/media/parts/ds3231.png" width="100" alt="Clock DS3231"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/ir-receiver.png" width="100" alt="IR receiver"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/remote.png" width="100" alt="Remote control"></a>
 </p>
 
 - **Joystick:** Move the stick with the mouse or a finger. Push it to close its switch. [Example: move a servo arm](https://arduino-robotics-simulator-lab.vercel.app/example/joystick).
@@ -151,43 +151,43 @@ The website counts page visits without cookies. It never sends a project. Your o
 37 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
 
 <p align="center">
-<img src="docs/media/parts/uno.png" width="104" alt="Arduino Uno">
-<img src="docs/media/parts/breadboard-half.png" width="104" alt="Breadboard">
-<img src="docs/media/parts/breadboard-full.png" width="104" alt="Large breadboard">
-<img src="docs/media/parts/resistor.png" width="104" alt="Resistor">
-<img src="docs/media/parts/capacitor.png" width="104" alt="Capacitor">
-<img src="docs/media/parts/diode.png" width="104" alt="Diode">
-<img src="docs/media/parts/npn.png" width="104" alt="NPN transistor">
-<img src="docs/media/parts/battery.png" width="104" alt="Battery">
-<img src="docs/media/parts/button.png" width="104" alt="Push button">
-<img src="docs/media/parts/switch.png" width="104" alt="Slide switch">
-<img src="docs/media/parts/pot.png" width="104" alt="Potentiometer">
-<img src="docs/media/parts/ldr.png" width="104" alt="Light sensor">
-<img src="docs/media/parts/tmp36.png" width="104" alt="Temperature sensor">
-<img src="docs/media/parts/lm35.png" width="104" alt="LM35 sensor">
-<img src="docs/media/parts/soil.png" width="104" alt="Soil moisture sensor">
-<img src="docs/media/parts/pir.png" width="104" alt="Motion sensor">
-<img src="docs/media/parts/dht11.png" width="104" alt="DHT11 sensor">
-<img src="docs/media/parts/sonar.png" width="104" alt="Distance sensor">
-<img src="docs/media/parts/joystick.png" width="104" alt="Joystick">
-<img src="docs/media/parts/keypad.png" width="104" alt="Keypad 4x4">
-<img src="docs/media/parts/ds3231.png" width="104" alt="Clock DS3231">
-<img src="docs/media/parts/ir-receiver.png" width="104" alt="IR receiver">
-<img src="docs/media/parts/remote.png" width="104" alt="Remote control">
-<img src="docs/media/parts/led.png" width="104" alt="LED">
-<img src="docs/media/parts/rgb.png" width="104" alt="RGB LED">
-<img src="docs/media/parts/seg7.png" width="104" alt="7-segment display">
-<img src="docs/media/parts/buzzer.png" width="104" alt="Buzzer">
-<img src="docs/media/parts/servo.png" width="104" alt="Servo motor">
-<img src="docs/media/parts/motor.png" width="104" alt="DC motor">
-<img src="docs/media/parts/lcd.png" width="104" alt="LCD 16x2 (I2C)">
-<img src="docs/media/parts/neopixel.png" width="104" alt="NeoPixel strip">
-<img src="docs/media/parts/relay-module.png" width="104" alt="Relay module">
-<img src="docs/media/parts/stepper.png" width="104" alt="Stepper motor">
-<img src="docs/media/parts/oled.png" width="104" alt="OLED display 128x64">
-<img src="docs/media/parts/74hc595.png" width="104" alt="Shift register">
-<img src="docs/media/parts/l293d.png" width="104" alt="Motor driver">
-<img src="docs/media/parts/robot.png" width="104" alt="Robot car">
+<img src="docs/media/parts/uno.png" width="100" alt="Arduino Uno">
+<img src="docs/media/parts/breadboard-half.png" width="100" alt="Breadboard">
+<img src="docs/media/parts/breadboard-full.png" width="100" alt="Large breadboard">
+<img src="docs/media/parts/resistor.png" width="100" alt="Resistor">
+<img src="docs/media/parts/capacitor.png" width="100" alt="Capacitor">
+<img src="docs/media/parts/diode.png" width="100" alt="Diode">
+<img src="docs/media/parts/npn.png" width="100" alt="NPN transistor">
+<img src="docs/media/parts/battery.png" width="100" alt="Battery">
+<img src="docs/media/parts/button.png" width="100" alt="Push button">
+<img src="docs/media/parts/switch.png" width="100" alt="Slide switch">
+<img src="docs/media/parts/pot.png" width="100" alt="Potentiometer">
+<img src="docs/media/parts/ldr.png" width="100" alt="Light sensor">
+<img src="docs/media/parts/tmp36.png" width="100" alt="Temperature sensor">
+<img src="docs/media/parts/lm35.png" width="100" alt="LM35 sensor">
+<img src="docs/media/parts/soil.png" width="100" alt="Soil moisture sensor">
+<img src="docs/media/parts/pir.png" width="100" alt="Motion sensor">
+<img src="docs/media/parts/dht11.png" width="100" alt="DHT11 sensor">
+<img src="docs/media/parts/sonar.png" width="100" alt="Distance sensor">
+<img src="docs/media/parts/joystick.png" width="100" alt="Joystick">
+<img src="docs/media/parts/keypad.png" width="100" alt="Keypad 4x4">
+<img src="docs/media/parts/ds3231.png" width="100" alt="Clock DS3231">
+<img src="docs/media/parts/ir-receiver.png" width="100" alt="IR receiver">
+<img src="docs/media/parts/remote.png" width="100" alt="Remote control">
+<img src="docs/media/parts/led.png" width="100" alt="LED">
+<img src="docs/media/parts/rgb.png" width="100" alt="RGB LED">
+<img src="docs/media/parts/seg7.png" width="100" alt="7-segment display">
+<img src="docs/media/parts/buzzer.png" width="100" alt="Buzzer">
+<img src="docs/media/parts/servo.png" width="100" alt="Servo motor">
+<img src="docs/media/parts/motor.png" width="100" alt="DC motor">
+<img src="docs/media/parts/lcd.png" width="100" alt="LCD 16x2 (I2C)">
+<img src="docs/media/parts/neopixel.png" width="100" alt="NeoPixel strip">
+<img src="docs/media/parts/relay-module.png" width="100" alt="Relay module">
+<img src="docs/media/parts/stepper.png" width="100" alt="Stepper motor">
+<img src="docs/media/parts/oled.png" width="100" alt="OLED display 128x64">
+<img src="docs/media/parts/74hc595.png" width="100" alt="Shift register">
+<img src="docs/media/parts/l293d.png" width="100" alt="Motor driver">
+<img src="docs/media/parts/robot.png" width="100" alt="Robot car">
 </p>
 
 **Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `Adafruit_SSD1306`, `Adafruit_GFX`, `DHT`, `Keypad`, `Stepper`, `RTClib`, `IRremote`, `EEPROM`.
@@ -197,7 +197,8 @@ The website counts page visits without cookies. It never sends a project. Your o
 You need [Node.js 24](https://nodejs.org) or later, Git and Google Chrome.
 
 ```bash
-git clone https://github.com/arbindpd96/arduino-robotics-simulator-lab.git && cd arduino-robotics-simulator-lab
+git clone https://github.com/arbindpd96/arduino-robotics-simulator-lab.git
+cd arduino-robotics-simulator-lab
 npm ci
 npm run dev
 ```

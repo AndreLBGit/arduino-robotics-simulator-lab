@@ -28,64 +28,25 @@ No install and no account. It is free.
 
 ## See it work
 
-<img align="left" width="360" vspace="12" src="docs/media/guided-wiring.gif" alt="A mouse drags an LED, a resistor and two wires to their marks. The LED blinks.">
+<p align="center">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/guided-wiring.png"><img src="docs/media/guided-wiring.gif" width="420" alt="Build with a guide: a mouse drags an LED, a resistor and two wires to their marks. The LED blinks."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/debug.png"><img src="docs/media/debug.gif" width="420" alt="Find an error: the sketch stops at line 21. The Variables tab shows the values after each step."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/robot.png"><img src="docs/media/robot.gif" width="420" alt="Program a robot: a robot car follows a black line in the robot area"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/challenge.png"><img src="docs/media/challenge.gif" width="420" alt="Win a challenge: the maze challenge: the robot looks for the way with its distance sensor"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hover-cards.png"><img src="docs/media/hover-cards.gif" width="420" alt="Point and learn: cards explain pin 3, the chip, the USB port and the 5V port of the Uno"></picture>
+<img src="docs/media/build-for-real.png" width="420" alt="Build it for real: a list of the parts and wires for a weather station">
+</p>
 
-### Build with a guide
-
-Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
-
-Each step says what to do, what you see and why it works.
-
-<br clear="left">
-
-<img align="left" width="360" vspace="12" src="docs/media/debug.gif" alt="The sketch stops at line 21. The Variables tab shows the values after each step.">
-
-### Find an error
-
-Click a line number to stop there. Then do one line at a time and read each variable.
-
-<br clear="left">
-
-<img align="left" width="360" vspace="12" src="docs/media/robot.gif" alt="A robot car follows a black line in the robot area">
-
-### Program a robot
-
-The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
-
-<br clear="left">
-
-<img align="left" width="360" vspace="12" src="docs/media/challenge.gif" alt="The maze challenge: the robot looks for the way with its distance sensor">
-
-### Win a challenge
-
-Park the robot, win a line race, find the way out of a maze or clean a room.
-
-The app measures your result and gives you up to three stars.
-
-<br clear="left">
-
-<img align="left" width="360" vspace="12" src="docs/media/hover-cards.gif" alt="Cards explain pin 3, the chip, the USB port and the 5V port of the Uno">
-
-### Point and learn
-
-Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use **Explain**.
-
-<br clear="left">
-
-<img align="left" width="360" vspace="12" src="docs/media/build-for-real.png" alt="A list of the parts and wires for a real weather station">
-
-### Build it for real
-
-The app makes a parts list and a list of each connection, with a box to mark.
-
-<br clear="left">
-
-**And more:**
-
-- **Code guide:** click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
-- **Large canvas:** use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
-- **Share with a link:** click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
-- **Measure:** voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
+- **Build with a guide:** Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
+- **Find an error:** Click a line number to stop there. Then do one line at a time and read each variable.
+- **Program a robot:** The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
+- **Win a challenge:** Park, win a line race, leave a maze or clean a room. The app gives you up to three stars.
+- **Point and learn:** Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use **Explain**.
+- **Build it for real:** The app makes a parts list and a list of each connection, with a box to mark.
+- **Code guide:** Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
+- **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
+- **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
+- **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">

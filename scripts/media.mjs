@@ -112,8 +112,21 @@ const still = async (page, name, clip) => {
   console.log(name, Math.round(fs.statSync(`${OUT}/${name}.png`).size / 1024) + ' kB');
 };
 
-/** Records all changes of the page and makes a GIF from them. area: the part of the page that the GIF shows, [x, y, width, height]. */
-async function film(page, name, play, { width = 900, fps = 14, clip, area } = {}) {
+/** Makes the title above a feature picture of the README. */
+async function title(text, file) {
+  const page = await open('/project/new', { scale: 2 });
+  await page.evaluate(text => {
+    document.body.innerHTML =
+      '<div id="title" style="width:420px;height:46px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;background:#f2b705;color:#1c2326;font:750 20px/1 var(--display)"></div>';
+    document.getElementById('title').textContent = text;
+  }, text);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#title').screenshot({ path: file });
+  await page.context().close();
+}
+
+/** Records all changes of the page and makes a GIF from them. head: a title above the GIF. area: the part of the page that the GIF shows, [x, y, width, height]. */
+async function film(page, name, play, { width = 900, fps = 14, clip, area, head } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')),
     cdp = await page.context().newCDPSession(page),
     frames = [],
@@ -170,6 +183,7 @@ async function film(page, name, play, { width = 900, fps = 14, clip, area } = {}
       Math.round(fs.statSync(`public/clips/${name}.mp4`).size / 1024) + ' kB'
     );
   }
+  await title(head, path.join(dir, 'title.png'));
   execFileSync('ffmpeg', [
     '-y',
     '-v',
@@ -180,9 +194,26 @@ async function film(page, name, play, { width = 900, fps = 14, clip, area } = {}
     '0',
     '-i',
     path.join(dir, 'list.txt'),
-    '-vf',
-    `${cut}fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
+    '-i',
+    path.join(dir, 'title.png'),
+    '-filter_complex',
+    `[0]${cut}fps=${fps},scale=${width}:-1:flags=lanczos[film];[1]scale=${width}:-1[head];[head][film]vstack,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
     `${OUT}/${name}.gif`
+  ]);
+  // A visitor who stops animations sees this picture.
+  const gif = `${OUT}/${name}.gif`,
+    long = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', gif]);
+  execFileSync('ffmpeg', [
+    '-y',
+    '-v',
+    'error',
+    '-ss',
+    String(long * 0.55),
+    '-i',
+    gif,
+    '-frames:v',
+    '1',
+    gif.replace('.gif', '.png')
   ]);
   fs.rmSync(dir, { recursive: true });
   await page.context().close();
@@ -259,7 +290,7 @@ const jobs = {
         await h.move([350, 330], 500); // An empty place: no card opens over the LED.
         await page.waitForTimeout(3200);
       },
-      { width: 560, fps: 10, area: [305, 128, 430, 632] }
+      { width: 560, fps: 10, area: [305, 128, 430, 632], head: 'Build with a guide' }
     );
   },
   async explain(look) {
@@ -292,7 +323,7 @@ const jobs = {
           await page.waitForTimeout(2100);
         }
       },
-      { clip: look, width: 720, fps: 12, area: [200, 262, 560, 432] }
+      { clip: look, width: 720, fps: 12, area: [200, 262, 560, 428], head: 'Point and learn' }
     );
   },
   async debug(look) {
@@ -306,7 +337,7 @@ const jobs = {
     if (!look)
       await page.evaluate(() => {
         const code = document.getElementById('code');
-        code.style.setProperty('--dockh', '490px');
+        code.style.setProperty('--dockh', '390px');
         code.parentElement.style.setProperty('--codew', '400px');
       });
     await film(
@@ -340,7 +371,7 @@ const jobs = {
         await h.button('Continue', 400);
         await page.waitForTimeout(900);
       },
-      { clip: look, width: 720, fps: 12, area: [800, 55, 400, 370] }
+      { clip: look, width: 720, fps: 12, area: [800, 55, 400, 588], head: 'Find an error' }
     );
   },
   async signal(look) {
@@ -457,7 +488,7 @@ void loop() {
         await h.move([420, 420], 500);
         await page.waitForTimeout(8500);
       },
-      { width: 720, fps: 12, area: [205, 215, 590, 450] }
+      { width: 720, fps: 12, area: [205, 215, 590, 450], head: 'Program a robot' }
     );
   },
   async challenge() {
@@ -476,7 +507,7 @@ void loop() {
         await h.move([700, 60], 400);
         await page.waitForTimeout(11200);
       },
-      { width: 720, fps: 10, area: [306, 230, 548, 420] }
+      { width: 720, fps: 10, area: [306, 230, 548, 419], head: 'Win a challenge' }
     );
   },
   // The moving picture at the top of the README, in the two themes. The circuit is a real run of the simulator.
@@ -703,7 +734,17 @@ void loop() {
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Build it for real' }).click();
     await page.waitForTimeout(500);
-    await still(page, 'build-for-real', { x: 318, y: 425, width: 560, height: 422 });
+    await still(page, 'build-for-real', { x: 318, y: 425, width: 560, height: 428 });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'real-')),
+      file = `${OUT}/build-for-real.png`;
+    await title('Build it for real', path.join(dir, 'title.png'));
+    fs.copyFileSync(file, path.join(dir, 'list.png'));
+    const scale = '[0]scale=840:-1[a];[1]scale=840:-1[b];[a][b]vstack';
+    execFileSync('ffmpeg', [
+      ...['-y', '-v', 'error', '-i', path.join(dir, 'title.png'), '-i', path.join(dir, 'list.png')],
+      ...['-filter_complex', scale, file]
+    ]);
+    fs.rmSync(dir, { recursive: true });
   }
 };
 fs.mkdirSync(OUT, { recursive: true });

@@ -146,7 +146,11 @@ const tests = {
     const t = await open('/', { viewport: { width: 1280, height: 860 } }),
       { page } = t,
       title = n => page.locator('#about h1').filter({ hasText: `Arduino lesson ${n}:` }),
-      atTop = () => page.waitForFunction(() => scrollY === 0 && window.AS?.app);
+      atTop = () => page.waitForFunction(() => scrollY === 0 && window.AS?.app),
+      tab = async end => {
+        await page.waitForTimeout(200);
+        ok((await page.title()).endsWith(end), `the title of ${page.url()} is "${await page.title()}"`);
+      };
     await page.locator('#lessons a[href="/lesson/2"]').click();
     await title(2).waitFor();
     await atTop();
@@ -159,15 +163,24 @@ const tests = {
     await title(3).waitFor();
     await atTop();
     await page.waitForFunction(() => window.AS.app.cur.id === 'L03');
-    ok((await page.title()).endsWith('| Arduino lesson 3'), 'the workbench changed the title');
+    await tab('| Arduino lesson 3');
     await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[4]));
     await title(5).waitFor();
     ok(page.url().endsWith('/lesson/5'), 'the address is not correct');
+    await tab('| Arduino lesson 5');
     await page.goBack();
     await title(3).waitFor();
+    await tab('| Arduino lesson 3');
+    await page.evaluate(() => window.AS.app.newProject());
+    await page.waitForURL('**/project/**');
+    await tab('| Arduino Uno simulator');
     await page.goto(URL0 + '/project/new');
     await page.waitForFunction(() => window.AS?.app);
     ok(!(await page.locator('#about').count()), 'a free project shows a text');
+    await page.goto(URL0 + '/lesson/2#about');
+    await page.waitForFunction(() => window.AS?.app);
+    await page.waitForTimeout(300);
+    ok(await page.evaluate(() => scrollY > 800), 'a link to the text opens the workbench');
     return t;
   },
   async 'lesson 2 with a mouse'() {

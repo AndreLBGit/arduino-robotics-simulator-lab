@@ -4,6 +4,7 @@
 // React makes the frame. The classes in lib/ui draw inside it, because the circuit changes 60 times each second.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { titleOf } from '@/lib/titles.js';
 import { curOf, pathOf, type Cur } from '@/lib/routes';
 
 type App = {
@@ -27,10 +28,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
       if (!live) return;
       Object.assign(window, { AS }); // for the browser console and the tests
       const onOpen = (cur: Cur, title: string) => {
-        const to = pathOf(cur),
-          moved = location.pathname !== to;
-        if (moved || cur.type === 'free') document.title = `${title} | Arduino Uno simulator`;
-        if (moved) history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
+        const to = pathOf(cur);
+        document.title = titleOf(to, title) ?? `${title} | Arduino Uno simulator`;
+        if (location.pathname !== to)
+          history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
       };
       app.current = AS.app = new AS.App({
         cur: curOf(location.pathname),
@@ -57,7 +58,8 @@ export default function Workbench({ children }: { children: ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    scrollTo({ top: 0, behavior: 'instant' }); // Next.js scrolls to the text below the workbench.
+    // Next.js scrolls to the text below the workbench. Only a link to #about must show it.
+    if (location.hash !== '#about') scrollTo({ top: 0, behavior: 'instant' });
     app.current?.go(curOf(path));
   }, [path]);
 

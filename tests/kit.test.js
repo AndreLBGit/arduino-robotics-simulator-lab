@@ -251,12 +251,12 @@ void loop() { motor.step(2048); }`;
     return [Math.abs(s.part('STEP1').st.angle) / ((rpm * 360 * ms) / 60000), s.problems().map(q => q.code)];
   };
   test('Stepper: a motor that turns all the time shows a problem when it loses steps', () => {
-    for (const rpm of [20, 26, 40]) {
+    for (const rpm of [17, 20, 26, 33, 40, 48, 70, 100]) {
       const [part, codes] = loop(rpm);
       ok(part < 0.9, `${rpm}: turns ${part}`);
       ok(codes.includes('P_STEP_FAST'), `${rpm}: ${codes}`);
     }
-    for (const rpm of [14, 15, 16]) {
+    for (const rpm of [1, 5, 14, 15, 16]) {
       const [part, codes] = loop(rpm);
       near(part, 1, 0.02, rpm + ' turns per minute');
       eq(
@@ -266,24 +266,46 @@ void loop() { motor.step(2048); }`;
       );
     }
   });
-  test('Stepper: coils that go off directly after step() lose steps, and the problem tells why', () => {
-    const off = (rpm, wait) => {
-      const p = stepper('', { rpm });
-      p.code = `#include <Stepper.h>
+  // Runs a loop() for 5 seconds. Gives the message about lost steps, or ''.
+  const lossOf = (rpm, body) => {
+    const p = stepper('', { rpm });
+    p.code = `#include <Stepper.h>
 Stepper motor(2048, 8, 10, 9, 11);
-void setup() { motor.setSpeed(${rpm}); }
-void loop() { motor.step(30); ${wait} for (int i = 8; i < 12; i++) digitalWrite(i, LOW); delay(50); }`;
-      return live(p, 9000)
-        .problems()
-        .filter(q => q.code === 'P_STEP_FAST');
-    };
-    for (const rpm of [5, 10, 14]) {
-      const [q] = off(rpm, '');
-      ok(q && q.message.includes('coils go off too early') && q.fix.includes('delay(5)'), `${rpm}: ${q && q.message}`);
-      eq(off(rpm, 'delay(5);'), [], rpm + ' with the delay');
+void off() { for (int i = 8; i < 12; i++) digitalWrite(i, LOW); }
+void setup() { for (int i = 8; i < 12; i++) pinMode(i, OUTPUT); motor.setSpeed(${rpm}); }
+void loop() { ${body} }`;
+    const q = live(p, 5000)
+      .problems()
+      .find(x => x.code === 'P_STEP_FAST');
+    return q ? q.message + ' ' + q.fix : '';
+  };
+  test('Stepper: coils that go off directly after step() lose steps, and the problem tells why', () => {
+    for (const rpm of [5, 10, 14])
+      for (const n of [4, -4, 30, -30, -50, 1]) {
+        const text = lossOf(rpm, `motor.step(${n}); off(); delay(50);`);
+        ok(text.includes('coils go off too early') && text.includes('delay(5)'), `${rpm}, step(${n}): ${text}`);
+        eq(lossOf(rpm, `motor.step(${n}); delay(5); off(); delay(50);`), '', `${rpm}, step(${n}) with the delay`);
+      }
+    // The sketch has the delay, so the speed is the cause. With no delay, the two causes are true.
+    for (const [rpm, n] of [
+      [30, 4],
+      [30, -5],
+      [40, 30],
+      [40, -30]
+    ]) {
+      const text = lossOf(rpm, `motor.step(${n}); delay(5); off(); delay(50);`);
+      ok(text.includes('too fast'), `${rpm}, step(${n}): ${text}`);
+      ok(lossOf(rpm, `motor.step(${n}); off(); delay(50);`), `${rpm}, step(${n}): no message`);
     }
-    ok(off(40, 'delay(5);')[0].message.includes('too fast'), 'a speed that is too high');
-    ok(off(40, '')[0].message.includes('too fast'), 'a speed that is too high, with no delay');
+  });
+  test('Stepper: a sketch with one coil at a time gets the correct reason', () => {
+    for (const next of ['(i + 1) % 4', '(i + 3) % 4']) {
+      const wave = wait =>
+        lossOf(10, `static int i = 0; digitalWrite(8 + i, LOW); i = ${next}; digitalWrite(8 + i, HIGH); ${wait}`);
+      for (const wait of ['delay(1);', 'delayMicroseconds(900);', 'delayMicroseconds(1500);'])
+        ok(wave(wait).includes('too fast'), `${next} ${wait}: ${wave(wait)}`);
+      eq(wave('delay(2);'), '', next);
+    }
   });
   test('Stepper: a speed of 0 or less shows a problem, and the motor stands still', () => {
     for (const rpm of [0, -10]) {

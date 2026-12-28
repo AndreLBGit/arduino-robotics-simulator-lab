@@ -193,7 +193,9 @@ void loop() {}`).s.serial;
       ['', 'SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));'],
       ['SPISettings fast(1000000, MSBFIRST, SPI_MODE0);', ''],
       ['Adafruit_SSD1306 display(128, 64, &SPI, 8, 9, 10);', ''],
-      ['Adafruit_SSD1306 display(128, 64, 11, 13, 8, 9, 10);', '']
+      ['Adafruit_SSD1306 display(128, 64, 11, 13, 8, 9, 10);', ''],
+      ['Adafruit_SSD1306 display(11, 13, 8, 9, 10);', ''],
+      ['Adafruit_SSD1306 display(9, 10, 11);', '']
     ]) {
       const c = AS.cpp.compile(`#include <SPI.h>\n${HEAD}${top}\nvoid setup() { ${body} }\nvoid loop() {}`);
       ok(!c.ok && c.diagnostics[0].message === 'The SPI bus is not in this simulator.', top + body);
@@ -264,6 +266,18 @@ void loop() {}`,
       300
     );
     near(+r.s.serial, 25000, 2500, 'microseconds');
+  });
+  test('OLED: the clock speed in the constructor changes the time of display()', () => {
+    const time = clock =>
+      +live(
+        sketch('unsigned long t = micros(); display.display(); Serial.print(micros() - t);', '', '').replace(
+          '-1)',
+          `-1, ${clock}, 100000UL)`
+        ),
+        {},
+        600
+      ).s.serial;
+    near(time('100000UL') / time('400000UL'), 4, 0.1);
   });
   test('OLED: the Wire library can control the chip directly', () => {
     const r = live(`#include <Wire.h>

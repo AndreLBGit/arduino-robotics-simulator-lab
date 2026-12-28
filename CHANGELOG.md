@@ -6,6 +6,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 - **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
 - **New examples:** a joystick that moves a servo arm, and a fan with a relay
+- **Clock DS3231:** a new part with a battery and the library `RTClib`. You set its date and time in its panel. The new example is a clock with an alarm.
 
 ## 2.1.1
 

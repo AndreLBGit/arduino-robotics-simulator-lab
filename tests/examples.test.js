@@ -83,6 +83,15 @@ export default ({ AS, test, ok, eq, near }) => {
         eq(fan.rpm > 1000, on, temp + ' degrees');
       }
     },
+    clock: s => {
+      const lcd = s.part('LCD1');
+      eq([lcd.def.row(lcd, 0).trim(), lcd.def.row(lcd, 1).trim()], ['07:29:51', '28.12.2026']);
+      eq(s.part('BZ1').st.f, 0, 'too early');
+      s.runFor(8600);
+      near(s.part('BZ1').st.f, 880, 20, 'alarm');
+      s.runFor(10500);
+      eq(s.part('BZ1').st.f, 0, 'the alarm does not stop');
+    },
     remote: s => {
       s.serialSend('F');
       s.runFor(1000);

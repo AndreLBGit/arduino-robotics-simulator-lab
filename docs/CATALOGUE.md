@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (31):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module.
+**Present (32):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, ds3231.
 
 ## New parts
 
@@ -90,7 +90,6 @@
 | mpu6050 | VCC, GND, SCL, SDA, INT | I2C | tilt, accel | 1 |
 | adxl335 | VCC, X, Y, Z, GND | AO | accel | 3 |
 | compass | VCC, GND, SCL, SDA | I2C | heading | 3 |
-| ds3231 | VCC, GND, SCL, SDA, SQW | I2C | clock | 1 |
 | hx711 | DT, SCK, VCC, GND | TIM | weight slider | 2 |
 | acs712 | VCC, OUT, GND, IP+, IP- | AO | measured current | 2 |
 | ina219 | VCC, GND, SCL, SDA, VIN+, VIN- | I2C | measured current | 3 |

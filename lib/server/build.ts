@@ -13,6 +13,7 @@ const LIBS: Record<string, string> = {
   'LiquidCrystal_I2C.h': 'LiquidCrystal I2C',
   'Keypad.h': 'Keypad',
   'Stepper.h': 'Stepper',
+  'RTClib.h': 'RTClib',
   'DHT.h': 'DHT sensor library',
   'Adafruit_NeoPixel.h': 'Adafruit NeoPixel'
 };

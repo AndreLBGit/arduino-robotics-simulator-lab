@@ -1,5 +1,7 @@
 // The OLED display 128x64: each shape, the text, the bus and the memory.
-export default ({ AS, test, ok, eq, near }) => {
+import { codes, faults } from './helpers.js';
+
+export default ({ AS, test, ok, eq, near, run }) => {
   const HEAD = '#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n',
     BEGIN = 'display.begin(SSD1306_SWITCHCAPVCC, 0x3C); display.clearDisplay(); display.setTextColor(SSD1306_WHITE);';
   const circuit = (code, { addr = '0x3C', vcc = 'bp24', sda = 'A4', scl = 'A5' } = {}) => {
@@ -8,31 +10,22 @@ export default ({ AS, test, ok, eq, near }) => {
     return b.wire(sda, 'OLED1.SDA').wire(scl, 'OLED1.SCL').done(code);
   };
   const live = (code, o, ms = 200) => {
-    const s = new AS.Sim(circuit(code, o));
-    ok(s.start(), (s.problems()[0] || {}).message);
-    s.runFor(ms);
-    const P = s.part('OLED1');
+    const s = run('', ms, circuit(code, o)),
+      P = s.part('OLED1');
     return {
       s,
       st: P.st,
       on: (x, y) => P.def.pixel(P.st, x, y),
       count: () => P.def.count(P.st),
       text: (...a) => P.def.text(P.st, ...a),
-      codes: () => s.problems().map(p => p.code)
+      codes: () => codes(s)
     };
   };
   const sketch = (body, top = '', end = 'display.display();') =>
     `${HEAD}${top}\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\nvoid setup() { Serial.begin(9600); ${BEGIN}\n${body}\n${end} }\nvoid loop() {}`;
   const draw = (body, top) => {
     const r = live(sketch(body, top));
-    eq(
-      r.s
-        .problems()
-        .filter(p => p.severity !== 'info')
-        .map(p => p.message),
-      [],
-      'problems'
-    );
+    eq(faults(r.s), [], 'problems');
     return r;
   };
   // The picture as text, for small shapes at the top left corner.

@@ -52,3 +52,9 @@ One short record for each decision.
 
 - **Decision:** a person continues on a different computer with a `.json` file.
 - **Reason:** the website has no server storage, and children need no account. The file has the project and the place in the lesson, but no personal data.
+
+## 10. The OLED display uses its own copy of the shapes and the font (28 Dec 2026)
+
+- **Decision:** `lib/engine/rt/gfx.js` draws with the same steps as Adafruit_GFX. `lib/engine/rt/glcdfont.js` has its font and its BSD licence.
+- **Reason:** each pixel must be at the same place as on a real display. The app needs no new npm package.
+- **Result:** the part receives the real I2C bytes of the chip SSD1306. A sketch can also use only the `Wire` library.

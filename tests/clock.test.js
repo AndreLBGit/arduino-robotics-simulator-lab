@@ -217,7 +217,7 @@ char u[] = "MMM D, YY hh:mm ap"; a.toString(u); Serial.println(u);`,
       bench(
         `${LIB}DateTime readClock();
 DateTime later() { return DateTime(rtc.now().unixtime() + 60); }
-void setup() { Serial.begin(9600); rtc.begin(); DateTime copy(rtc.now()); Serial.println(copy.timestamp());
+void setup() { Serial.begin(9600); rtc.begin(&Wire); DateTime copy(rtc.now()); Serial.println(copy.timestamp());
   Serial.println(readClock().timestamp()); Serial.println(later().timestamp()); }
 void loop() {}
 DateTime readClock() { return rtc.now(); }`,

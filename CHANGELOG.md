@@ -2,6 +2,11 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 2.1.0
+
+- **New example:** a parking distance sensor. The buzzer beeps faster when an object comes nearer. Thanks to @TaichungLester.
+- **Windows:** text files keep the same line endings, so the format check passes. Thanks to @Mohamedajab.
+
 ## 2.0.0
 
 - **A new design for each screen.** One step, one yellow mark, one proof. Each step says what to do, what you see and why it works.

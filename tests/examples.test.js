@@ -31,6 +31,35 @@ export default ({ AS, test, ok, eq, near }) => {
       s.runFor(3000);
       ok(s.part('M1').st.rpm < -1500, 'rpm back ' + s.part('M1').st.rpm);
     },
+    'parking-sensor': s => {
+      const buzzer = s.part('BZ1').st;
+      const countBeeps = cm => {
+        s.setProp('SONAR1', 'cm', cm);
+        s.runFor(900);
+        const start = buzzer.seg.length;
+        s.runFor(2000);
+        const beeps = buzzer.seg.slice(start).filter(q => q.f > 0);
+        for (const beep of beeps) near(beep.f, 900, 20);
+        return beeps.length;
+      };
+      const far = countBeeps(80),
+        medium = countBeeps(40),
+        close = countBeeps(10);
+      ok(far > 0 && far < medium && medium < close, [far, medium, close].join(', '));
+      eq(countBeeps(150), 0, 'outside warning range');
+      eq(buzzer.f, 0);
+      eq(countBeeps(401), 0, 'echo timeout');
+      eq(buzzer.f, 0);
+      ok(countBeeps(10) > medium, 'warning resumes when an obstacle returns');
+      eq(
+        s
+          .problems()
+          .filter(p => p.severity !== 'info')
+          .map(p => p.message),
+        [],
+        'problems after distance changes'
+      );
+    },
     remote: s => {
       s.serialSend('F');
       s.runFor(1000);

@@ -116,7 +116,7 @@ Your projects stay in the `data` folder on your computer. The app has no account
 | `Port 3000 is in use` | Open the address that the terminal shows, for example http://localhost:3001. |
 | The browser cannot open the page | Look at the terminal. The app must run and show `✓ Ready`. |
 
-Tests run on macOS and Linux. There is no test on Windows yet. If you have a problem, write it in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
+Tests run on macOS and Linux. A contributor did the install steps and lessons 1 and 2 on Windows 11. If you have a problem, write it in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
 
 <details>
 <summary>Optional: a second check of your sketch</summary>
@@ -194,7 +194,7 @@ There are 26 lessons. You start with one LED. You finish with a robot that follo
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
-There are also 8 small examples to open and change.
+There are also 9 small examples to open and change.
 
 ## Projects
 

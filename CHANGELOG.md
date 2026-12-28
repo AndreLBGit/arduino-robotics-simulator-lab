@@ -10,6 +10,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **New libraries:** `Keypad` and `Stepper`
 - **Libraries for the OLED display:** `Adafruit_SSD1306` and `Adafruit_GFX`, with the same pixels as the real libraries
 - **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
+- **Clock DS3231:** a new part with a battery and the library `RTClib`. You set its date and time in its panel. The new example is a clock with an alarm.
 - **New example for the OLED display:** a graph that follows a knob
 - **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
 

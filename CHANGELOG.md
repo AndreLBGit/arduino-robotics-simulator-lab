@@ -16,6 +16,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **New example for the OLED display:** a graph that follows a knob
 - **OLED sketches from the internet:** `#include <SPI.h>`, `getTextBounds()` and `setFont()` work. A sketch that uses the SPI bus gets a clear message.
 - **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
+- **A new README** with a moving picture, a gallery of all parts and a separate install guide
 
 ## 2.1.1
 

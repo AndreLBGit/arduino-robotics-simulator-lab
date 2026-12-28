@@ -103,22 +103,39 @@ function hand(page) {
   };
 }
 
-const still = async (page, name) => {
+const still = async (page, name, clip) => {
   await page.evaluate(() => {
     document.getElementById('pt').style.display = 'none';
   });
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  await page.screenshot({ path: `${OUT}/${name}.png`, clip });
   await page.context().close();
   console.log(name, Math.round(fs.statSync(`${OUT}/${name}.png`).size / 1024) + ' kB');
 };
 
-/** Records all changes of the page and makes a GIF from them. */
-async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
+/** Makes the title above a feature picture of the README. */
+async function title(text, file) {
+  const page = await open('/project/new', { scale: 2 });
+  await page.evaluate(text => {
+    document.body.innerHTML =
+      '<div id="title" style="width:420px;height:46px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;background:#f2b705;color:#1c2326;font:750 20px/1 var(--display)"></div>';
+    document.getElementById('title').textContent = text;
+  }, text);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#title').screenshot({ path: file });
+  await page.context().close();
+}
+
+/** Records all changes of the page and makes a GIF from them. head: a title above the GIF. area: the part of the page that the GIF shows, [x, y, width, height]. */
+async function film(page, name, play, { width = 900, fps = 14, clip, area, head } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')),
     cdp = await page.context().newCDPSession(page),
     frames = [],
     writes = [];
   let open = true;
+  const view = page.viewportSize(),
+    cut = area
+      ? `crop=iw*${area[2] / view.width}:ih*${area[3] / view.height}:iw*${area[0] / view.width}:ih*${area[1] / view.height},`
+      : '';
   cdp.on('Page.screencastFrame', f => {
     if (!open) return;
     const file = path.join(dir, String(frames.length).padStart(5, '0') + '.png');
@@ -166,6 +183,7 @@ async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
       Math.round(fs.statSync(`public/clips/${name}.mp4`).size / 1024) + ' kB'
     );
   }
+  await title(head, path.join(dir, 'title.png'));
   execFileSync('ffmpeg', [
     '-y',
     '-v',
@@ -176,9 +194,26 @@ async function film(page, name, play, { width = 900, fps = 14, clip } = {}) {
     '0',
     '-i',
     path.join(dir, 'list.txt'),
-    '-vf',
-    `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
+    '-i',
+    path.join(dir, 'title.png'),
+    '-filter_complex',
+    `[0]${cut}fps=${fps},scale=${width}:-1:flags=lanczos[film];[1]scale=${width}:-1[head];[head][film]vstack,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
     `${OUT}/${name}.gif`
+  ]);
+  // A visitor who stops animations sees this picture.
+  const gif = `${OUT}/${name}.gif`,
+    long = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', gif]);
+  execFileSync('ffmpeg', [
+    '-y',
+    '-v',
+    'error',
+    '-ss',
+    String(long * 0.55),
+    '-i',
+    gif,
+    '-frames:v',
+    '1',
+    gif.replace('.gif', '.png')
   ]);
   fs.rmSync(dir, { recursive: true });
   await page.context().close();
@@ -242,19 +277,29 @@ const jobs = {
     }
   },
   async guided() {
-    const page = await open('/lesson/2', { width: 1200, height: 760 });
-    await film(page, 'guided-wiring', async h => {
-      await page.waitForTimeout(500);
-      await h.button('Start', 500);
-      await page.waitForTimeout(500);
-      while (await guided(page, h));
-      await h.button('Run');
-      await h.move([640, 470], 500);
-      await page.waitForTimeout(3200);
-    });
+    const page = await open('/lesson/2', { width: 1200, height: 760, scale: 2 });
+    await film(
+      page,
+      'guided-wiring',
+      async h => {
+        await page.waitForTimeout(500);
+        await h.button('Start', 500);
+        await page.waitForTimeout(500);
+        while (await guided(page, h));
+        await h.button('Run');
+        await h.move([350, 330], 500); // An empty place: no card opens over the LED.
+        await page.waitForTimeout(3200);
+      },
+      { width: 560, fps: 10, area: [305, 128, 430, 632], head: 'Build with a guide' }
+    );
   },
   async explain(look) {
-    const page = await open('/example/weather', { width: 1200, height: 760, dark: look === 'dark' });
+    const page = await open('/example/weather', {
+      width: 1200,
+      height: 760,
+      dark: look === 'dark',
+      scale: look ? 1 : 2
+    });
     await page.evaluate(() => {
       window.AS.app.toggleLessons(false);
       window.AS.app.run();
@@ -278,16 +323,23 @@ const jobs = {
           await page.waitForTimeout(2100);
         }
       },
-      { clip: look }
+      { clip: look, width: 720, fps: 12, area: [200, 262, 560, 428], head: 'Point and learn' }
     );
   },
   async debug(look) {
-    const page = await open('/lesson/18', { width: 1200, height: 760, dark: look === 'dark' });
+    const page = await open('/lesson/18', { width: 1200, height: 760, dark: look === 'dark', scale: look ? 1 : 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(window.AS.lessons[17].solution());
       A.toggleLessons(false);
     });
+    // The README shows only the sketch and its variables. The sketch is short there and keeps its width.
+    if (!look)
+      await page.evaluate(() => {
+        const code = document.getElementById('code');
+        code.style.setProperty('--dockh', '390px');
+        code.parentElement.style.setProperty('--codew', '400px');
+      });
     await film(
       page,
       look ? `debug-${look}` : 'debug',
@@ -319,7 +371,7 @@ const jobs = {
         await h.button('Continue', 400);
         await page.waitForTimeout(900);
       },
-      { clip: look }
+      { clip: look, width: 720, fps: 12, area: [800, 55, 400, 588], head: 'Find an error' }
     );
   },
   async signal(look) {
@@ -420,7 +472,7 @@ void loop() {
   cards: () => cards(open),
   drawings: () => drawings(open),
   async robot() {
-    const page = await open('/lesson/26', { width: 1200, height: 760 });
+    const page = await open('/lesson/26', { width: 1200, height: 760, scale: 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(window.AS.lessons[25].solution());
@@ -436,11 +488,11 @@ void loop() {
         await h.move([420, 420], 500);
         await page.waitForTimeout(8500);
       },
-      { fps: 12 }
+      { width: 720, fps: 12, area: [205, 215, 590, 450], head: 'Program a robot' }
     );
   },
   async challenge() {
-    const page = await open('/challenge/maze', { width: 1200, height: 760 });
+    const page = await open('/challenge/maze', { width: 1200, height: 760, scale: 2 });
     await page.evaluate(() => {
       const A = window.AS.app;
       A.replace(A.learn.game.c.solution());
@@ -455,16 +507,147 @@ void loop() {
         await h.move([700, 60], 400);
         await page.waitForTimeout(11200);
       },
-      { fps: 10 }
+      { width: 720, fps: 10, area: [306, 230, 548, 419], head: 'Win a challenge' }
     );
   },
-  // The wide picture of the README, and the picture that other sites show for a link to the website.
+  // The moving picture at the top of the README, in the two themes. The circuit is a real run of the simulator.
+  async hero() {
+    const fps = 12,
+      drive = 60, // pictures while the robot moves
+      count = 84;
+    const one = async look => {
+      const page = await open('/project/new', { width: 1200, height: 480 });
+      await page.evaluate(
+        async ([fps, count, look]) => {
+          const AS = window.AS,
+            A = AS.app,
+            p = AS.examples.find(x => x.id === 'weather').make(),
+            led = AS.mk().led('LED1', '8', 17, 'red').done('');
+          for (const q of led.parts) if (!p.parts.some(r => r.id === q.id)) p.parts.push(q);
+          led.wires.forEach((v, i) => p.wires.push({ ...v, id: 'x' + i }));
+          p.code = `#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+void setup() {
+  pinMode(8, OUTPUT);
+  lcd.init();
+  lcd.backlight();
+  lcd.print("Hello, robot!");
+  lcd.setCursor(0, 1);
+  lcd.print("Follow my cable.");
+}
+void loop() {
+  digitalWrite(8, millis() / 500 % 2 == 0);
+  if (millis() > 6000) {
+    lcd.setCursor(0, 1);
+    lcd.print("You found me!   ");
+  }
+  delay(20);
+}
+`;
+          A.replace(p);
+          A.run();
+          // The display has its text in the first picture. Some visitors stop the animation and see only this picture.
+          await new Promise(r => setTimeout(r, 1000));
+          const shots = [],
+            t0 = performance.now();
+          for (let i = 0; i < count; i++) {
+            await new Promise(r => setTimeout(r, Math.max(0, t0 + (i * 1000) / fps - performance.now())));
+            const src = A.ws.svg.cloneNode(true),
+              world = src.querySelector('g[transform]');
+            world.setAttribute('transform', 'translate(600 69) scale(.87)');
+            for (const e of [...src.children]) if (e !== world && e.tagName !== 'defs') e.remove();
+            shots.push(src.innerHTML);
+          }
+          const dark = look === 'dark',
+            C = dark
+              ? { bg: '#12171a', grid: '#1d2529', text: '#f1f4f3', soft: '#a9b5b9', cable: '#5b6a71', beam: '#4a4122' }
+              : { bg: '#f2f0e8', grid: '#dfdccf', text: '#1c2326', soft: '#3d484d', cable: '#1b2023', beam: '#f4e3b0' },
+            y = 69 + 275 * 0.87,
+            x = 596,
+            path = `M-90 405H248C390 405 420 345 480 ${y + 12}S540 ${y} ${x} ${y}`,
+            grid = [];
+          for (let i = 60; i < 1200; i += 60) grid.push(`M${i} 0V480`);
+          for (let i = 60; i < 480; i += 60) grid.push(`M0 ${i}H1200`);
+          document.body.innerHTML = `<style>
+            html,body{margin:0;overflow:hidden;background:${C.bg}}
+            #b{position:relative;width:1200px;height:480px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+            #b>svg{position:absolute;inset:0;width:1200px;height:480px;overflow:visible;--wo:rgb(15 22 25/.38)}
+            #b h1{position:absolute;margin:0;left:54px;top:52px;font:800 68px/1 var(--display);letter-spacing:-.03em;color:${C.text}}
+            #b p{position:absolute;margin:0;left:57px;top:212px;width:430px;font-size:24px;line-height:1.36;color:${C.soft}}
+          </style><div id="b"><svg viewBox="0 0 1200 480"><path d="${grid.join('')}" stroke="${C.grid}" fill="none"/>
+            <path id="beam" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="${C.beam}"/>
+            <path id="way" d="${path}" fill="none" stroke="${C.cable}" stroke-width="13"/>
+            <g transform="translate(${x} ${y})"><rect x="-56" y="-16" width="47" height="32" rx="5" fill="${C.cable}"/><rect x="-11" y="-11" width="16" height="22" rx="2" fill="#aeb6b9"/></g></svg>
+            <svg id="circuit" viewBox="0 0 1200 480"></svg><svg viewBox="0 0 1200 480"><g id="car">${dark ? AS.world.car.replaceAll('class="wheel"', 'fill="#46535a"') : AS.world.car}</g></svg>
+            <h1>Learn robotics.<br>No robot needed.</h1><p>A free Arduino lab in your browser. Build circuits, write real code and race a robot.</p></div>`;
+          const $ = id => document.getElementById(id),
+            way = $('way'),
+            end = way.getTotalLength() - 200;
+          window.frame = (i, part) => {
+            const at = (0.32 + 0.68 * part) * end,
+              a = way.getPointAtLength(Math.max(0, at - 4)),
+              b = way.getPointAtLength(at + 4),
+              turn = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+              place = `translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${turn}) scale(6.6)`;
+            $('car').setAttribute('transform', place);
+            $('beam').setAttribute('transform', place);
+            $('circuit').innerHTML = shots[i];
+          };
+          await document.fonts.ready;
+        },
+        [fps, count, look]
+      );
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hero-'));
+      for (let i = 0; i < count; i++) {
+        const t = Math.min(1, i / drive);
+        await page.evaluate(([i, t]) => window.frame(i, t), [i, t * (2 - t)]);
+        await page.screenshot({ path: path.join(dir, String(i).padStart(3, '0') + '.png') });
+      }
+      const file = `${OUT}/hero-${look}.gif`;
+      execFileSync('ffmpeg', [
+        ...['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(dir, '%03d.png'), '-vf'],
+        'split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+        file
+      ]);
+      fs.rmSync(dir, { recursive: true });
+      await page.context().close();
+      console.log(file, Math.round(fs.statSync(file).size / 1024) + ' kB');
+    };
+    // The two themes at the same time
+    await Promise.all(['light', 'dark'].map(one));
+  },
+  // One small picture for each part. The README shows them as a gallery.
+  async parts() {
+    const page = await open('/project/new', { scale: 3 });
+    fs.mkdirSync(OUT + '/parts', { recursive: true });
+    const list = await page.evaluate(() =>
+      window.AS.parts
+        .all()
+        .filter(d => d.kind !== 'note')
+        .map(d => ({ kind: d.kind, name: d.name, category: d.category }))
+    );
+    for (const { kind } of list) {
+      await page.evaluate(kind => {
+        document.body.innerHTML = `<style>html,body{margin:0;background:none!important}
+          #tile{box-sizing:border-box;width:120px;height:120px;padding:8px 6px 5px;display:flex;flex-direction:column;align-items:center;
+            background:#f6f4ec;border:1px solid #d5d1c3;border-radius:12px;color:#1c2326;font:650 12.5px/1.12 system-ui,-apple-system,sans-serif;text-align:center}
+          #tile .box{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+          #tile svg{width:100px;height:68px}
+          #tile span{height:28px;display:grid;place-items:center}</style>
+          <svg width="0" height="0" style="position:absolute"><defs>${window.AS.viewDefs()}</defs></svg>
+          <div id="tile"><div class="box"></div><span></span></div>`;
+        document.querySelector('.box').append(window.AS.thumb(kind));
+        document.querySelector('#tile span').textContent = window.AS.parts.get(kind).name;
+      }, kind);
+      await page.locator('#tile').screenshot({ path: `${OUT}/parts/${kind}.png`, omitBackground: true });
+    }
+    await page.context().close();
+    for (const d of list) console.log([d.category, d.kind, d.name].join(' | '));
+  },
+  // The picture that other sites show for a link to the website.
   async banner() {
-    for (const [file, w, h] of [
-      [OUT + '/banner.png', 1600, 640],
-      ['public/og/home.png', 1200, 630]
-    ]) {
-      const page = await open('/project/new', { width: w, height: h, scale: file.includes('banner') ? 2 : 1 });
+    for (const [file, w, h] of [['public/og/home.png', 1200, 630]]) {
+      const page = await open('/project/new', { width: w, height: h });
       await page.evaluate(() => {
         const AS = window.AS,
           p = AS.examples.find(x => x.id === 'weather').make(),
@@ -480,22 +663,19 @@ void loop() {
       await page.evaluate(
         ([w, h]) => {
           const AS = window.AS,
-            wide = w / h > 2,
             src = AS.app.ws.svg.cloneNode(true),
-            k = wide ? 1.16 : 0.86, // pixels for each unit of the drawing
-            bx = wide ? 800 : 562,
-            by = wide ? 92 : 226,
+            k = 0.86, // pixels for each unit of the drawing
+            bx = 562,
+            by = 226,
             usb = [bx + (20 - 24) * k, by + (220 + 55) * k];
           src.removeAttribute('class');
           src.removeAttribute('style');
           const world = src.querySelector('g[transform]');
           world.setAttribute('transform', `translate(${bx} ${by}) scale(${k})`);
           for (const e of [...src.children]) if (e !== world && e.tagName !== 'defs') e.remove();
-          const s = wide ? 8.8 : 7,
-            path = wide
-              ? `M-40 540H330C520 540 560 460 640 ${usb[1] + 16}S720 ${usb[1]} ${usb[0]} ${usb[1]}`
-              : `M-40 545H210C350 545 370 ${usb[1]} ${usb[0]} ${usb[1]}`,
-            at = wide ? [372, 538.5, -4] : [165, 545, 0],
+          const s = 7,
+            path = `M-40 545H210C350 545 370 ${usb[1]} ${usb[0]} ${usb[1]}`,
+            at = [165, 545, 0],
             place = `translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${s})`,
             grid = [];
           for (let x = 80; x < w; x += 80) grid.push(`M${x} 0V${h}`);
@@ -506,8 +686,8 @@ void loop() {
             html,body{margin:0;overflow:hidden;background:#f2f0e8}
             #b{position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#1c2326}
             #b>svg{position:absolute;inset:0;width:${w}px;height:${h}px;overflow:visible}
-            #b h1{position:absolute;margin:0;left:${wide ? 72 : 60}px;top:${wide ? 74 : 46}px;font-size:${wide ? 92 : 76}px;line-height:1;letter-spacing:-.03em;font-weight:800;font-family:var(--display)}
-            #b p{position:absolute;margin:0;left:${wide ? 76 : 63}px;top:${wide ? 288 : 212}px;width:${wide ? 560 : 480}px;font-size:${wide ? 31 : 28}px;line-height:1.36;color:#3d484d}
+            #b h1{position:absolute;margin:0;left:60px;top:46px;font-size:76px;line-height:1;letter-spacing:-.03em;font-weight:800;font-family:var(--display)}
+            #b p{position:absolute;margin:0;left:63px;top:212px;width:480px;font-size:28px;line-height:1.36;color:#3d484d}
           </style><div id="b"><svg viewBox="0 0 ${w} ${h}"><path d="${grid.join('')}" stroke="#dfdccf" stroke-width="1.5" fill="none"/>
             <path transform="${place}" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="#f4e3b0"/>
             <path d="${path}" fill="none" stroke="#1b2023" stroke-width="${s * 2}"/>
@@ -517,7 +697,7 @@ void loop() {
           b.append(src);
           b.insertAdjacentHTML(
             'beforeend',
-            `<svg viewBox="0 0 ${w} ${h}"><g transform="${place}">${car}</g></svg><h1>Learn robotics.<br>No robot needed.</h1><p>${wide ? 'A free Arduino lab in your browser. Build circuits, write real code and race a robot.' : 'A free Arduino lab in your browser.'}</p>`
+            `<svg viewBox="0 0 ${w} ${h}"><g transform="${place}">${car}</g></svg><h1>Learn robotics.<br>No robot needed.</h1><p>A free Arduino lab in your browser.</p>`
           );
         },
         [w, h]
@@ -554,7 +734,17 @@ void loop() {
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Build it for real' }).click();
     await page.waitForTimeout(500);
-    await still(page, 'build-for-real');
+    await still(page, 'build-for-real', { x: 318, y: 425, width: 560, height: 428 });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'real-')),
+      file = `${OUT}/build-for-real.png`;
+    await title('Build it for real', path.join(dir, 'title.png'));
+    fs.copyFileSync(file, path.join(dir, 'list.png'));
+    const scale = '[0]scale=840:-1[a];[1]scale=840:-1[b];[a][b]vstack';
+    execFileSync('ffmpeg', [
+      ...['-y', '-v', 'error', '-i', path.join(dir, 'title.png'), '-i', path.join(dir, 'list.png')],
+      ...['-filter_complex', scale, file]
+    ]);
+    fs.rmSync(dir, { recursive: true });
   }
 };
 fs.mkdirSync(OUT, { recursive: true });

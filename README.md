@@ -1,188 +1,88 @@
 <div align="center">
 
-<a href="https://arduino-robotics-simulator-lab.vercel.app"><img src="docs/media/banner.png" alt="A yellow robot follows the black USB cable of an Arduino Uno. A breadboard with a red LED and a display are connected to the Uno. Text: Learn robotics. No robot needed." width="100%"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif">
+    <img src="docs/media/hero-light.gif" alt="Learn robotics. No robot needed. A yellow robot follows the USB cable to an Arduino Uno. An LED blinks and a display says: You found me!" width="100%">
+  </picture>
+</a>
 
 # Arduino robotics simulator lab
 
-**Learn Arduino and robotics in your browser. You do not need a board.**
-
-Connect the parts, write the sketch, run it and find the errors.<br>
+**Connect the parts, write the sketch, run it and find the errors. All in your browser.**<br>
 When it works, build the same circuit and send the sketch to a real Uno.
 
-### ▶ [Open the simulator](https://arduino-robotics-simulator-lab.vercel.app)
+<a href="https://arduino-robotics-simulator-lab.vercel.app"><img src="docs/media/open.svg" alt="Open the simulator" height="56"></a>
 
 No install and no account. It is free.
 
-[First lesson](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Projects](https://arduino-robotics-simulator-lab.vercel.app/#projects) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges) · [Lessons](#lessons) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Parts](#parts) · [Limits](#different-from-a-real-board) · [Help to build it](#help-to-build-it)
+[![Release](https://img.shields.io/github/v/release/arbindpd96/arduino-robotics-simulator-lab?color=0b7a83)](https://github.com/arbindpd96/arduino-robotics-simulator-lab/releases)
+[![Checks](https://github.com/arbindpd96/arduino-robotics-simulator-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arbindpd96/arduino-robotics-simulator-lab/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/arbindpd96/arduino-robotics-simulator-lab?color=0b7a83)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/arbindpd96/arduino-robotics-simulator-lab?style=flat&color=f2b705)](https://github.com/arbindpd96/arduino-robotics-simulator-lab)
+[![Pull requests welcome](https://img.shields.io/badge/pull_requests-welcome-0b7a83)](CONTRIBUTING.md)
+
+[Features](#see-it-work) · [New in 2.2](#new-in-version-22) · [Lessons](#lessons) · [Parts](#parts) · [Install](#start-on-your-own-computer) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Help to build it](#help-to-build-it)
+
+</div>
+
+## See it work
+
+<p align="center">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/guided-wiring.png"><img src="docs/media/guided-wiring.gif" width="410" alt="Build with a guide: a mouse drags an LED, a resistor and two wires to their marks. The LED blinks."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/debug.png"><img src="docs/media/debug.gif" width="410" alt="Find an error: the sketch stops at line 21. The Variables tab shows the values after each step."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/robot.png"><img src="docs/media/robot.gif" width="410" alt="Program a robot: a robot car follows a black line in the robot area"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/challenge.png"><img src="docs/media/challenge.gif" width="410" alt="Win a challenge: in the maze, the robot looks for the way with its distance sensor"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hover-cards.png"><img src="docs/media/hover-cards.gif" width="410" alt="Point and learn: cards explain pin 3, the chip, the USB port and the 5V port of the Uno"></picture>
+<img src="docs/media/build-for-real.png" width="410" alt="Build it for real: a list of the parts and wires for a weather station">
+</p>
+
+- **Build with a guide:** Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
+- **Find an error:** Click a line number to stop there. Then do one line at a time and read each variable.
+- **Program a robot:** The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
+- **Win a challenge:** Park, win a line race, leave a maze or clean a room. The app gives you up to three stars.
+- **Point and learn:** Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use **Explain**.
+- **Build it for real:** The app makes a parts list and a list of each connection, with a box to mark.
+- **Code guide:** Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
+- **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
+- **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
+- **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
   <img src="docs/media/workbench-light.png" alt="A weather station: a DHT11 sensor and an LCD on an Arduino Uno, with the sketch and the plotter" width="100%">
 </picture>
 
-</div>
-
-## Use it online
-
-1. Open <https://arduino-robotics-simulator-lab.vercel.app> on a computer with a mouse.
-2. Click **Start lesson 1**.
-
-The website saves your projects in your browser only.
-
-### Continue on a different computer
-
-1. Click **Save**. You get a file with the circuit, the wires, the sketch and your place in the lesson.
-2. Open the website on the other computer and click **Continue from a file**. You can also drag the file onto the page.
-
-The work starts at the same point. You can also send the file to a friend.
-
-The website counts page visits with Vercel Web Analytics. It uses no cookies, and it never sends your project. A copy on your own computer counts nothing.
-
-## Start on your own computer
-
-This part is optional. Use it if you want to work without internet or change the code. Do these steps one time.
-
-### 1. Install the tools
-
-| Tool | Why | Where |
-|---|---|---|
-| **Node.js 24** or later | It runs the app | [nodejs.org](https://nodejs.org) |
-| **Google Chrome** | It shows the app | [google.com/chrome](https://www.google.com/chrome) |
-| **Git** (optional) | It gets the project and its updates | [git-scm.com](https://git-scm.com/downloads) |
-
-You also need 1 GB of free disk space. You need the internet only for the installation.
-
-Then open a terminal:
-
-- **Windows:** Open the Start menu, type `cmd` and press Enter.
-- **macOS:** Press `⌘ Space`, type `Terminal` and press Enter.
-- **Linux:** Press `Ctrl Alt T`.
-
-Type this command and press Enter:
-
-```bash
-node --version
-```
-
-The number must start with `v24` or higher.
-
-### 2. Get the project
-
-**With Git:** type these two commands.
-
-```bash
-git clone https://github.com/arbindpd96/arduino-robotics-simulator-lab.git
-cd arduino-robotics-simulator-lab
-```
-
-**Without Git:** [download the ZIP file](https://github.com/arbindpd96/arduino-robotics-simulator-lab/archive/refs/heads/main.zip) and unpack it. Type `cd` and a space, drag the unpacked folder into the terminal, and press Enter.
-
-### 3. Install the packages
-
-```bash
-npm ci
-```
-
-Wait until you see `added … packages`. You can ignore the lines with `warn deprecated`.
-
-### 4. Start the app
-
-```bash
-npm run dev
-```
-
-Wait until you see `✓ Ready`. Then open **http://localhost:3000** in Chrome and click **Start lesson 1**.
-
-Keep the terminal open while you use the app.
-
-### Stop, start again and update
-
-| You want to | Do this |
-|---|---|
-| Stop the app | Press `Ctrl C` in the terminal |
-| Start it again | Open a terminal, go to the project folder with `cd`, and type `npm run dev` |
-| Get the newest version | Stop the app. Type `git pull`, then `npm ci`, then `npm run dev` |
-
-Your projects stay in the `data` folder on your computer. The app has no account.
-
-### If something does not work
-
-| You see | Do this |
-|---|---|
-| `node` or `npm` is not found or not recognized | Install Node.js. Then close the terminal and open a new one. |
-| `npm.ps1 cannot be loaded` (Windows) | Use the program `cmd`, not PowerShell. |
-| `Unsupported engine` | Your Node.js is too old. Install version 24 or later. |
-| `npm ci` cannot find `package-lock.json`, or `npm` cannot find `package.json` | You are in the wrong folder. Use `cd` to go to the project folder. |
-| `Port 3000 is in use` | Open the address that the terminal shows, for example http://localhost:3001. |
-| The browser cannot open the page | Look at the terminal. The app must run and show `✓ Ready`. |
-
-Tests run on macOS and Linux. A contributor did the install steps and lessons 1 and 2 on Windows 11. If you have a problem, write it in [Issues](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
-
-<details>
-<summary>Optional: a second check of your sketch</summary>
-
-The app can also check your sketch with a C++ compiler on your computer. It works without this compiler.
-
-- **macOS:** `xcode-select --install`
-- **Ubuntu or Debian:** `sudo apt install g++`
-
-</details>
-
-## See it work
-
-### Build a circuit with a guide
-
-Drag a part near its mark. It moves into the correct holes. Then drag the wires and click **Run**.
-
-![A mouse drags an LED, a resistor and two wires to their marks. The LED blinks.](docs/media/guided-wiring.gif)
-
-### Learn what each port does
-
-Point at a port, a hole or a part. A card tells you what it does and shows its voltage. On a phone, use the **Explain** button.
-
-![Cards explain pin 3, the chip, the USB port and the 5V port of the Uno](docs/media/hover-cards.gif)
-
-### Find an error in your sketch
-
-Click a line number to stop there. Press the button on the breadboard. Then do one line at a time and read each variable.
-
-![The sketch stops at a line after a button press. The Variables tab shows the values.](docs/media/debug.gif)
-
-### Design on a large canvas
-
-Use the layout **Canvas** for a large circuit. Drag a frame around some parts to move, copy or duplicate them together. Add notes to explain your circuit.
-
-![The layout Canvas: the parts are at the left, two parts are selected, and a note explains the sensor](docs/media/canvas.png)
-
-### Program a robot
-
-The robot car has motors, a distance sensor and three line sensors. Your sketch controls it.
-
-![A robot car follows a black line in the robot area](docs/media/robot.gif)
-
-### Win a robot challenge
-
-Park the robot, win a line race, find the way out of a maze or clean a room. The app measures your result and gives you up to three stars.
-
-![The maze challenge: the robot looks for the way with its distance sensor](docs/media/challenge.gif)
-
-### Look it up
-
-Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 69 entries has a short text and an example. One click puts the example into your sketch.
-
-### Share your project
-
-Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it. You need no account.
-
-### Build it for real
-
-The app makes a parts list and a list of each connection, with a box to mark.
-
-![A list of the parts and wires for a real weather station](docs/media/build-for-real.png)
+## New in version 2.2
+
+Seven new parts from the usual starter kits, each with an example:
+
+<p>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/joystick"><img src="docs/media/parts/joystick.png" width="100" alt="Joystick"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan"><img src="docs/media/parts/relay-module.png" width="100" alt="Relay module"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/keypad"><img src="docs/media/parts/keypad.png" width="100" alt="Keypad 4x4"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/stepper"><img src="docs/media/parts/stepper.png" width="100" alt="Stepper motor"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/oled"><img src="docs/media/parts/oled.png" width="100" alt="OLED display 128x64"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/clock"><img src="docs/media/parts/ds3231.png" width="100" alt="Clock DS3231"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/ir-receiver.png" width="100" alt="IR receiver"></a>
+<a href="https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote"><img src="docs/media/parts/remote.png" width="100" alt="Remote control"></a>
+</p>
+
+- **Joystick:** Move the stick with the mouse or a finger. Push it to close its switch. [Example: move a servo arm](https://arduino-robotics-simulator-lab.vercel.app/example/joystick).
+- **Relay module:** A small signal opens and closes a real contact for a larger load. [Example: switch a fan](https://arduino-robotics-simulator-lab.vercel.app/example/relay-fan).
+- **Keypad 4x4:** Press the 16 keys with the mouse, a finger or the keyboard. [Example: open a lock with a code](https://arduino-robotics-simulator-lab.vercel.app/example/keypad).
+- **Stepper motor:** It turns in exact steps. One turn has 2048 steps. [Example: move a pointer](https://arduino-robotics-simulator-lab.vercel.app/example/stepper).
+- **OLED display 128x64:** A small screen for text and shapes. The picture shows each of its 128 x 64 pixels. [Example: draw a graph](https://arduino-robotics-simulator-lab.vercel.app/example/oled).
+- **Clock DS3231:** It keeps the date and the time with its own battery. [Example: sound an alarm](https://arduino-robotics-simulator-lab.vercel.app/example/clock).
+- **IR receiver and remote control:** It sees the light of the remote control. Press the 17 keys with the mouse, a finger or the keyboard. [Example: move a robot arm](https://arduino-robotics-simulator-lab.vercel.app/example/ir-remote).
+
+The [list of changes](CHANGELOG.md) has all versions.
 
 ## Lessons
 
-There are 26 lessons. You start with one LED. You finish with a robot that follows a line.
+**26 lessons, 16 projects, 5 robot challenges and 16 examples.** You start with one LED. You finish with a robot that follows a line.
+
+[**Start lesson 1**](https://arduino-robotics-simulator-lab.vercel.app/lesson/1) · [Projects](https://arduino-robotics-simulator-lab.vercel.app/#projects) · [Robot challenges](https://arduino-robotics-simulator-lab.vercel.app/#challenges)
 
 | Level | You make | You learn |
 |---|---|---|
@@ -194,11 +94,15 @@ There are 26 lessons. You start with one LED. You finish with a robot that follo
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
-There are also 16 small examples to open and change.
-
-## Projects
+### Projects
 
 After the lessons you make your own machines. A project has four or five stages. The text says what the machine must do, and you decide how. The simulator checks each stage.
+
+<p align="center">
+  <a href="https://arduino-robotics-simulator-lab.vercel.app/build/memory"><img src="public/cards/build-memory.png" width="32%" alt="The circuit of the memory game project"></a>
+  <a href="https://arduino-robotics-simulator-lab.vercel.app/build/radar"><img src="public/cards/build-radar.png" width="32%" alt="The circuit of the radar project"></a>
+  <a href="https://arduino-robotics-simulator-lab.vercel.app/build/arm"><img src="public/cards/build-arm.png" width="32%" alt="The circuit of the robot arm project"></a>
+</p>
 
 | Level | Projects | Time |
 |---|---|---|
@@ -206,6 +110,80 @@ After the lessons you make your own machines. A project has four or five stages.
 | **2. Builder** | Parking sensor, safe with a code, alarm clock, smart fan | 2 to 3 hours each |
 | **3. Inventor** | Radar, line racer with a PD controller, maze robot, lift with three floors | 3 to 4 hours each |
 | **4. Engineer** | Data logger, car with speed control, robot arm that learns, warehouse robot | 5 to 6 hours each |
+
+### Continue on a different computer
+
+The website saves your projects in your browser only. To continue on a different computer, use a file:
+
+1. Click **Save**. You get a file with the circuit, the wires, the sketch and your place in the lesson.
+2. Open the website on the other computer and click **Continue from a file**. You can also drag the file onto the page.
+
+You can also send the file to a friend.
+
+The website counts page visits with Vercel Web Analytics, without cookies. It never sends a project. Your own copy counts nothing.
+
+## Parts
+
+37 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
+
+<p align="center">
+<img src="docs/media/parts/uno.png" width="100" alt="Arduino Uno">
+<img src="docs/media/parts/breadboard-half.png" width="100" alt="Breadboard">
+<img src="docs/media/parts/breadboard-full.png" width="100" alt="Large breadboard">
+<img src="docs/media/parts/resistor.png" width="100" alt="Resistor">
+<img src="docs/media/parts/capacitor.png" width="100" alt="Capacitor">
+<img src="docs/media/parts/diode.png" width="100" alt="Diode">
+<img src="docs/media/parts/npn.png" width="100" alt="NPN transistor">
+<img src="docs/media/parts/battery.png" width="100" alt="Battery">
+<img src="docs/media/parts/button.png" width="100" alt="Push button">
+<img src="docs/media/parts/switch.png" width="100" alt="Slide switch">
+<img src="docs/media/parts/pot.png" width="100" alt="Potentiometer">
+<img src="docs/media/parts/ldr.png" width="100" alt="Light sensor">
+<img src="docs/media/parts/tmp36.png" width="100" alt="Temperature sensor">
+<img src="docs/media/parts/lm35.png" width="100" alt="LM35 sensor">
+<img src="docs/media/parts/soil.png" width="100" alt="Soil moisture sensor">
+<img src="docs/media/parts/pir.png" width="100" alt="Motion sensor">
+<img src="docs/media/parts/dht11.png" width="100" alt="DHT11 sensor">
+<img src="docs/media/parts/sonar.png" width="100" alt="Distance sensor">
+<img src="docs/media/parts/joystick.png" width="100" alt="Joystick">
+<img src="docs/media/parts/keypad.png" width="100" alt="Keypad 4x4">
+<img src="docs/media/parts/ds3231.png" width="100" alt="Clock DS3231">
+<img src="docs/media/parts/ir-receiver.png" width="100" alt="IR receiver">
+<img src="docs/media/parts/remote.png" width="100" alt="Remote control">
+<img src="docs/media/parts/led.png" width="100" alt="LED">
+<img src="docs/media/parts/rgb.png" width="100" alt="RGB LED">
+<img src="docs/media/parts/seg7.png" width="100" alt="7-segment display">
+<img src="docs/media/parts/buzzer.png" width="100" alt="Buzzer">
+<img src="docs/media/parts/servo.png" width="100" alt="Servo motor">
+<img src="docs/media/parts/motor.png" width="100" alt="DC motor">
+<img src="docs/media/parts/lcd.png" width="100" alt="LCD 16x2 (I2C)">
+<img src="docs/media/parts/neopixel.png" width="100" alt="NeoPixel strip">
+<img src="docs/media/parts/relay-module.png" width="100" alt="Relay module">
+<img src="docs/media/parts/stepper.png" width="100" alt="Stepper motor">
+<img src="docs/media/parts/oled.png" width="100" alt="OLED display 128x64">
+<img src="docs/media/parts/74hc595.png" width="100" alt="Shift register">
+<img src="docs/media/parts/l293d.png" width="100" alt="Motor driver">
+<img src="docs/media/parts/robot.png" width="100" alt="Robot car">
+</p>
+
+**Part numbers:** TMP36 and LM35 (temperature), HC-SR04 (distance), L293D (motor driver), 74HC595 (shift register) and ULN2003 (stepper motor driver). The breadboards have 400 and 830 holes.
+
+**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `Adafruit_SSD1306`, `Adafruit_GFX`, `DHT`, `Keypad`, `Stepper`, `RTClib`, `IRremote`, `EEPROM`.
+
+## Start on your own computer
+
+You need [Node.js 24](https://nodejs.org) or later, Git and Google Chrome.
+
+```bash
+git clone https://github.com/arbindpd96/arduino-robotics-simulator-lab.git
+cd arduino-robotics-simulator-lab
+npm ci
+npm run dev
+```
+
+Then open **http://localhost:3000**. Your projects stay in the `data` folder on your computer.
+
+**Is this new for you, or does something not work?** The [install guide](docs/INSTALL.md) shows each step for Windows, macOS and Linux. It also has the answers to usual problems.
 
 ## Send your sketch to a real Uno
 
@@ -234,22 +212,8 @@ You need Chrome or Edge on a computer. A phone cannot connect to the Uno.
 
 If a sketch needs a library, the app shows the command that installs it.
 
+> [!NOTE]
 > This function is new. Its tests use a simulated board and the real Arduino compiler. If your board does not work, open an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
-
-## Parts
-
-| Group | Parts |
-|---|---|
-| **Boards** | Arduino Uno, breadboard (400 and 830 holes) |
-| **Basic** | Resistor, capacitor, diode, NPN transistor, battery |
-| **Input** | Push button, slide switch, keypad 4x4, potentiometer, joystick, light, temperature (TMP36 and LM35), motion, soil, DHT11 and distance sensors, clock (DS3231), IR receiver with remote control |
-| **Output** | LED, RGB LED, 7-segment display, buzzer, relay module, LCD 16x2, OLED display 128x64, NeoPixel strip |
-| **Motion** | Servo motor, stepper motor with driver board, DC motor, L293D motor driver, robot car |
-| **Chips** | 74HC595 shift register |
-
-**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_SSD1306`, `Adafruit_GFX`, `Adafruit_NeoPixel`, `DHT`, `Keypad`, `Stepper`, `RTClib`, `IRremote`, `EEPROM`.
-
-**Tools:** voltmeter, plotter, pin scope, Serial Monitor, breakpoints, a variable view and slow motion up to 1/1000 speed.
 
 ## How it works
 
@@ -267,9 +231,12 @@ flowchart LR
 - **The numbers are real.** `int` has 16 bits, so `1000 * 60` gives -5536, as on the Uno.
 - **A second compiler checks your sketch.** If your computer has `clang++` or `g++`, the app shows its messages in the Problems tab.
 
-## Different from a real board
+### Different from a real board
 
 The simulator helps you learn. It does not replace the test on a real board.
+
+<details>
+<summary><b>See the limits</b></summary>
 
 | Simulator | Real Uno |
 |---|---|
@@ -280,6 +247,8 @@ The simulator helps you learn. It does not replace the test on a real board.
 | I2C, NeoPixel and DHT send a complete message at one time. | They send each bit. |
 
 These C++ features do not work yet: templates, lambdas, `new` and `delete`, inheritance, `long long`, exceptions and direct registers such as `PORTB`.
+
+</details>
 
 ## What comes next
 
@@ -295,9 +264,18 @@ These functions are not ready. The [plan](docs/PLAN.md) and the [status](docs/ST
 
 ## Help to build it
 
-Beginners are welcome. The [guide for contributors](CONTRIBUTING.md) shows each step, and the label [good first issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) has small tasks.
+**Beginners are welcome.** You do not need to know Arduino, and some tasks need no code.
 
-Thank you to all [contributors](https://github.com/arbindpd96/arduino-robotics-simulator-lab/graphs/contributors). The first two were [@TaichungLester](https://github.com/TaichungLester) (parking sensor) and [@Mohamedajab](https://github.com/Mohamedajab) (Windows).
+1. Select a [good first issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+2. Read the [guide for contributors](CONTRIBUTING.md). It shows each step.
+3. Send your pull request to the branch `staging`.
+
+<a href="https://github.com/arbindpd96/arduino-robotics-simulator-lab/graphs/contributors"><img src="https://contrib.rocks/image?repo=arbindpd96/arduino-robotics-simulator-lab" alt="Pictures of the contributors"></a>
+
+Thank you to all contributors. The first two were [@TaichungLester](https://github.com/TaichungLester) (parking sensor) and [@Mohamedajab](https://github.com/Mohamedajab) (Windows).
+
+<details>
+<summary><b>Branches, commands and folders</b></summary>
 
 | Branch | Content |
 |---|---|
@@ -321,6 +299,8 @@ lib/board/    sends a program to a real Uno and reads its text
 lib/server/   project storage, the second compiler and the build for a real Uno
 tests/        unit tests
 ```
+
+</details>
 
 ## License
 

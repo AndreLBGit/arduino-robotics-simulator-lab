@@ -11,6 +11,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **Libraries for the OLED display:** `Adafruit_SSD1306` and `Adafruit_GFX`, with the same pixels as the real libraries
 - **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
 - **New example for the OLED display:** a graph that follows a knob
+- **OLED sketches from the internet:** `#include <SPI.h>`, `getTextBounds()` and `setFont()` work. A sketch that uses the SPI bus gets a clear message.
 - **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
 
 ## 2.1.1

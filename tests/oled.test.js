@@ -86,6 +86,30 @@ export default ({ AS, test, ok, eq, near }) => {
     near(full.count(), Math.PI * 20.5 ** 2, 40, 'filled circle');
     for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (line.on(x, y)) ok(full.on(x, y), `${x}, ${y}`);
   });
+  test('OLED: circles have the same number of pixels as in the real library', () => {
+    // [radius, drawCircle, fillCircle] from Adafruit_GFX 2.0.1, compiled on a computer
+    const REAL = [
+      [1, 4, 5],
+      [2, 12, 21],
+      [4, 24, 61],
+      [5, 28, 97],
+      [6, 32, 129],
+      [7, 40, 177],
+      [8, 44, 221],
+      [9, 52, 277],
+      [11, 64, 413],
+      [13, 72, 569],
+      [16, 92, 845],
+      [19, 108, 1193],
+      [23, 132, 1733],
+      [27, 152, 2369],
+      [30, 168, 2909]
+    ];
+    for (const [r, line, full] of REAL) {
+      eq(draw(`display.drawCircle(64, 32, ${r}, WHITE);`).count(), line, 'circle ' + r);
+      eq(draw(`display.fillCircle(64, 32, ${r}, WHITE);`).count(), full, 'filled circle ' + r);
+    }
+  });
   test('OLED: drawBitmap reads a picture from PROGMEM', () => {
     const top = 'const unsigned char PROGMEM arrow[] = {\n  0b00011000, 0b10000000,\n  0b11111111, 0b10000000\n};';
     const r = draw('display.drawBitmap(0, 0, arrow, 9, 2, SSD1306_WHITE);', top);
@@ -128,6 +152,53 @@ export default ({ AS, test, ok, eq, near }) => {
     ok(draw('display.setRotation(2); display.drawPixel(0, 0, WHITE);').on(127, 63), 'half turn');
   });
 
+  test('OLED: getTextBounds measures a text as the real library', () => {
+    // The text, the size and the start column. Then left, top, width, height and the end, from Adafruit_GFX 2.0.1.
+    for (const [text, size, x, real] of [
+      ['"Hello"', 1, 10, '10 5 30 8 40 5'],
+      ['String("Hello")', 2, 0, '0 5 60 16 60 5'],
+      ['F("a\\nbcd")', 1, 10, '0 5 18 16 18 13'],
+      ['"1234567890123456789012345"', 1, 0, '0 5 126 16 24 13'],
+      ['""', 1, 10, '10 5 0 0 10 5']
+    ]) {
+      const r = draw(
+        `int16_t x, y, ex, ey; uint16_t w, h; display.setTextSize(${size}); display.getTextBounds(${text}, ${x}, 5, &x, &y, &w, &h, &ex, &ey);
+int all[] = {x, y, (int)w, (int)h, ex, ey}; for (int i = 0; i < 6; i++) { Serial.print(all[i]); Serial.print(" "); }`
+      );
+      eq(r.s.serial.trim(), real, text);
+    }
+    const r = draw(
+      'int16_t x, y; uint16_t w, h; display.getTextBounds("Menu", 0, 0, &x, &y, &w, &h); display.setCursor((display.width() - w) / 2, 0); display.print("Menu");'
+    );
+    eq(r.text(0, 1, 52), 'Menu', 'a text in the middle');
+  });
+  test('OLED: begin() with 3 or 4 values, and setFont() with no value', () => {
+    for (const more of ['', ', false', ', true, true', ', false, true']) {
+      const r = live(sketch('display.setFont(); display.print("Hi");').replace('0x3C)', '0x3C' + more + ')'));
+      eq([r.text(0), r.codes()], ['Hi', []], more);
+    }
+    // With "reset", begin() sends a pulse to the reset pin. It needs 11 ms.
+    const time = reset =>
+      +live(`${HEAD}Adafruit_SSD1306 display(128, 64, &Wire, 4);
+void setup() { Serial.begin(9600); unsigned long t = millis(); display.begin(SSD1306_SWITCHCAPVCC, 0x3C, ${reset}); Serial.print(millis() - t); }
+void loop() {}`).s.serial;
+    near(time(true) - time(false), 11, 1, 'ms');
+  });
+  test('OLED: SPI.h does not stop an I2C sketch, but a sketch that uses SPI gets a clear message', () => {
+    const r = live('#include <SPI.h>\n' + sketch('display.print("Hi");'));
+    eq([r.text(0), r.codes()], ['Hi', []]);
+    eq(AS.cpp.compile('void setup() { SPIN = 1; }\nvoid loop() {}').diagnostics[0].message.includes('SPIN'), true);
+    for (const [top, body] of [
+      ['', 'SPI.begin();'],
+      ['', 'SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));'],
+      ['SPISettings fast(1000000, MSBFIRST, SPI_MODE0);', ''],
+      ['Adafruit_SSD1306 display(128, 64, &SPI, 8, 9, 10);', ''],
+      ['Adafruit_SSD1306 display(128, 64, 11, 13, 8, 9, 10);', '']
+    ]) {
+      const c = AS.cpp.compile(`#include <SPI.h>\n${HEAD}${top}\nvoid setup() { ${body} }\nvoid loop() {}`);
+      ok(!c.ok && c.diagnostics[0].message === 'The SPI bus is not in this simulator.', top + body);
+    }
+  });
   test('OLED: a sketch with no display() shows nothing and gives a tip', () => {
     const r = live(sketch('display.fillScreen(WHITE); display.print("Hello");', '', ''));
     eq(r.count(), 0);

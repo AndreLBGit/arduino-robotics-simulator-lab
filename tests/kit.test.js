@@ -266,6 +266,25 @@ void loop() { motor.step(2048); }`;
       );
     }
   });
+  test('Stepper: coils that go off directly after step() lose steps, and the problem tells why', () => {
+    const off = (rpm, wait) => {
+      const p = stepper('', { rpm });
+      p.code = `#include <Stepper.h>
+Stepper motor(2048, 8, 10, 9, 11);
+void setup() { motor.setSpeed(${rpm}); }
+void loop() { motor.step(30); ${wait} for (int i = 8; i < 12; i++) digitalWrite(i, LOW); delay(50); }`;
+      return live(p, 9000)
+        .problems()
+        .filter(q => q.code === 'P_STEP_FAST');
+    };
+    for (const rpm of [5, 10, 14]) {
+      const [q] = off(rpm, '');
+      ok(q && q.message.includes('coils go off too early') && q.fix.includes('delay(5)'), `${rpm}: ${q && q.message}`);
+      eq(off(rpm, 'delay(5);'), [], rpm + ' with the delay');
+    }
+    ok(off(40, 'delay(5);')[0].message.includes('too fast'), 'a speed that is too high');
+    ok(off(40, '')[0].message.includes('too fast'), 'a speed that is too high, with no delay');
+  });
   test('Stepper: a speed of 0 or less shows a problem, and the motor stands still', () => {
     for (const rpm of [0, -10]) {
       const s = live(stepper('', { rpm }), 3000),

@@ -2,21 +2,38 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
-## 2.2.0 (in work)
+## 2.2.0
 
-- **IR receiver with remote control:** press its 17 keys with the mouse, a finger or the keyboard. The library is `IRremote` 4.
-- **New example:** a robot arm that you move with the remote control
-- **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
-- **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
-- **OLED display 128x64:** a small screen for text and shapes. The picture shows each pixel.
-- **New libraries:** `Keypad` and `Stepper`
-- **Libraries for the OLED display:** `Adafruit_SSD1306` and `Adafruit_GFX`, with the same pixels as the real libraries
-- **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
-- **Clock DS3231:** a new part with a battery and the library `RTClib`. You set its date and time in its panel. The new example is a clock with an alarm.
-- **New example for the OLED display:** a graph that follows a knob
-- **OLED sketches from the internet:** `#include <SPI.h>`, `getTextBounds()` and `setFont()` work. A sketch that uses the SPI bus gets a clear message.
-- **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
-- **A new README** with a moving picture, a gallery of all parts and a separate install guide
+**Seven new parts, each with an example**
+
+- **Joystick:** move the stick with the mouse or a finger, and push it to close its switch. The example moves a servo arm.
+- **Relay module:** a small signal opens and closes a real contact. The example switches a fan.
+- **Keypad 4x4:** press its 16 keys with the mouse, a finger or the keyboard. The example is a door lock with a code.
+- **Stepper motor with its driver board:** one turn has 2048 steps. The example moves a pointer to the angle of a knob.
+- **OLED display 128x64:** a small screen for text and shapes. The picture shows each pixel. The example draws a graph.
+- **Clock DS3231:** it keeps the time with its own battery. You set the date and the time in its panel. The example is a clock with an alarm.
+- **IR receiver with remote control:** press its 17 keys with the mouse, a finger or the keyboard. The example moves a robot arm.
+
+**New libraries**
+
+- `Keypad` for the keypad and `Stepper` for the stepper motor
+- `Adafruit_SSD1306` and `Adafruit_GFX` for the OLED display, with the same pixels as the real libraries
+- `RTClib` for the clock
+- `IRremote` 4 for the IR receiver
+
+**More help**
+
+- **Test my wires** can test the new parts. Each new leg has a hover text.
+- **Look it up** has 70 entries. Five of them are new and show the new libraries.
+- The app tells you when a stepper motor loses steps. It also gives the reason.
+- **A new README** with a moving picture, a gallery of all parts and a separate [install guide](https://github.com/arbindpd96/arduino-robotics-simulator-lab/blob/main/docs/INSTALL.md)
+
+**Corrections**
+
+- Data with `PROGMEM` uses no RAM, as on a real Uno.
+- `__DATE__` and `__TIME__` work in each sketch.
+- An unknown function name such as `toString` gives a clear message. Before, it could stop the compiler.
+- `#include <SPI.h>` compiles. A sketch that uses the SPI bus gets a clear message, because the simulator does not have this bus.
 
 ## 2.1.1
 

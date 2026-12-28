@@ -39,7 +39,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Bus decoders and libraries
 - [ ] All P1 parts
 
-### Version 2.2.0: seven common parts (milestone on GitHub)
+### Version 2.2.0: seven common parts (milestone complete)
 - [x] Joystick (#13) and relay module (#14): `joystick.js` and `relay-module.js` in `lib/engine/parts/`
 - [x] Keypad (#15) and stepper motor (#16): `keypad.js` and `stepper.js` in `lib/engine/parts/`, libraries with the same file names in `lib/engine/rt/`
 - [x] The examples of these four parts compile for the Uno with arduino-cli
@@ -48,6 +48,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] IR receiver with remote control (#18): `ir-receiver.js` and `remote.js` in `lib/engine/parts/`, library `lib/engine/rt/irremote.js`. The example compiles for the Uno with arduino-cli.
 - [x] One file for each of these parts and libraries. `lib/ui/module-views.js` has their pictures.
 - [x] New README design, `docs/INSTALL.md`, moving banner and part pictures (`node scripts/media.mjs hero,parts`)
+- [x] Version 2.2.0 in `package.json`, and the full list of changes in `CHANGELOG.md`
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses

@@ -214,8 +214,8 @@ void loop() {}`);
 byte data[${n}];
 void setup() { Serial.begin(9600); data[0] = 1; Serial.print(display.begin(SSD1306_SWITCHCAPVCC, 0x3C) ? "yes" : "no"); }
 void loop() {}`;
-    eq(live(code(500)).s.serial, 'yes');
-    const r = live(code(900));
+    eq(live(code(250)).s.serial, 'yes');
+    const r = live(code(500));
     eq(r.s.serial, 'no');
     ok(r.codes().includes('P_OLED_RAM'), r.codes().join());
   });

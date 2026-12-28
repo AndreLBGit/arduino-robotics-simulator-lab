@@ -83,6 +83,20 @@ export default ({ AS, test, ok, eq, near }) => {
         eq(fan.rpm > 1000, on, temp + ' degrees');
       }
     },
+    oled: s => {
+      const P = s.part('OLED1'),
+        point = () => [...Array(44).keys()].map(i => i + 18).find(y => P.def.pixel(P.st, 125, y));
+      ok(P.def.text(P.st, 0, 2).startsWith('2.5'), P.def.text(P.st, 0, 2));
+      for (const [pos, text, row] of [
+        [0, '0.00 V', 62],
+        [1, '5.00 V', 18]
+      ]) {
+        s.setProp('POT1', 'pos', pos);
+        s.runFor(300);
+        ok(P.def.text(P.st, 0, 2).startsWith(text), P.def.text(P.st, 0, 2));
+        ok(P.def.pixel(P.st, 125, row), 'the point is in row ' + point());
+      }
+    },
     remote: s => {
       s.serialSend('F');
       s.runFor(1000);

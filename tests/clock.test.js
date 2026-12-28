@@ -190,6 +190,43 @@ Serial.println(copy.year()); Serial.println(later.year());`,
       ['2027-03-01T00:00:00', '2026-02-09T07:08:09', '0', '2027', '2030']
     );
   });
+  test('DateTime: a copy, the ISO text, timestamp() and toString()', () => {
+    eq(
+      print(
+        `DateTime a("2026-01-02T15:04:05"); DateTime b(a); DateTime c(later());
+Serial.println(b.timestamp()); Serial.println(c.year());
+Serial.println(DateTime("2027-05").timestamp());
+Serial.println(a.timestamp(DateTime::TIMESTAMP_TIME)); Serial.println(a.timestamp(DateTime::TIMESTAMP_DATE));
+char t[] = "DDD DD.MM.YYYY hh:mm:ss"; Serial.println(a.toString(t));
+char u[] = "MMM D, YY hh:mm ap"; a.toString(u); Serial.println(u);`,
+        LIB + 'DateTime later() { return DateTime(2031, 1, 1); }'
+      ),
+      [
+        '2026-01-02T15:04:05',
+        '2031',
+        '2027-05-01T00:00:00',
+        '15:04:05',
+        '2026-01-02',
+        'Fri 02.01.2026 15:04:05',
+        'Jan D, 26 03:04 pm'
+      ]
+    );
+  });
+  test('DateTime: a function can return it, also with no parameters', () => {
+    const s = live(
+      bench(
+        `${LIB}DateTime readClock();
+DateTime later() { return DateTime(rtc.now().unixtime() + 60); }
+void setup() { Serial.begin(9600); rtc.begin(); DateTime copy(rtc.now()); Serial.println(copy.timestamp());
+  Serial.println(readClock().timestamp()); Serial.println(later().timestamp()); }
+void loop() {}
+DateTime readClock() { return rtc.now(); }`,
+        { time: '2026-05-05T05:05:05' }
+      ),
+      200
+    );
+    eq(lines(s), ['2026-05-05T05:05:05', '2026-05-05T05:05:05', '2026-05-05T05:06:05']);
+  });
   test('DateTime: __DATE__ and __TIME__ give the time of this computer', () => {
     const [t] = print('Serial.println(DateTime(F(__DATE__), F(__TIME__)).unixtime());', '#include <RTClib.h>'),
       now = new Date();
@@ -210,6 +247,29 @@ Serial.println(copy.year()); Serial.println(later.year());`,
       dflt = AS.parts.defaults('ds3231').time;
     eq(load('2028-02-29T23:59:58'), '2028-02-29T23:59:58');
     for (const bad of ['2027-02-29T00:00:00', '1999-01-01T00:00:00', '<b>', 5, null]) eq(load(bad), dflt, String(bad));
+  });
+  test('Clock: the panel can set the same time again', () => {
+    const s = live(bench(SHOW, { time: '2026-12-28T07:29:50' }), 5050);
+    s.setProp('RTC1', 'time', '2026-12-28T07:29:50');
+    s.runFor(1100);
+    eq(last(s), '2026-12-28T07:29:51', 'during a run');
+    s.stop();
+    s.setProp('RTC1', 'time', '2026-12-28T07:29:50');
+    ok(s.start());
+    s.runFor(1050);
+    eq(last(s), '2026-12-28T07:29:51', 'before a run');
+  });
+  test('Clock: after Stop, the bench shows the time of the next run', () => {
+    const s = live(bench(SHOW, { time: '2026-12-28T07:29:50' }), 5050),
+      part = s.project.parts.find(p => p.id === 'RTC1'),
+      shown = () => AS.clock.text(s.part('RTC1').def.shown(part, s.part('RTC1'), s.state !== 'idle').s);
+    eq(shown(), '2026-12-28T07:29:55', 'during the run');
+    s.stop();
+    eq(shown(), '2026-12-28T07:29:55', 'after Stop');
+    s.setProp('RTC1', 'time', '2026-12-28T07:29:50');
+    eq(shown(), '2026-12-28T07:29:50', 'a new time');
+    s.setProp('RTC1', 'battery', false);
+    eq(shown(), '2000-01-01T00:00:00', 'no battery');
   });
   test('Clock: the bench can draw it with no run', () => {
     const d = AS.parts.get('ds3231');

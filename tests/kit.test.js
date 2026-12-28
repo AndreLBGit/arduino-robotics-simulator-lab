@@ -185,6 +185,20 @@ Keypad pad = Keypad(makeKeymap(keys), rows, cols, 4, 4);
     eq(type(slow, '7', 30), '', 'a short press between two scans');
   });
 
+  test('Keypad: the type KeyState works, but only with the library', () => {
+    const s = live(
+      keypad(`KeyState old = IDLE;
+void show(KeyState k) { switch (k) { case PRESSED: Serial.print("P"); break; case HOLD: Serial.print("H"); break; case RELEASED: Serial.print("R"); break; case IDLE: Serial.print("I"); } }
+void setup() { Serial.begin(9600); }
+void loop() { pad.getKeys(); KeyState now = pad.getState(); if (now != old) { show(now); old = now; } }`)
+    );
+    type(s, '5', 900);
+    s.runFor(100);
+    eq(s.serial, 'PHRI');
+    ok(!AS.cpp.compile('KeyState a; void setup() {} void loop() {}').ok, 'compiles with no #include');
+    ok(AS.cpp.compile('enum KeyState { UP, DOWN }; KeyState a = UP; void setup() {} void loop() {}').ok, 'own type');
+  });
+
   const stepper = (body, { order = '8, 10, 9, 11', rpm = 10, power = true } = {}) => {
     const b = AS.mk().power().at('stepper', 'STEP1', 38, 18).wire('bn24', 'STEP1.GND');
     [8, 9, 10, 11].forEach((pin, i) => b.wire(String(pin), 'STEP1.IN' + (i + 1)));
@@ -225,6 +239,45 @@ void loop() {}`);
     const [a, codes] = turned(stepper('motor.step(2048);', { rpm: 40 }), 7500);
     ok(Math.abs(a) < 300, 'angle ' + a);
     ok(codes.includes('P_STEP_FAST'), codes.join());
+  });
+  // The motor turns all the time. This is the usual sketch of a beginner.
+  const loop = (rpm, ms = 6000) => {
+    const p = stepper('', { rpm });
+    p.code = `#include <Stepper.h>
+Stepper motor(2048, 8, 10, 9, 11);
+void setup() { motor.setSpeed(${rpm}); }
+void loop() { motor.step(2048); }`;
+    const s = live(p, ms);
+    return [Math.abs(s.part('STEP1').st.angle) / ((rpm * 360 * ms) / 60000), s.problems().map(q => q.code)];
+  };
+  test('Stepper: a motor that turns all the time shows a problem when it loses steps', () => {
+    for (const rpm of [20, 26, 40]) {
+      const [part, codes] = loop(rpm);
+      ok(part < 0.9, `${rpm}: turns ${part}`);
+      ok(codes.includes('P_STEP_FAST'), `${rpm}: ${codes}`);
+    }
+    for (const rpm of [14, 15, 16]) {
+      const [part, codes] = loop(rpm);
+      near(part, 1, 0.02, rpm + ' turns per minute');
+      eq(
+        codes.filter(c => /^P_STEP/.test(c)),
+        [],
+        rpm + ' turns per minute'
+      );
+    }
+  });
+  test('Stepper: a speed of 0 or less shows a problem, and the motor stands still', () => {
+    for (const rpm of [0, -10]) {
+      const s = live(stepper('', { rpm }), 3000),
+        found = s.problems().filter(q => /^P_STEP/.test(q.code));
+      eq(
+        found.map(q => q.code),
+        ['P_STEP_SPEED'],
+        rpm + ''
+      );
+      ok(found[0].message.includes(`gets ${rpm}.`), found[0].message);
+      ok(Math.abs(s.part('STEP1').st.angle) < 1, 'angle');
+    }
   });
   test('Stepper: with no 5V wire it does not turn', () => {
     const s = live(stepper('motor.step(2048);', { power: false }), 3000);

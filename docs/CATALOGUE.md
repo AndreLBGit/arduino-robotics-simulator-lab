@@ -22,7 +22,7 @@
 | SRC | Source with internal resistance |
 | INS | Instrument |
 
-**Present (33):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, keypad, stepper.
+**Present (34):** uno, breadboard-half, breadboard-full, resistor, capacitor, diode, npn, led, rgb, seg7, button, switch, pot, ldr, tmp36, pir, dht11, sonar, buzzer, servo, motor, battery, lm35, note, 74hc595, l293d, lcd, neopixel, robot, soil, joystick, relay-module, keypad, stepper, oled.
 
 ## New parts
 
@@ -110,7 +110,6 @@
 | matrix8x8 | 16 | LED | | 3 |
 | lcd-parallel | 16 | DSP | | 2 |
 | lcd2004 | GND, VCC, SDA, SCL | I2C | | 2 |
-| oled | GND, VCC, SCL, SDA | I2C | | 1 |
 | tft | 8 | SPI | | 3 |
 | neo-ring, neo-matrix | GND, DIN, VCC | TIM | | 2 |
 | nema17, a4988 | 4 wires, 16 | MOT | | 3 |

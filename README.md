@@ -194,7 +194,7 @@ There are 26 lessons. You start with one LED. You finish with a robot that follo
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
-There are also 13 small examples to open and change.
+There are also 14 small examples to open and change.
 
 ## Projects
 
@@ -243,11 +243,11 @@ If a sketch needs a library, the app shows the command that installs it.
 | **Boards** | Arduino Uno, breadboard (400 and 830 holes) |
 | **Basic** | Resistor, capacitor, diode, NPN transistor, battery |
 | **Input** | Push button, slide switch, keypad 4x4, potentiometer, joystick, light, temperature (TMP36 and LM35), motion, soil, DHT11 and distance sensors |
-| **Output** | LED, RGB LED, 7-segment display, buzzer, relay module, LCD 16x2, NeoPixel strip |
+| **Output** | LED, RGB LED, 7-segment display, buzzer, relay module, LCD 16x2, OLED display 128x64, NeoPixel strip |
 | **Motion** | Servo motor, stepper motor with driver board, DC motor, L293D motor driver, robot car |
 | **Chips** | 74HC595 shift register |
 
-**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_NeoPixel`, `DHT`, `Keypad`, `Stepper`, `EEPROM`.
+**Libraries:** `Servo`, `Wire`, `LiquidCrystal_I2C`, `Adafruit_SSD1306`, `Adafruit_GFX`, `Adafruit_NeoPixel`, `DHT`, `Keypad`, `Stepper`, `EEPROM`.
 
 **Tools:** voltmeter, plotter, pin scope, Serial Monitor, breakpoints, a variable view and slow motion up to 1/1000 speed.
 

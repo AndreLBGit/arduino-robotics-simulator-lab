@@ -14,7 +14,9 @@ const LIBS: Record<string, string> = {
   'Keypad.h': 'Keypad',
   'Stepper.h': 'Stepper',
   'DHT.h': 'DHT sensor library',
-  'Adafruit_NeoPixel.h': 'Adafruit NeoPixel'
+  'Adafruit_NeoPixel.h': 'Adafruit NeoPixel',
+  'Adafruit_GFX.h': 'Adafruit GFX Library',
+  'Adafruit_SSD1306.h': 'Adafruit SSD1306'
 };
 export type BuildResult =
   | { status: 'ok'; hex: string; size: number; max: number }

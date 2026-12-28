@@ -6,8 +6,12 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 - **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
 - **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
+- **OLED display 128x64:** a small screen for text and shapes. The picture shows each pixel.
 - **New libraries:** `Keypad` and `Stepper`
+- **Libraries for the OLED display:** `Adafruit_SSD1306` and `Adafruit_GFX`, with the same pixels as the real libraries
 - **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
+- **New example for the OLED display:** a graph that follows a knob
+- **Compiler:** data with `PROGMEM` uses no RAM, as on a real Uno
 
 ## 2.1.1
 

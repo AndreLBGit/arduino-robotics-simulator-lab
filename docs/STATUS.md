@@ -43,8 +43,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
 - [x] Keypad (#15) and stepper motor (#16): `lib/engine/parts/kit.js`, libraries `Keypad` and `Stepper`
 - [x] The examples of these four parts compile for the Uno with arduino-cli
+- [x] OLED display (#19): `lib/engine/parts/oled.js`, libraries in `lib/engine/rt/gfx.js`. Its example compiles with arduino-cli.
+- [x] Clock DS3231 (#17): `lib/engine/parts/kit.js`, the `RTClib` library, the example `clock`, `tests/clock.test.js` Its example compiles with arduino-cli.
 - [x] IR receiver with remote control (#18): `lib/engine/parts/kit.js`, library `IRremote`. The example compiles for the Uno with arduino-cli.
-- [ ] Clock DS3231 (#17), OLED (#19)
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
@@ -73,4 +74,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-28 Dec 2026: format, lint, typecheck, 494 unit tests, 121 sketches and the build. 15 browser tests.
+28 Dec 2026: format, lint, typecheck, 544 unit tests, 123 sketches and the build. 17 browser tests.

@@ -399,6 +399,26 @@ export default ({ AS, test, eq, ok, run, print }) => {
       );
     });
 
+  test('names of JavaScript are not names of the sketch language', () => {
+    const top = '#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\n';
+    for (const [name, code] of [
+      ['lcd.toString', 'lcd.toString(1);'],
+      ['lcd.constructor', 'lcd.constructor();'],
+      ['String', 'String t = "a"; t.valueOf();']
+    ]) {
+      const d = AS.cpp.compile(`${top}void setup() { ${code} } void loop() {}`).diagnostics;
+      ok(d.length === 1 && d[0].message.includes('has no member named'), `${name}: ${d[0] && d[0].message}`);
+    }
+    for (const code of ['toString();', 'int a = valueOf;'])
+      ok(AS.cpp.compile(S(code)).diagnostics[0].message.includes('was not declared'), code);
+    eq(
+      print(
+        'Serial.println(toString(4)); Serial.println(valueOf);',
+        'int valueOf = 7; int toString(int x) { return x + 1; }'
+      ),
+      ['5', '7']
+    );
+  });
   test('endless loop gives control back', () => {
     const s = new AS.Sim(AS.mk().done('void setup() {} void loop() { while (1) {} }'));
     s.start();

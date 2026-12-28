@@ -13,10 +13,13 @@ const HEADERS = path.join(process.cwd(), 'lib/server/arduino'),
     'Wire.h',
     'LiquidCrystal_I2C.h',
     'Adafruit_NeoPixel.h',
+    'Adafruit_GFX.h',
+    'Adafruit_SSD1306.h',
     'DHT.h',
     'EEPROM.h',
     'Keypad.h',
     'Stepper.h',
+    'RTClib.h',
     'IRremote.hpp',
     'IRremote.h'
   ]);

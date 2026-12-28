@@ -85,6 +85,25 @@ async function dragNext({ page, at }) {
 
 /** Waits until the sketch prints the text. */
 const serial = (page, text) => page.waitForFunction(q => window.AS.app.sim.serial.includes(q), text);
+/** Waits until the OLED display shows the text in size 2, and compares the picture with the pixels of the part. */
+async function oledShows(page, text) {
+  await page.waitForFunction(q => {
+    const P = window.AS.app.sim.part('OLED1');
+    return P && P.def.text(P.st, 0, 2).startsWith(q);
+  }, text);
+  // The sizes of all lines of the picture, and the pixels of the part at the same time
+  const [drawn, lit, nodes] = await page.evaluate(() => {
+    const A = window.AS.app,
+      P = A.sim.part('OLED1'),
+      v = A.ws.views.get('OLED1');
+    v.update(P, A.sim);
+    const paths = [...v.g.querySelectorAll('[data-k="px"] path')],
+      d = paths.map(q => q.getAttribute('d') || '').join('');
+    return [[...d.matchAll(/h(\d+)v1/g)].reduce((n, m) => n + +m[1], 0), P.def.count(P.st), paths.length];
+  });
+  ok(lit > 300 && drawn === lit, `the picture has ${drawn} pixels, the display has ${lit}`);
+  ok(nodes === 8, nodes + ' paths');
+}
 /** The place of a key of the keypad or the remote control on the screen. */
 const keyOf = async ({ page, at }, id, kind = 'keypad') =>
   at(
@@ -392,6 +411,38 @@ const tests = {
       await page.waitForTimeout(80);
     }
     await serial(page, 'Open');
+    return t;
+  },
+  async 'OLED display with a mouse'() {
+    const t = await open('/example/oled', { viewport: { width: 1280, height: 860 } });
+    await t.page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await oledShows(t.page, '2.5');
+    // The knob goes to the right end.
+    const [x, y] = await t.page.evaluate(() => {
+      const p = window.AS.app.project.parts.find(q => q.kind === 'pot');
+      return [p.x + 2, p.y - 2.9];
+    });
+    await t.page.mouse.move(...(await t.at(x, y)));
+    await t.page.mouse.down();
+    await t.page.mouse.move(...(await t.at(x + 12, y)), { steps: 12 });
+    await t.page.mouse.up();
+    await t.page.waitForFunction(() => window.AS.app.project.parts.find(q => q.kind === 'pot').props.pos !== 0.5);
+    await t.page.waitForFunction(() => {
+      const P = window.AS.app.sim.part('OLED1');
+      return !P.def.text(P.st, 0, 2).startsWith('2.5');
+    });
+    return t;
+  },
+  async 'OLED display with a finger'() {
+    const t = await open('/example/oled', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await t.page.getByRole('button', { name: 'Circuit', exact: true }).tap();
+    await t.page.evaluate(() => window.AS.app.run());
+    await oledShows(t.page, '2.5');
+    await t.page.touchscreen.tap(...(await t.at(46, 29)));
+    await t.page
+      .getByText(/Pixels on: \d+/)
+      .first()
+      .waitFor();
     return t;
   },
   async 'remote control with a mouse and the keyboard'() {

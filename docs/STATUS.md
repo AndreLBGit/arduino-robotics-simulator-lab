@@ -44,6 +44,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Keypad (#15) and stepper motor (#16): `lib/engine/parts/kit.js`, libraries `Keypad` and `Stepper`
 - [x] The examples of these four parts compile for the Uno with arduino-cli
 - [ ] Clock DS3231 (#17), IR receiver (#18), OLED (#19)
+- [x] New README design, `docs/INSTALL.md`, moving banner and part pictures (`node scripts/media.mjs hero,parts`)
+- [ ] README: add the clock, the IR receiver and the OLED, and correct each count
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses

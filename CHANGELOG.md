@@ -8,6 +8,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
 - **New libraries:** `Keypad` and `Stepper`
 - **New examples:** a joystick that moves a servo arm, a fan with a relay, a door lock with a code, and a stepper motor pointer
+- **A new README** with a moving picture, a gallery of all parts and a separate install guide
 
 ## 2.1.1
 

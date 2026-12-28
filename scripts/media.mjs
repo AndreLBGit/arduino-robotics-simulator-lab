@@ -458,6 +458,135 @@ void loop() {
       { fps: 10 }
     );
   },
+  // The moving picture at the top of the README, in the two themes. The circuit is a real run of the simulator.
+  async hero() {
+    const fps = 12,
+      drive = 60, // pictures while the robot moves
+      count = 84;
+    const one = async look => {
+      const page = await open('/project/new', { width: 1200, height: 480 });
+      await page.evaluate(
+        async ([fps, count, look]) => {
+          const AS = window.AS,
+            A = AS.app,
+            p = AS.examples.find(x => x.id === 'weather').make(),
+            led = AS.mk().led('LED1', '8', 17, 'red').done('');
+          for (const q of led.parts) if (!p.parts.some(r => r.id === q.id)) p.parts.push(q);
+          led.wires.forEach((v, i) => p.wires.push({ ...v, id: 'x' + i }));
+          p.code = `#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+void setup() {
+  pinMode(8, OUTPUT);
+  lcd.init();
+  lcd.backlight();
+  lcd.print("Hello, robot!");
+  lcd.setCursor(0, 1);
+  lcd.print("Follow my cable.");
+}
+void loop() {
+  digitalWrite(8, millis() / 500 % 2 == 0);
+  if (millis() > 5000) {
+    lcd.setCursor(0, 1);
+    lcd.print("You found me!   ");
+  }
+  delay(20);
+}
+`;
+          A.replace(p);
+          A.run();
+          const shots = [],
+            t0 = performance.now();
+          for (let i = 0; i < count; i++) {
+            await new Promise(r => setTimeout(r, Math.max(0, t0 + (i * 1000) / fps - performance.now())));
+            const src = A.ws.svg.cloneNode(true),
+              world = src.querySelector('g[transform]');
+            world.setAttribute('transform', 'translate(600 69) scale(.87)');
+            for (const e of [...src.children]) if (e !== world && e.tagName !== 'defs') e.remove();
+            shots.push(src.innerHTML);
+          }
+          const dark = look === 'dark',
+            C = dark
+              ? { bg: '#12171a', grid: '#1d2529', text: '#f1f4f3', soft: '#a9b5b9', cable: '#5b6a71', beam: '#4a4122' }
+              : { bg: '#f2f0e8', grid: '#dfdccf', text: '#1c2326', soft: '#3d484d', cable: '#1b2023', beam: '#f4e3b0' },
+            y = 69 + 275 * 0.87,
+            x = 596,
+            path = `M-90 405H248C390 405 420 345 480 ${y + 12}S540 ${y} ${x} ${y}`,
+            grid = [];
+          for (let i = 60; i < 1200; i += 60) grid.push(`M${i} 0V480`);
+          for (let i = 60; i < 480; i += 60) grid.push(`M0 ${i}H1200`);
+          document.body.innerHTML = `<style>
+            html,body{margin:0;overflow:hidden;background:${C.bg}}
+            #b{position:relative;width:1200px;height:480px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+            #b>svg{position:absolute;inset:0;width:1200px;height:480px;overflow:visible;--wo:rgb(15 22 25/.38)}
+            #b h1{position:absolute;margin:0;left:54px;top:52px;font:800 68px/1 var(--display);letter-spacing:-.03em;color:${C.text}}
+            #b p{position:absolute;margin:0;left:57px;top:212px;width:430px;font-size:24px;line-height:1.36;color:${C.soft}}
+          </style><div id="b"><svg viewBox="0 0 1200 480"><path d="${grid.join('')}" stroke="${C.grid}" fill="none"/>
+            <path id="beam" d="M9 0L34-9.500A36 36 0 0 1 34 9.500z" fill="${C.beam}"/>
+            <path id="way" d="${path}" fill="none" stroke="${C.cable}" stroke-width="13"/>
+            <g transform="translate(${x} ${y})"><rect x="-56" y="-16" width="47" height="32" rx="5" fill="${C.cable}"/><rect x="-11" y="-11" width="16" height="22" rx="2" fill="#aeb6b9"/></g></svg>
+            <svg id="circuit" viewBox="0 0 1200 480"></svg><svg viewBox="0 0 1200 480"><g id="car">${dark ? AS.world.car.replaceAll('class="wheel"', 'fill="#46535a"') : AS.world.car}</g></svg>
+            <h1>Learn robotics.<br>No robot needed.</h1><p>A free Arduino lab in your browser. Build circuits, write real code and race a robot.</p></div>`;
+          const $ = id => document.getElementById(id),
+            way = $('way'),
+            end = way.getTotalLength() - 200;
+          window.frame = (i, part) => {
+            const at = part * end,
+              a = way.getPointAtLength(Math.max(0, at - 4)),
+              b = way.getPointAtLength(at + 4),
+              turn = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+              place = `translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${turn}) scale(6.6)`;
+            $('car').setAttribute('transform', place);
+            $('beam').setAttribute('transform', place);
+            $('circuit').innerHTML = shots[i];
+          };
+          await document.fonts.ready;
+        },
+        [fps, count, look]
+      );
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hero-'));
+      for (let i = 0; i < count; i++) {
+        const t = Math.min(1, i / drive);
+        await page.evaluate(([i, t]) => window.frame(i, t), [i, t * (2 - t)]);
+        await page.screenshot({ path: path.join(dir, String(i).padStart(3, '0') + '.png') });
+      }
+      const file = `${OUT}/hero-${look}.gif`;
+      execFileSync('ffmpeg', [
+        ...['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(dir, '%03d.png'), '-vf'],
+        'split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+        file
+      ]);
+      fs.rmSync(dir, { recursive: true });
+      await page.context().close();
+      console.log(file, Math.round(fs.statSync(file).size / 1024) + ' kB');
+    };
+    // The two themes at the same time
+    await Promise.all(['light', 'dark'].map(one));
+  },
+  // One small picture for each part. The README shows them as a gallery.
+  async parts() {
+    const page = await open('/project/new', { scale: 3 });
+    fs.mkdirSync(OUT + '/parts', { recursive: true });
+    const list = await page.evaluate(() =>
+      window.AS.parts.all().map(d => ({ kind: d.kind, name: d.name, category: d.category }))
+    );
+    for (const { kind } of list) {
+      await page.evaluate(kind => {
+        document.body.innerHTML = `<style>html,body{margin:0;background:none!important}
+          #tile{box-sizing:border-box;width:120px;height:120px;padding:8px 6px 5px;display:flex;flex-direction:column;align-items:center;
+            background:#f6f4ec;border:1px solid #d5d1c3;border-radius:12px;color:#1c2326;font:650 12.5px/1.12 system-ui,-apple-system,sans-serif;text-align:center}
+          #tile .box{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+          #tile svg{width:100px;height:68px}
+          #tile span{height:28px;display:grid;place-items:center}</style>
+          <svg width="0" height="0" style="position:absolute"><defs>${window.AS.viewDefs()}</defs></svg>
+          <div id="tile"><div class="box"></div><span></span></div>`;
+        document.querySelector('.box').append(window.AS.thumb(kind));
+        document.querySelector('#tile span').textContent = window.AS.parts.get(kind).name;
+      }, kind);
+      await page.locator('#tile').screenshot({ path: `${OUT}/parts/${kind}.png`, omitBackground: true });
+    }
+    await page.context().close();
+    for (const d of list) console.log([d.category, d.kind, d.name].join(' | '));
+  },
   // The wide picture of the README, and the picture that other sites show for a link to the website.
   async banner() {
     for (const [file, w, h] of [

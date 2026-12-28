@@ -4,6 +4,8 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 ## 2.2.0 (in work)
 
+- **IR receiver with remote control:** press its 17 keys with the mouse, a finger or the keyboard. The library is `IRremote` 4.
+- **New example:** a robot arm that you move with the remote control
 - **New parts:** a joystick that you move with the mouse or a finger, and a relay module with a real contact
 - **More new parts:** a keypad with 16 keys, and a stepper motor with its driver board
 - **OLED display 128x64:** a small screen for text and shapes. The picture shows each pixel.

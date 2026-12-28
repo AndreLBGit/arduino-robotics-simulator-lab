@@ -70,6 +70,26 @@ export default ({ AS, test, ok, eq, near }) => {
       near(s.part('SERVO1').st.angle, 0, 2, 'right');
       ok(s.part('LED1').st.b < 0.1, 'the LED is on');
     },
+    'ir-remote': s => {
+      const arm = s.part('SERVO1').st,
+        tap = (key, ms) => {
+          s.press('REMOTE1', true, key);
+          s.runFor(ms);
+          s.press('REMOTE1', false, key);
+          s.runFor(400);
+        };
+      near(arm.angle, 90, 2, 'start');
+      tap('LEFT', 50);
+      near(arm.angle, 95, 2, 'one step');
+      tap('LEFT', 1100);
+      ok(arm.angle > 135, 'a key that stays down moves the arm again and again');
+      tap('RIGHT', 4000);
+      near(arm.angle, 0, 2, 'the end');
+      tap('OK', 1000);
+      ok(s.part('LED1').st.b > 0.5, 'the LED is on, one time for a long press');
+      tap('OK', 50);
+      ok(s.part('LED1').st.b < 0.1, 'the LED is off');
+    },
     'relay-fan': s => {
       const fan = s.part('M1').st;
       for (const [temp, on] of [

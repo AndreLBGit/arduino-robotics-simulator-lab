@@ -103,6 +103,34 @@ export default ({ AS, test, ok, eq, near }) => {
         eq(fan.rpm > 1000, on, temp + ' degrees');
       }
     },
+    keypad: s => {
+      const type = keys => {
+        for (const k of keys) {
+          s.press('KEYPAD1', true, k);
+          s.runFor(100);
+          s.press('KEYPAD1', false, k);
+          s.runFor(100);
+        }
+        s.runFor(700);
+      };
+      type('1234#');
+      ok(s.serial.includes('Wrong code'), s.serial);
+      near(s.part('SERVO1').st.angle, 0, 2, 'wrong code');
+      type('2580#');
+      near(s.part('SERVO1').st.angle, 90, 2, 'correct code');
+      ok(s.part('LED1').st.b > 0.5, 'the LED is off');
+      type('*');
+      near(s.part('SERVO1').st.angle, 0, 2, 'closed again');
+      ok(s.part('LED1').st.b < 0.1, 'the LED is on');
+    },
+    stepper: s => {
+      const m = s.part('STEP1').st;
+      for (const pos of [0.25, 0.75, 0.5, 0, 1]) {
+        s.setProp('POT1', 'pos', pos);
+        s.runFor(6000);
+        near(Math.abs(m.angle), pos * 360, 2, 'knob at ' + pos);
+      }
+    },
     remote: s => {
       s.serialSend('F');
       s.runFor(1000);

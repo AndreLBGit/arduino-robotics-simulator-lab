@@ -83,6 +83,31 @@ async function dragNext({ page, at }) {
   return true;
 }
 
+/** Waits until the sketch prints the text. */
+const serial = (page, text) => page.waitForFunction(q => window.AS.app.sim.serial.includes(q), text);
+/** The place of a key of the keypad or the remote control on the screen. */
+const keyOf = async ({ page, at }, id, kind = 'keypad') =>
+  at(
+    ...(await page.evaluate(
+      ([id, kind]) => {
+        const p = window.AS.app.project.parts.find(q => q.kind === kind),
+          k = window.AS.parts.get(kind).keys.find(q => q.id === id);
+        return [p.x + k.x + k.w / 2, p.y + k.y + k.h / 2];
+      },
+      [id, kind]
+    ))
+  );
+/** Presses each key of the remote control and reads its command in the Serial text. */
+const remote = async (t, press) => {
+  const { page } = t,
+    keys = await page.evaluate(() => window.AS.parts.get('remote').keys.map(k => [k.id, k.cmd]));
+  ok(keys.length === 17, 'the remote control does not have 17 keys');
+  for (const [id, cmd] of keys) {
+    await press(...(await keyOf(t, id, 'remote')));
+    await serial(page, `Key 0x${cmd.toString(16).toUpperCase()}\r`);
+  }
+};
+
 const tests = {
   async 'lesson 2 with a mouse'() {
     const t = await open('/lesson/2', { viewport: { width: 1280, height: 800 } });
@@ -331,6 +356,79 @@ const tests = {
     await panel.getByRole('button', { name: 'Compare with the simulator' }).click();
     await page.locator('.run').click();
     await page.getByText(/^The first \d+ lines are the same\.$/).waitFor();
+    return t;
+  },
+  async 'keypad with a mouse and the keyboard'() {
+    const t = await open('/example/keypad', { viewport: { width: 1280, height: 860 } }),
+      { page } = t;
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await serial(page, 'Type the code');
+    const all = '123A456B789C*0#D';
+    for (const k of all) {
+      await page.mouse.click(...(await keyOf(t, k)));
+      await page.waitForTimeout(150);
+    }
+    for (const k of all.replace('*', '').replace('#', '')) await serial(page, `\n${k}\r`);
+    await page.locator('.k-keypad').focus();
+    for (const k of '*2580#') {
+      await page.keyboard.press(k, { delay: 60 });
+      await page.waitForTimeout(100);
+    }
+    await serial(page, 'Open');
+    return t;
+  },
+  async 'keypad with a finger'() {
+    const t = await open('/example/keypad', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
+      { page } = t;
+    await page.getByRole('button', { name: 'Circuit', exact: true }).tap();
+    await page.evaluate(() => window.AS.app.run());
+    await serial(page, 'Type the code');
+    const cdp = await page.context().newCDPSession(page);
+    for (const k of '2580#') {
+      const [x, y] = await keyOf(t, k);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(80);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(80);
+    }
+    await serial(page, 'Open');
+    return t;
+  },
+  async 'remote control with a mouse and the keyboard'() {
+    const t = await open('/example/ir-remote', { viewport: { width: 1280, height: 860 } }),
+      { page } = t,
+      angle = () => page.evaluate(() => window.AS.app.sim.part('SERVO1').st.angle);
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await page.waitForFunction(() => window.AS.app.sim.us > 100000);
+    await remote(t, async (x, y) => {
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(150);
+    });
+    await page.locator('.k-remote').focus();
+    const from = await angle();
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(900);
+    await page.keyboard.up('ArrowLeft');
+    ok((await angle()) > from + 20, 'the arm does not follow a key that stays down');
+    return t;
+  },
+  async 'remote control with a finger'() {
+    const t = await open('/example/ir-remote', {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true
+      }),
+      { page } = t;
+    await page.getByRole('button', { name: 'Circuit', exact: true }).tap();
+    await page.evaluate(() => window.AS.app.run());
+    await page.waitForFunction(() => window.AS.app.sim.us > 100000);
+    const cdp = await page.context().newCDPSession(page);
+    await remote(t, async (x, y) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(80);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(120);
+    });
     return t;
   },
   async 'home page'() {

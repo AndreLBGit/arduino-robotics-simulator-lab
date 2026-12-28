@@ -1,4 +1,4 @@
-// The parts of the starter kits: joystick, relay module, IR receiver and remote control.
+// The parts of the starter kits: joystick, relay module, keypad, stepper motor, IR receiver and remote control.
 export default ({ AS, test, ok, eq, near }) => {
   const live = (p, ms = 50) => {
     const s = new AS.Sim(p);
@@ -111,6 +111,141 @@ void loop() {
     eq([r.items, r.skipped, AS.cpp.compile(r.code).ok], [['RELAY1'], [], true]);
   });
 
+  const PAD = `#include <Keypad.h>
+char keys[4][4] = {{'1','2','3','A'},{'4','5','6','B'},{'7','8','9','C'},{'*','0','#','D'}};
+byte rows[4] = {9, 8, 7, 6};
+byte cols[4] = {5, 4, 3, 2};
+Keypad pad = Keypad(makeKeymap(keys), rows, cols, 4, 4);
+`;
+  const LOOP = 'void setup() { Serial.begin(9600); } void loop() { char k = pad.getKey(); if (k) Serial.print(k); }';
+  const keypad = (code = LOOP, legs = ['R1', 'R2', 'R3', 'R4', 'C1', 'C2', 'C3', 'C4']) => {
+    const b = AS.mk().at('keypad', 'KEYPAD1', 37, 16);
+    legs.forEach((leg, i) => b.wire(String(9 - i), 'KEYPAD1.' + leg));
+    return b.done(PAD + code);
+  };
+  const ALL = '123A456B789C*0#D';
+  const type = (s, keys, ms = 60) => {
+    for (const k of keys) {
+      s.press('KEYPAD1', true, k);
+      s.runFor(ms);
+      s.press('KEYPAD1', false, k);
+      s.runFor(60);
+    }
+    return s.serial;
+  };
+  test('Keypad: each of the 16 keys gives its character one time', () => {
+    const s = live(keypad());
+    eq(type(s, ALL), ALL);
+    eq(
+      s.problems().filter(p => p.severity !== 'info'),
+      [],
+      'problems'
+    );
+  });
+  test('Keypad: a click with no length also gives its character', () => {
+    const s = live(keypad());
+    for (const k of ALL) {
+      s.press('KEYPAD1', true, k);
+      s.press('KEYPAD1', false, k);
+      s.runFor(120);
+    }
+    eq(s.serial, ALL);
+    eq(Object.values(s.part('KEYPAD1').st.down).filter(Boolean), [], 'keys that stay down');
+  });
+  test('Keypad: a long press gives one character, and two keys at a time are possible', () => {
+    const s = live(keypad());
+    eq(type(s, '5', 900), '5');
+    s.press('KEYPAD1', true, '1');
+    s.runFor(60);
+    s.press('KEYPAD1', true, '9');
+    s.runFor(60);
+    s.press('KEYPAD1', false, '1');
+    s.runFor(60);
+    eq(
+      Object.keys(s.part('KEYPAD1').st.down).filter(k => s.part('KEYPAD1').st.down[k]),
+      ['9'],
+      'keys that are down'
+    );
+  });
+  test('Keypad: with two exchanged row wires, the two rows give the wrong characters', () => {
+    const s = live(keypad(LOOP, ['R2', 'R1', 'R3', 'R4', 'C1', 'C2', 'C3', 'C4']));
+    eq(type(s, ALL), '456B123A789C*0#D');
+  });
+  test('Keypad: waitForKey() stops the sketch, and setDebounceTime() changes the scan time', () => {
+    const s = live(
+      keypad(
+        'void setup() { Serial.begin(9600); pad.setDebounceTime(200); Serial.print("wait "); char k = pad.waitForKey(); Serial.print(k); Serial.print(" go"); } void loop() {}'
+      ),
+      500
+    );
+    eq(s.serial, 'wait ');
+    type(s, '7', 300);
+    eq(s.serial, 'wait 7 go');
+    const slow = live(keypad(LOOP.replace('9600);', '9600); pad.setDebounceTime(1000);')), 1100);
+    eq(type(slow, '7', 30), '', 'a short press between two scans');
+  });
+
+  const stepper = (body, { order = '8, 10, 9, 11', rpm = 10, power = true } = {}) => {
+    const b = AS.mk().power().at('stepper', 'STEP1', 38, 18).wire('bn24', 'STEP1.GND');
+    [8, 9, 10, 11].forEach((pin, i) => b.wire(String(pin), 'STEP1.IN' + (i + 1)));
+    if (power) b.wire('bp24', 'STEP1.VCC');
+    return b.done(`#include <Stepper.h>
+Stepper motor(2048, ${order});
+void setup() { Serial.begin(9600); motor.setSpeed(${rpm}); motor.step(4); delay(1000); ${body} Serial.print("end"); }
+void loop() {}`);
+  };
+  // The angle that the shaft turns between the start and the end of the steps.
+  const turned = (p, ms) => {
+    const s = live(p, 500),
+      from = s.part('STEP1').st.angle;
+    s.runFor(ms);
+    eq(s.serial, 'end');
+    return [s.part('STEP1').st.angle - from, s.problems().map(q => q.code)];
+  };
+  test('Stepper: 2048 steps make 360 degrees in each direction', () => {
+    const [a, p1] = turned(stepper('motor.step(2048);'), 7500),
+      [b, p2] = turned(stepper('motor.step(-2048);'), 7500);
+    near(Math.abs(a), 360, 0.5, 'forward');
+    near(b, -a, 0.5, 'back');
+    ok(![...p1, ...p2].some(c => /^P_STEP/.test(c)), 'problems ' + [...p1, ...p2]);
+    near(turned(stepper('motor.step(512); motor.step(-512);'), 5000)[0], 0, 0.5, 'there and back');
+  });
+  test('Stepper: the speed is correct, and the lights show two coils', () => {
+    const s = live(stepper('motor.step(2048);'), 4000),
+      m = s.part('STEP1').st;
+    near(Math.abs(m.rpm), 10, 0.5, 'rpm');
+    eq(m.on.filter(Boolean).length, 2, 'coils');
+  });
+  test('Stepper: a wrong order of the pins does not turn the motor and shows a problem', () => {
+    const [a, codes] = turned(stepper('motor.step(2048);', { order: '8, 9, 10, 11' }), 7500);
+    ok(Math.abs(a) < 5, 'angle ' + a);
+    ok(codes.includes('P_STEP_ORDER'), codes.join());
+  });
+  test('Stepper: steps that are too fast get lost and show a problem', () => {
+    const [a, codes] = turned(stepper('motor.step(2048);', { rpm: 40 }), 7500);
+    ok(Math.abs(a) < 300, 'angle ' + a);
+    ok(codes.includes('P_STEP_FAST'), codes.join());
+  });
+  test('Stepper: with no 5V wire it does not turn', () => {
+    const s = live(stepper('motor.step(2048);', { power: false }), 3000);
+    eq(s.part('STEP1').st.angle, 0);
+    ok(
+      s.problems().some(p => p.refs.some(r => r.part === 'STEP1')),
+      'no problem for STEP1'
+    );
+  });
+  test('Wire test: keypad and stepper', () => {
+    const k = AS.wireTest(keypad());
+    for (const c of '159D') ok(k.code.includes('KEYPAD1 key ' + c), c);
+    ok(AS.cpp.compile(k.code).ok, 'keypad');
+    const m = AS.wireTest(stepper(''));
+    eq([m.items, m.skipped, AS.cpp.compile(m.code).ok], [['STEP1'], [], true]);
+    const p = stepper('');
+    p.code = m.code;
+    const s = live(p, 15000);
+    near(Math.abs(s.part('STEP1').st.angle), 90, 2, 'a quarter turn');
+  });
+
   // ---------- IR receiver and remote control ----------
   const PRINT = `#include <IRremote.hpp>
 void setup() { Serial.begin(9600); IrReceiver.begin(11); }
@@ -192,7 +327,14 @@ void loop() {
   if (d.protocol == NEC) { Serial.println(IrReceiver.getProtocolString()); Serial.println(d.address); Serial.println(d.numberOfBits); }
 }`);
     hold(s, '1');
-    eq(lines(s), ['Protocol=NEC Address=0x0 Command=0x45 Raw-Data=0xBA45FF00 32 bits LSB first', 'NEC', '0', '32']);
+    const [text, ...rest] = lines(s);
+    ok(
+      /^Protocol=NEC Address=0x0, Command=0x45, Raw-Data=0xBA45FF00, 32 bits, LSB first, Gap=\d+us, Duration=6\d{4}us$/.test(
+        text
+      ),
+      text
+    );
+    eq(rest, ['NEC', '0', '32']);
   });
   test('IR receiver: it also works with 3.3 V', () => {
     const s = infrared(PRINT, { vcc: '3V3' });

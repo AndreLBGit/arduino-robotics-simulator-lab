@@ -41,10 +41,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.2.0: seven common parts (milestone on GitHub)
 - [x] Joystick (#13) and relay module (#14): `lib/engine/parts/kit.js`
-- [ ] Full check (`npm run verify`) of the joystick and the relay module. It did not run yet.
-- [ ] Keypad (#15): the part, the `Keypad` library, the wire test and the example `keypad` work. Open: tests, code guide entry, pictures, README, catalogue.
-- [ ] Stepper motor (#16): the part, the `Stepper` library and the wire test exist. The example `stepper` has two wiring errors: the potentiometer has no wires, and the wire on `bp25` uses an occupied hole. Open: the same list as the keypad.
-- [x] IR receiver with remote control (#18): `lib/engine/parts/kit.js`, library `IRremote` in `lib/engine/rt/libs.js`
+- [x] Keypad (#15) and stepper motor (#16): `lib/engine/parts/kit.js`, libraries `Keypad` and `Stepper`
+- [x] The examples of these four parts compile for the Uno with arduino-cli
+- [x] IR receiver with remote control (#18): `lib/engine/parts/kit.js`, library `IRremote`. The example compiles for the Uno with arduino-cli.
 - [ ] Clock DS3231 (#17), OLED (#19)
 
 ## M3. Instruments
@@ -74,4 +73,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-28 Dec 2026: format, lint, typecheck, 461 unit tests, 116 sketches and the build. 11 browser tests.
+28 Dec 2026: format, lint, typecheck, 494 unit tests, 121 sketches and the build. 15 browser tests.

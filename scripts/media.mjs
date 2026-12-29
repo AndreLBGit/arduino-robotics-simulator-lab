@@ -738,6 +738,29 @@ void loop() {
     await page.waitForTimeout(500);
     await still(page, 'circuit-diagram');
   },
+  /** The multimeter in a wire and the circuit diagram, during a run. */
+  async instruments() {
+    const page = await open('/project/new', { width: 1500, height: 860, scale: 1.5 }),
+      project = AS.mk()
+        .power()
+        .led('LED1', '8', 5, 'red')
+        .led('LED2', '9', 14, 'green')
+        .done(
+          'void setup() {\n  pinMode(8, OUTPUT);\n  pinMode(9, OUTPUT);\n  digitalWrite(8, HIGH);\n  digitalWrite(9, HIGH);\n}\n\nvoid loop() {}\n'
+        );
+    await page.evaluate(p => {
+      const { app } = window.AS;
+      app.load(p, { type: 'free', id: 'instruments' });
+      app.layout.set('canvas');
+      app.ws.diagram.toggle(true);
+      app.ws.meter.set(true);
+      app.ws.meter.setDial('ma');
+      app.ws.meter.setWire(app.project.wires.find(w => [w.a.pin, w.b.pin].includes('8')).id);
+      app.run();
+    }, project);
+    await page.waitForFunction(() => document.querySelector('.mv').textContent === '12.50');
+    await still(page, 'instruments');
+  },
   /** Four diagrams on one sheet: an LED, a motor, a display and the largest lesson. */
   async diagrams() {
     const lesson = id => AS.lessons.find(l => l.id === id).solution(),

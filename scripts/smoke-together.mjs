@@ -36,12 +36,14 @@ export const togetherTests = ({ open, ok }) => {
     const before = await picture(),
       project = await page.evaluate(() => JSON.stringify(window.AS.app.project));
 
-    const [m, d, uno] = await Promise.all([
+    const [m, tools, d, uno] = await Promise.all([
       meter.boundingBox(),
+      page.locator('.tools').boundingBox(),
       diagram.boundingBox(),
       page.locator('.mat [data-id="uno"]').boundingBox()
     ]);
     ok(m.y + m.height <= d.y || m.x + m.width <= d.x, `${width} px: the multimeter covers the diagram`);
+    ok(m.y + m.height <= tools.y, `${width} px: the multimeter covers the tools of the breadboard`);
     ok(uno.y + uno.height <= d.y || uno.x + uno.width <= d.x, `${width} px: the diagram covers the Uno`);
     ok(uno.x >= m.x + m.width || uno.y >= m.y + m.height, `${width} px: the multimeter covers the Uno`);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px: the page is wide`);

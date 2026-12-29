@@ -22,7 +22,7 @@ No install and no account. It is free.
 [![Stars](https://img.shields.io/github/stars/arbindpd96/arduino-robotics-simulator-lab?style=flat&color=f2b705)](https://github.com/arbindpd96/arduino-robotics-simulator-lab)
 [![Pull requests welcome](https://img.shields.io/badge/pull_requests-welcome-0b7a83)](CONTRIBUTING.md)
 
-[Features](#see-it-work) · [For teachers](#for-teachers) · [Lessons](#lessons) · [Parts](#parts) · [Install](#start-on-your-own-computer) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Help to build it](#help-to-build-it)
+[Features](#see-it-work) · [New in 2.4](#new-in-version-24) · [For teachers](#for-teachers) · [Lessons](#lessons) · [Parts](#parts) · [Install](#start-on-your-own-computer) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Help to build it](#help-to-build-it)
 
 </div>
 
@@ -48,7 +48,7 @@ No install and no account. It is free.
 - **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
 - **Teach a class:** Make one link for a task, then check the files of all students on one page. [See how](#for-teachers).
-- **Multimeter:** Put a red and a black probe on the circuit. Measure voltage, current, resistance, continuity and diodes. The fuse blows if you connect it incorrectly. [See a picture](docs/media/multimeter.png).
+- **Multimeter:** Put a red and a black probe on the circuit. Measure voltage, current, resistance, continuity and diodes. [See both tools](#new-in-version-24).
 - **Circuit diagram:** Click **Circuit diagram** to see your breadboard as a diagram with standard symbols. It changes with each edit. Save it as SVG or PNG. [See a picture](docs/media/circuit-diagram.png).
 - **Measure:** Plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
@@ -56,6 +56,19 @@ No install and no account. It is free.
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
   <img src="docs/media/workbench-light.png" alt="A weather station: a DHT11 sensor and an LCD on an Arduino Uno, with the sketch and the plotter" width="100%">
 </picture>
+
+## New in version 2.4
+
+**Measure your circuit and see its diagram, as in a real lab.** Both tools work at the same time, also during a run.
+
+![A red and a green LED on a breadboard. The multimeter is in the wire of pin 8 and shows 12.50 mA. The circuit diagram on the right shows the Uno, two resistors and the two LEDs.](docs/media/instruments.png)
+
+- **Multimeter with two probes:** It measures voltage, current, resistance, continuity and diodes. Click two points, or click a wire to measure its current.
+- **It works as a real meter:** It is a part of the circuit calculation. If you put a current input across a supply, its fuse blows and the panel says why.
+- **Circuit diagram:** The app draws your breadboard with the symbols of books and data sheets. Click a symbol to find the part. Save the diagram as SVG or PNG for a report.
+- **Your work stays the same:** The tools add nothing to your project, your file or your link.
+
+Find both tools below the breadboard. In the first lessons, click **More tools** first.
 
 ## For teachers
 

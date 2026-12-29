@@ -388,8 +388,8 @@ export default async function Home() {
                   <div>
                     <dt>Tools</dt>
                     <dd>
-                      Serial Monitor, plotter, pin scope, multimeter, breakpoints, a variable view and slow motion to
-                      1/1000 speed.
+                      Serial Monitor, plotter, pin scope, multimeter with two probes, circuit diagram, breakpoints, a
+                      variable view and slow motion to 1/1000 speed.
                     </dd>
                   </div>
                   <div>

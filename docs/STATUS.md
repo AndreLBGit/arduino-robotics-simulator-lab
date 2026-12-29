@@ -73,6 +73,12 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.4.0: multimeter and circuit diagram
 - [x] Circuit diagram: `symbols.js`, `diagram.js` and `diagram-svg.js` in `lib/engine/circuit/`, `lib/ui/diagram.js`, with the tests `tests/diagram.test.js` and `scripts/smoke-diagram.mjs`. `scripts/smoke-together.mjs` tests it with the multimeter
+- [x] The panel of the multimeter shows the circuit errors, and it leaves the tools of the breadboard free
+- [x] README section with a picture of both tools (`node scripts/media.mjs instruments`), and the texts of the home page
+- [x] Version 2.4.0 in `package.json`, and the list of changes in `CHANGELOG.md`
+- [ ] The layout of the diagram moves after an edit of a wire. Possible corrections: a short transition, or a fixed column for each block.
+- [ ] Some tag names in the diagram are not clear, for example `M1.wire B`
+- [ ] Test both tools with a real screen reader and on a real phone. The present tests use Chrome with touch mode.
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
@@ -101,4 +107,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 1599 unit tests, 123 sketches and the build. 57 browser tests.
+29 Dec 2026: format, lint, typecheck, 1599 unit tests, 123 sketches and the build. 59 browser tests.

@@ -1179,6 +1179,9 @@ pre.code {
 .dbelow {
   --dh: 50%;
 }
+.dbelow.tight {
+  --dh: 42%;
+}
 .dbelow .diagram {
   border-left: 0;
   border-top: 1px solid var(--line);
@@ -1603,7 +1606,7 @@ pre.code {
 }
 .dbelow.tight .meter {
   top: 6px;
-  max-height: calc(100% - var(--dh) - 12px);
+  max-height: calc(100% - var(--dh) - 62px);
 }
 .dbelow.tight .mdial {
   grid-template-columns: repeat(4, 1fr);
@@ -4037,6 +4040,9 @@ body:not([data-layout='learn']) .coach .tostep {
   border-radius: var(--r2);
   box-shadow: var(--sh2);
   animation: rise var(--m2) var(--out);
+}
+.metering .callout {
+  display: none;
 }
 .callout > .ico {
   color: var(--bad);

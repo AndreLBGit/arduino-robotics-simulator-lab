@@ -1,5 +1,5 @@
 // Uses the app in a real browser with a mouse, a keyboard and a finger. Start the app first, then: node scripts/smoke.mjs
-// node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
+// node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome. SLOW=6 makes the processor 6 times slower, as on a slow phone.
 import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
@@ -37,6 +37,10 @@ async function open(url, { init, items, answers = {}, ...options }) {
   for (const [path, json] of Object.entries(answers)) await context.route(path, r => r.fulfill({ json }));
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
+  if (process.env.SLOW) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
+  }
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => {
     if (m.type() === 'error' && !(online && m.text().includes('403') && m.location().url.includes('/api/')))

@@ -34,7 +34,7 @@ No install and no account. It is free.
 
 [**Do lesson 1 with blocks**](https://arduino-robotics-simulator-lab.vercel.app/lesson/1?view=blocks) · [Start an empty project with blocks](https://arduino-robotics-simulator-lab.vercel.app/project/new?view=blocks)
 
-- **One sketch, two views:** Each block is a line of your sketch. Click a block to see its line, or click a line to see its block.
+- **One sketch, two views:** Each block shows a part of your sketch. Click a block to see its lines, or click a line to see its block.
 - **Your code stays:** A change of a block changes only its own place. Your comments, blank lines and indents stay the same.
 - **Code with no block stays too:** Such code, for example `switch`, shows as a code block with its text.
 - **Mouse, finger or keyboard:** Drag a block, or select it and then select a place.

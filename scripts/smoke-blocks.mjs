@@ -1350,19 +1350,22 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         }
       return t;
     },
-    async 'blocks: the card of an own function changes with the type of its parameter'() {
+    async 'blocks: the block of an own function has the start value of the present parameter type'() {
       const t = await blocks('/project/new'),
         { page } = t,
-        say = async (type, start) => {
+        write = async type => {
           await page.evaluate(
             q => window.AS.app.editor.replaceAll(q),
-            `void show(${type} words) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n}\n`
+            `void show(${type} level) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n}\n`
           );
-          await page.locator(`.bcard[data-say="show words ${start}"]`).waitFor({ state: 'attached' });
+          await drawn(page, `with ${type}`);
+          await card(page, 'show level level').waitFor({ state: 'attached' });
         };
-      await say('int', '0');
-      await say('float', '0.0');
-      await say('int', '0');
+      await write('int');
+      await write('float');
+      await mouse(page).add('show level level', 'in loop');
+      const code = await page.evaluate(() => window.AS.app.editor.code);
+      ok(code.includes('show(0.0);'), `the call has an old start value: ${code}`);
       return t;
     },
     async 'blocks: the home page starts lesson 1 with blocks, and the browser keeps this choice'() {

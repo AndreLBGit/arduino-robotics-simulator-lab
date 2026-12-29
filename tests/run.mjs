@@ -1,6 +1,7 @@
 // Runs all unit tests: npm test, or node tests/run.mjs [name]
-// Each test file runs in its own process, at the same time as the others.
+// Each test file runs in its own process. The number of processes at the same time is the number of processor cores.
 import fs from 'node:fs';
+import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +19,7 @@ if (!only || only !== '--one') {
       'lessons.test.js': LESSON ? 1 : 3,
       'projects.test.js': PROJECT ? 1 : 3,
       'recheck.test.js': ITEM ? 1 : 8,
+      'other-work.test.js': ITEM ? 1 : 3,
       'wrong-work.test.js': ITEM ? 1 : 10
     };
   const jobs = files.flatMap(f => {
@@ -26,8 +28,11 @@ if (!only || only !== '--one') {
   });
   let bad = 0,
     left = jobs.length;
-  for (const [f, part] of jobs) {
-    const c = spawn(process.execPath, [self, '--one', f], { env: { ...process.env, PART: part } });
+  jobs.sort((a, b) => (shares[b[0]] || 1) - (shares[a[0]] || 1));
+  const next = () => {
+    if (!jobs.length) return;
+    const [f, part] = jobs.shift(),
+      c = spawn(process.execPath, [self, '--one', f], { env: { ...process.env, PART: part } });
     let out = '';
     c.stdout.on('data', d => {
       out += d;
@@ -42,8 +47,10 @@ if (!only || only !== '--one') {
         console.log(bad ? `\n${bad} test process(es) failed` : '\nAll tests passed');
         process.exit(bad ? 1 : 0);
       }
+      next();
     });
-  }
+  };
+  for (let i = os.availableParallelism(); i > 0; i--) next();
 } else await one(process.argv[3]);
 
 async function one(f) {

@@ -649,6 +649,29 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       ok(now > 30, 'the sketch does not scroll at the edge');
       return t;
     },
+    async 'blocks: a loop that changes its kind keeps the focus'() {
+      const t = await blocks('/project/new'),
+        { page } = t,
+        loop = to =>
+          `void setup() {\n}\n\nvoid loop() {\n  int n = 3;\n  for (int i = 0; i < ${to}; i++) {\n    n = 4;\n  }\n}\n`,
+        focused = () =>
+          page.evaluate(() => [document.activeElement.value, document.activeElement.parentElement.dataset.slot]);
+      await page.evaluate(q => window.AS.app.editor.replaceAll(q), loop(5));
+      await drawn(page);
+      const field = page.locator('.bcanvas [data-slot$="/times"] > input');
+      await field.fill('n');
+      await field.press('Enter');
+      await same(page, loop('n'), 'the loop');
+      const [value, slot] = await focused();
+      ok(value === 'n' && slot.endsWith('/to'), `the focus is at ${value} ${slot}`);
+      await page.keyboard.press('ControlOrMeta+z');
+      await same(page, loop(5), 'Undo of the loop');
+      await field.fill('40000');
+      await field.press('Enter');
+      ok(await page.locator('.bwhy').isVisible(), 'no reason for a loop that is too long');
+      await same(page, loop(5), 'a wrong number changes the loop');
+      return t;
+    },
     async 'blocks: only the person changes the saved view'() {
       const t = await blocks('/project/new', PHONE),
         { page } = t,

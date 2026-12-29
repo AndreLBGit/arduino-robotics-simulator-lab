@@ -19,6 +19,7 @@ if (!only || only !== '--one') {
       'lessons.test.js': LESSON ? 1 : 8,
       'projects.test.js': PROJECT ? 1 : 3,
       'blocks-edit.test.js': 6,
+      'blocks-places.test.js': 4,
       'recheck.test.js': ITEM ? 1 : 8,
       'other-work.test.js': ITEM ? 1 : 3,
       'wrong-work.test.js': ITEM ? 1 : 10

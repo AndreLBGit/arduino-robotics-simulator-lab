@@ -1,10 +1,9 @@
 // Blocks: the reader and the rules of each edit. tests/blocks-edit.test.js makes many random edits.
-import { lost, sketches, walk } from './block-sketches.js';
+import { inLoop as body, lost, sketches, UNUSUAL, walk } from './block-sketches.js';
 
 export default ({ AS, test, ok, eq }) => {
   const B = AS.blocks,
     all = sketches(AS);
-  const body = text => `void setup() {\n}\n\nvoid loop() {\n${text}\n}\n`;
   const FIRST = 'top/1/body/0';
   const kinds = code => {
     const list = [];
@@ -79,43 +78,6 @@ export default ({ AS, test, ok, eq }) => {
     }
   });
 
-  const UNUSUAL = {
-    'an empty text': ['', ''],
-    'only spaces': [' \r\n\t\n', ''],
-    'two statements on one line': [body('  delay(1); delay(2); // two'), 'setup loop delay delay'],
-    'if without braces': [
-      body('  if (a) delay(1);\n  else if (b) delay(2);\n  else delay(3);'),
-      'setup loop if delay delay delay'
-    ],
-    'a comment between if and else': [body('  if (a) {\n  }\n  // other\n  else {\n  }'), 'setup loop if'],
-    'an if in an if without braces': [body('  if (a) if (b) delay(1); else delay(2);'), 'setup loop if if delay delay'],
-    '#if around statements': [body('#if FAST\n  delay(1); }\n#else\n  delay(2);\n#endif'), 'setup loop code'],
-    '#if in a call': [body('  delay(\n#if FAST\n  1\n#else\n  2\n#endif\n  );'), 'setup loop code'],
-    'a macro with a semicolon': [
-      '#define STOP delay(5); delay(6)\n' + body('  STOP;\n  if (a) STOP;'),
-      'code setup loop code if code'
-    ],
-    'a macro with the name of a block': ['#define delay(x) wait(x)\n' + body('  delay(5);'), 'code setup loop code'],
-    'a macro on two lines': ['#define A \\\n  5\n' + body('  delay(A);'), 'code setup loop delay'],
-    'a comment in a call': [body('  digitalWrite(13, /* on */ HIGH);'), 'setup loop code'],
-    'do and switch': [
-      body('  do { delay(1); } while (a);\n  switch (a) { case 1: delay(1); break; default: delay(2); }'),
-      'setup loop code code'
-    ],
-    'a class with setup': ['class A {\n public:\n  void setup() { delay(1); }\n};\n' + body(''), 'code setup loop'],
-    'brackets in texts and comments': [
-      body('  Serial.print("}{ // \\" /*");  // } {\n  /* } */'),
-      'setup loop Serial.print note'
-    ],
-    'a character': [body("  if (c == '\\'') delay(1);"), 'setup loop if compare delay'],
-    'a cast': [body('  delay((int)a * 2);'), 'setup loop delay math code'],
-    'a list, two names and a pointer': [
-      body('  int a[] = {1, 2}, b = 3;\n  int *p = a;\n  int c;'),
-      'setup loop code code make'
-    ],
-    'a sign that C++ does not know': [body('  delay(5 @ 3);'), 'setup loop code'],
-    'a semicolon after a function': ['void setup() {};\nvoid loop() {}', 'setup code loop']
-  };
   test('Blocks: unusual text', () => {
     for (const [name, [code, want]] of Object.entries(UNUSUAL)) {
       const r = B.read(code);
@@ -256,8 +218,6 @@ export default ({ AS, test, ok, eq }) => {
           const text = e.make(code, place),
             needs = e.needs(code, place);
           const r = B.insert(code, place, text, needs);
-          // The number 0 is not a pin with a ~ mark.
-          if (e.kind === 'number' && /^Pin 0/.test(r.error)) continue;
           done(r);
           eq(lost(r.code, B.read(r.code).tops), '', `${id} ${text}`);
           const c = AS.cpp.compile(r.code);

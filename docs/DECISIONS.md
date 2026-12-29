@@ -95,3 +95,6 @@ One short record for each decision.
 - **Damaged text:** the reader gives the line and the reason. It does not guess, and it refuses each edit.
 - **Limit:** a body without `{ }` gets them when a block goes in or out. They stay after the block goes back.
 - **Limit:** a block that shares its line with a different block goes to its own line, and it stays there.
+- **Proof:** each edit compares all words, signs and comments with the old sketch. A difference outside the changed block stops the edit. Only new `{ }`, `( )` and lines at the top can come.
+- **Loop counters:** a new block never selects a counter by itself. The counter of a repeat block is not in the lists, because the block does not show it. A count block shows its counter, so its value is in the lists.
+- **Repeat or count:** "repeat 10 times" shows only if the loop really turns 10 times. Each other `for` shows as a count block.

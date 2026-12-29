@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import Brand from '@/components/Brand';
 import ActionWatch from '@/components/home/ActionWatch';
 import Bench from '@/components/home/Bench';
 import Clip from '@/components/home/Clip';
@@ -60,18 +61,14 @@ export default async function Home() {
       <header className={styles.top}>
         <div className={styles.in}>
           <a className={styles.brand} href="#race">
-            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-              <rect width="32" height="32" rx="7" fill="#0b7a83" />
-              <path d="M12 20v-7a4 4 0 0 1 8 0v7z" fill="#f2b705" />
-              <path d="M13.500 20v5M18.500 20v5" stroke="#fff" strokeWidth="2" />
-            </svg>
-            <span>Arduino Uno simulator</span>
+            <Brand />
           </a>
           <nav aria-label="Page">
             <a href="#build">Features</a>
             <a href="#lessons">Lessons</a>
             <a href="#projects">Projects</a>
             <a href="#challenges">Challenges</a>
+            <Link href="/class">Teachers</Link>
             <a href="#support">Support</a>
             <a href={REPO}>GitHub</a>
           </nav>
@@ -477,7 +474,17 @@ export default async function Home() {
                 <StartButton {...start} />
               </li>
               <li>
-                <h3>You are a parent or a teacher</h3>
+                <h3>You are a teacher</h3>
+                <p>
+                  Give your class a task with one link. Then check all the work on one page. It is free, and nobody
+                  needs an account.
+                </p>
+                <Link className={styles.second} href="/class">
+                  Make a class task
+                </Link>
+              </li>
+              <li>
+                <h3>You are a parent</h3>
                 <p>Look at the {lessons.length} lessons. All of them are free, and nothing needs an install.</p>
                 <a className={styles.second} href="#lessons">
                   See the lessons
@@ -523,6 +530,7 @@ export default async function Home() {
             Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.
           </p>
           <nav aria-label="Project">
+            <Link href="/class">Class mode for teachers</Link>
             <a href={REPO}>GitHub</a>
             <a href={`${REPO}/issues/new/choose`}>Report an error</a>
             <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>Help to build it</a>

@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import type { Lesson } from '@/lib/catalog';
+import { scoreText } from '@/lib/score.js';
 import styles from '@/app/home.module.css';
 
 export type Saved = Record<string, { done?: string[]; best?: number; stars?: number }>;
@@ -52,7 +53,7 @@ export function Best({ id, unit, saved }: { id: string; unit: string; saved: Sav
   if (!p?.best || !p.stars) return null;
   return (
     <span className={styles.best}>
-      Your best: {unit === '%' ? `${Math.floor(p.best)} %` : `${p.best.toFixed(1)} s`}, {p.stars} of 3 stars
+      Your best: {scoreText(unit, p.best)}, {p.stars} of 3 stars
     </span>
   );
 }

@@ -886,7 +886,8 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await type(text);
       const own = page.locator('.blk.g-code');
       ok(
-        (await own.locator('.bcode').innerText()) === 'PORTB  |=  (1<<5) ;   /* keep */',
+        (await own.locator('.bcode').innerText()) === 'PORTB  |=  (1<<5) ;' &&
+          (await block(page, /^note: keep/).isVisible()),
         'the text of the code block'
       );
       const field = page.locator('.bcanvas').getByLabel('time in wait 1000 milliseconds', { exact: true });
@@ -900,7 +901,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await place(page, 'in loop, after wait 20 milliseconds').click();
       await has(page, '  delay(20);\n  PORTB  |=  (1<<5) ;');
       await own.getByRole('button', { name: 'Open in the code' }).click();
-      ok((await page.evaluate(() => window.AS.app.editor.caret().line)) === 6, 'the button opens a different line');
+      ok((await page.evaluate(() => window.AS.app.editor.caret().line)) === 7, 'the button opens a different line');
       await type(text.replace('loop() {', 'loop() '));
       await page.locator('.bbroken').waitFor();
       ok((await page.locator('.bcanvas .blk').count()) === 0, 'the view guesses the blocks');

@@ -790,6 +790,8 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
           ['4000 variables', variables(4000), false],
           ['300 parameters', call(names(300), 1), true],
           ['1000 parameters', call(names(1000), 1), true],
+          ['2900 parameters', call(names(2900), 1), true],
+          ['2900 calls with 2 parameters', call(names(2), 2900), true],
           ['15000 parameters', call(names(15000), 1), false],
           ['a long name, 20 calls', call([long], 20), true],
           ['a long name, 2900 calls', call([long], 2900), false],

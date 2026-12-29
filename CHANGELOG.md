@@ -14,7 +14,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - A pause, an error, a stop line and the next action of a lesson show at their block.
 - **Undo** and **Redo** have the blocks, the typed text and the wires in one order, in the two views.
 - If you change the sketch during a pause, the mark of the present line goes away until you click **Run again**.
-- A sketch with more than 6000 blocks shows a message and a button to the code. An error of the blocks does not stop the app.
+- A sketch with more than 3000 blocks or 6000 fields shows a message and a button to the code. An error of the blocks does not stop the app.
 - Add `?view=blocks` to the address of a lesson or a project to open it with blocks.
 
 **Block coding: the engine**

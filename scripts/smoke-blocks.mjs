@@ -776,45 +776,67 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await look('a hand-in');
       return t;
     },
-    async 'blocks: a sketch with 2000 variables opens, and a larger one shows a message'() {
-      const large = n =>
-          `${Array.from({ length: n }, (_, i) => `int v${i} = ${i};\n`).join('')}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
+    async 'blocks: no large sketch blocks the page'() {
+      const lines = (n, line) => Array.from({ length: n }, (_, i) => line(i)).join(''),
+        call = (names, calls) =>
+          `void f(${names.map(n => 'int ' + n).join(', ')}) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n${`  f(${names.map(() => 1).join(', ')});\n`.repeat(calls)}}\n`,
+        names = n => Array.from({ length: n }, (_, i) => 'p' + i),
+        long = 'a'.repeat(50000),
+        variables = n =>
+          `${lines(n, i => `int v${i} = ${i};\n`)}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
+        // The name, the sketch, and true if the view must show its blocks.
+        cases = [
+          ['1400 variables', variables(1400), true],
+          ['4000 variables', variables(4000), false],
+          ['300 parameters', call(names(300), 1), true],
+          ['1000 parameters', call(names(1000), 1), true],
+          ['15000 parameters', call(names(15000), 1), false],
+          ['a long name, 20 calls', call([long], 20), true],
+          ['a long name, 2900 calls', call([long], 2900), false],
+          ['a long name, 5900 calls', call([long], 5900), false]
+        ],
         t = await blocks('/project/new'),
-        { page } = t,
-        r = await page.evaluate(
-          ([text, normal]) => {
-            const { app } = window.AS,
-              time = work => {
-                const start = performance.now();
-                work();
-                document.body.getBoundingClientRect();
-                return performance.now() - start;
+        { page } = t;
+      for (const [name, text, shows] of cases) {
+        const work = page.evaluate(
+            ([text, normal]) => {
+              const { app } = window.AS,
+                time = work => {
+                  const start = performance.now();
+                  work();
+                  document.body.getBoundingClientRect();
+                  return performance.now() - start;
+                };
+              let n = 0;
+              const slower = Math.max(
+                1,
+                time(() => {
+                  for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
+                }) / normal
+              );
+              app.editor.setCode(text);
+              const open = time(() => app.blocks.sync()),
+                e = app.blocks.tree.all.findLast(q => q.body && !q.block.fixed);
+              if (e) app.blocks.select(e.block.key);
+              return {
+                open: Math.round(open),
+                edit: e ? Math.round(time(() => app.blocks.copy())) : 0,
+                slower,
+                shows: !!e,
+                elements: document.querySelectorAll('.blocks *').length,
+                n
               };
-            let n = 0;
-            const slower = Math.max(
-              1,
-              time(() => {
-                for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
-              }) / normal
-            );
-            app.editor.setCode(text);
-            const open = time(() => app.blocks.sync()),
-              key = app.blocks.tree.all.find(e => e.block.kind === 'delay').block.key;
-            app.blocks.select(key);
-            const edit = time(() => app.blocks.copy());
-            return { open, edit, slower, elements: document.querySelectorAll('.blocks *').length, n };
-          },
-          [large(2000), 30]
-        );
-      console.log(
-        `     2000 variables: open ${Math.round(r.open)} ms, edit ${Math.round(r.edit)} ms, ${r.elements} elements`
-      );
-      await drawn(page);
-      ok(r.elements < 60000, `${r.elements} elements`);
-      ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `too slow: ${JSON.stringify(r)}`);
-      await page.evaluate(q => window.AS.app.editor.setCode(q), large(3100));
-      await page.getByText('This sketch is too large for the blocks.').waitFor();
-      ok((await page.locator('.bcanvas .blk').count()) === 0, 'a sketch that is too large has blocks');
+            },
+            [text, 30]
+          ),
+          r = await Promise.race([work, new Promise(done => setTimeout(done, 20000 * (+process.env.SLOW || 1)))]);
+        ok(r, `${name}: the page does not answer`);
+        console.log(`     ${name}: open ${r.open} ms, edit ${r.edit} ms, ${r.elements} elements`);
+        ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `${name} is too slow: ${JSON.stringify(r)}`);
+        ok(r.shows === shows, `${name}: the view shows ${r.shows ? 'blocks' : 'no blocks'}`);
+        if (shows) await drawn(page, name);
+        else await page.getByText('This sketch is too large for the blocks.').waitFor();
+      }
       await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
       return t;

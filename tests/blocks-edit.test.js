@@ -2,6 +2,7 @@
 // EDITS=20 makes 20 times more edits. SEED=7 selects other edits. PART=0/4 runs one quarter of the sketches.
 import { dice, difficult, lost, piecesOf, sketches, walk } from './block-sketches.js';
 
+const NAMES = Object.getOwnPropertyNames(Object.prototype);
 const LINE_END = /[\r\n]/;
 const letters = text => text.replace(/[ \t\r\n\u00a0]+/g, '');
 
@@ -513,7 +514,7 @@ export default ({ AS, test, ok, eq, run }) => {
         B.move(text, pick(keys), place),
         B.remove(text, pick(keys)),
         B.copy(text, pick(keys)),
-        B.set(text, pick(keys), pick(['time', 'name', 'op', 'type', 'times']), pick(signs))
+        B.set(text, pick(keys), pick(['time', 'name', 'op', 'type', 'times', '-note']), pick([...signs, ...NAMES]))
       ])
         ok(typeof r.error === 'string' || B.read(r.code).ok);
     });

@@ -12,12 +12,17 @@ if (!only || only !== '--one') {
     .readdirSync(dir)
     .filter(f => f.endsWith('.test.js') && (!only || f.includes(only)))
     .sort();
-  // The lessons and the projects take the most time, so three processes share each of them.
-  const jobs = files.flatMap(f =>
-    (f === 'lessons.test.js' && !process.env.LESSON) || (f === 'projects.test.js' && !process.env.PROJECT)
-      ? ['0/3', '1/3', '2/3'].map(p => [f, p])
-      : [[f, '']]
-  );
+  // These files take the most time, so some processes share each of them.
+  const { LESSON, PROJECT, ITEM } = process.env,
+    shares = {
+      'lessons.test.js': LESSON ? 1 : 3,
+      'projects.test.js': PROJECT ? 1 : 3,
+      'recheck.test.js': ITEM ? 1 : 8
+    };
+  const jobs = files.flatMap(f => {
+    const n = shares[f] || 1;
+    return n === 1 ? [[f, '']] : Array.from({ length: n }, (_, i) => [f, `${i}/${n}`]);
+  });
   let bad = 0,
     left = jobs.length;
   for (const [f, part] of jobs) {

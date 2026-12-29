@@ -2,6 +2,14 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+- **Class mode, the engine:** a teacher's task goes into a link, and a student's work goes into a file. The file also opens as a usual project.
+- The simulator runs the checks of a lesson, project or challenge again on the work of a student. It does not trust the result in the file.
+- A table of results for a spreadsheet, with no formulas in its cells
+- File names keep all letters of languages such as Hindi.
+- A project file with wrong values gives a message, and a sketch with a very large macro does not stop the page.
+
 ## 2.2.1
 
 - **A text for each lesson, project, challenge and example.** It is below the workbench, with the parts, the steps and related pages. Lessons and projects also have a list of words. Scroll down, or click **File**, then **About this page**.

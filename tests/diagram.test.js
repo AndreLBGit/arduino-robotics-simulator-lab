@@ -1,5 +1,5 @@
 // The circuit diagram. The key test reads the connections from the lines, dots and tags only, and compares them with the nets of the circuit.
-import { builtIn, connectionsIn, faultsIn, netsOf, sameNets } from './diagram-reader.js';
+import { builtIn, connectionsIn, faultsIn, netsOf, sameNets, shownLeg } from './diagram-reader.js';
 
 export default ({ AS, test, ok, eq }) => {
   const all = builtIn(AS),
@@ -122,6 +122,97 @@ export default ({ AS, test, ok, eq }) => {
       const picture = AS.diagramSvg(d);
       ok(/data-part="X1"/.test(picture) && !/undefined|NaN/.test(picture), `${def.kind} has no picture`);
     }
+  });
+  const SPECIAL = { diode: 'K', led: 'K', npn: 'E', battery: 'P' },
+    /** Circuits with these parts in each direction: from a pin, to a pin, from 5V, and between a pin and a transistor. */
+    directions = () => {
+      const list = all.map(([, project]) => project);
+      for (const kind of ['diode', 'led'])
+        for (const [first, second] of [
+          ['A', 'K'],
+          ['K', 'A']
+        ])
+          for (const [from, to] of [
+            ['8', 'GND1'],
+            ['8', '5V'],
+            ['Q1.C', '5V'],
+            ['Q1.E', 'GND1']
+          ])
+            list.push(
+              AS.mk()
+                .at('npn', 'Q1', 60, 10)
+                .at(kind, 'D1', 60, 30)
+                .wire('9', 'Q1.B', '', [])
+                .wire(from, `D1.${first}`, '', [])
+                .wire(`D1.${second}`, to, '', [])
+                .done()
+            );
+      return list;
+    };
+  test('the diode, LED, NPN and battery have the correct direction in the picture', () => {
+    const seen = new Set();
+    for (const project of directions()) {
+      const d = AS.diagram(project),
+        picture = AS.diagramSvg(d);
+      for (const s of d.symbols) {
+        if (!SPECIAL[s.kind]) continue;
+        eq(shownLeg(picture, s), SPECIAL[s.kind], `${s.part} ${s.rot}`);
+        seen.add(`${s.kind} ${s.rot}`);
+      }
+    }
+    for (const rot of [0, 90, 180, 270])
+      for (const kind of ['diode', 'led']) ok(seen.has(`${kind} ${rot}`), `${kind} ${rot}`);
+    ok(seen.has('npn 0') && seen.has('battery 90'), [...seen].join());
+  });
+  test('the test of the direction finds a symbol that is turned the wrong way', () => {
+    let n = 0;
+    for (const project of directions()) {
+      const d = AS.diagram(project);
+      for (const s of d.symbols) {
+        if (!SPECIAL[s.kind]) continue;
+        const wrong = { ...d, symbols: d.symbols.map(q => (q === s ? { ...s, rot: (s.rot + 180) % 360 } : q)) };
+        ok(shownLeg(AS.diagramSvg(wrong), s) !== SPECIAL[s.kind], `${s.part} ${s.rot}`);
+        n++;
+      }
+    }
+    ok(n > 100, 'too few symbols');
+  });
+  test('the potentiometer and the switch show the names of their pins', () => {
+    for (const [kind, ends] of [
+      ['pot', ['1', '3']],
+      ['switch', ['1', '2']]
+    ])
+      for (const [up, down] of [ends, ends.toReversed()]) {
+        const project = AS.mk()
+            .at(kind, 'X1', 60, 10)
+            .wire('5V', `X1.${up}`, '', [])
+            .wire('GND1', `X1.${down}`, '', [])
+            .done(),
+          s = check(kind, project).symbols.find(q => q.part === 'X1');
+        for (const pin of s.pins) {
+          const name = s.texts.find(t => t.role === 'leg' && t.text === pin.legs[0]);
+          ok(name && Math.hypot(name.x - pin.x, name.y - pin.y) < 15, `${kind} ${pin.legs[0]}`);
+        }
+        ok(s.pins.find(p => p.legs[0] === up).y < s.pins.find(p => p.legs[0] === down).y, '5V is not at the top');
+      }
+  });
+  test('only an open leg that needs a connection has the warning color', () => {
+    const open = project =>
+        Object.fromEntries(
+          AS.diagram(project)
+            .tags.filter(t => t.type === 'open')
+            .map(t => [t.name, t.loose])
+        ),
+      one = (kind, ...wires) => {
+        const M = AS.mk().at(kind, 'X1', 60, 10);
+        for (const [a, b] of wires) M.wire(a, b, '', []);
+        return open(M.done());
+      };
+    eq(open(byName('L21 solution')), { 'IC1.Q7S': false });
+    eq(Object.values(one('resistor', ['8', 'X1.A'])), [true]);
+    eq(Object.values(one('switch', ['8', 'X1.C'], ['GND1', 'X1.1'])), [false]);
+    eq(Object.values(one('switch', ['8', 'X1.C'])), [true, true]);
+    eq(one('servo', ['9', 'X1.SIG']), { 'X1.VCC': true, 'X1.GND': true });
   });
   test('the parts of a school book have their own symbols', () => {
     const own = 'resistor capacitor diode led npn button switch pot ldr motor buzzer battery'.split(' ');

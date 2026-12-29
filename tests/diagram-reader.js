@@ -118,13 +118,17 @@ export function faultsIn(d) {
     texts = [...d.symbols.flatMap(s => s.texts.map(t => ({ ...t, of: s }))), ...d.notes],
     bodies = d.symbols.map(s => ({ name: s.part, box: s.box, of: s })),
     tags = d.tags.map(t => ({ name: `tag ${t.name} ${t.x},${t.y}`, box: t.box })),
-    solid = [...bodies, ...tags, ...texts.map(t => ({ name: `text ${t.text}`, box: t.box, text: true, of: t.of }))],
+    solid = [
+      ...bodies,
+      ...tags,
+      ...texts.map(t => ({ name: `text ${t.text}`, box: t.box, text: true, leg: t.role === 'leg', of: t.of }))
+    ],
     page = { x: 0, y: 0, w: d.w, h: d.h };
   solid.forEach((a, i) => {
     if (a.box.x < page.x || a.box.y < page.y || a.box.x + a.box.w > page.w || a.box.y + a.box.h > page.h)
       out.push(`${a.name} is outside`);
     for (const b of solid.slice(i + 1)) {
-      const own = a.of && a.of === b.of && a.of.type === 'box' && !(a.text && b.text);
+      const own = a.of && a.of === b.of && !(a.text && b.text) && (a.of.type === 'box' || a.leg || b.leg);
       if (!own && overlap(a.box, b.box, 0.1)) out.push(`${a.name} covers ${b.name}`);
     }
   });
@@ -154,4 +158,52 @@ export function faultsIn(d) {
     if (!d.lines.some(l => ends(l).some(e => same(e, t)))) out.push(`tag ${t.name} at ${t.x},${t.y} has no line`);
   for (const q of d.dots) if (!points.some(p => same(p, q))) out.push(`a dot with no junction at ${q.x},${q.y}`);
   return [...new Set(out)];
+}
+
+/** The corners of a path, in the units of the page. The path has only the commands M, L, H, V and z. */
+function corners(path, s) {
+  const out = [],
+    angle = (s.rot * Math.PI) / 180,
+    [cos, sin] = [Math.round(Math.cos(angle)), Math.round(Math.sin(angle))];
+  let [x, y] = [0, 0];
+  for (const [, command, values] of path.matchAll(/([MLHV])([^MLHVz]*)/g)) {
+    const [a, b] = values.trim().split(/[ ,]+/).map(Number);
+    if (command === 'H') x = a;
+    else if (command === 'V') y = a;
+    else [x, y] = [a, b];
+    out.push({ x: s.x + x * cos - y * sin, y: s.y + x * sin + y * cos });
+  }
+  return out;
+}
+const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),
+  nearest = (point, pins) => pins.reduce((a, b) => (far(point, b) < far(point, a) ? b : a)).legs[0];
+
+/**
+ * The leg that the picture shows as special: the cathode of a diode or LED, the emitter of an NPN, the + side of a battery.
+ * It reads the shapes in the SVG text: the tip of the triangle, the tip of the arrow, the long plate.
+ */
+export function shownLeg(svg, s) {
+  const own = svg.split(`<g data-part="${s.part}">`)[1].split('class="dsymbol"')[1].split('<text')[0],
+    turned = own.match(/translate\((-?[\d.]+) (-?[\d.]+)\)(?: rotate\((\d+)\))?/),
+    at = { x: +turned[1], y: +turned[2], rot: +(turned[3] || 0) },
+    paths = [...own.matchAll(/<path d="([^"]+)" fill="([^"]+)"/g)].map(([, d, fill]) => ({ d, fill }));
+  if (s.kind === 'battery') {
+    const plates = paths[0].d
+        .match(/M[^M]+/g)
+        .concat(paths[1].d.match(/M[^M]+/g))
+        .map(d => corners(d, at)),
+      middle = ([p, q]) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }),
+      outer = plates.sort((a, b) => far(middle(b), at) - far(middle(a), at)).slice(0, 2),
+      long = outer.reduce((a, b) => (far(...b) > far(...a) ? b : a));
+    return nearest(middle(long), s.pins);
+  }
+  const closed = paths.filter(p => p.d.endsWith('z')),
+    shape = corners((s.kind === 'npn' ? closed.find(p => p.fill === 'currentColor') : closed[0]).d, at),
+    // The tip is the corner with the largest distance to the middle of the two others.
+    tip = shape.reduce((best, p) => {
+      const [a, b] = shape.filter(q => q !== p),
+        d = Math.abs(far(p, a) - far(p, b));
+      return !best || d < best.d - 0.01 ? { p, d } : best;
+    }, null).p;
+  return nearest(tip, s.pins);
 }

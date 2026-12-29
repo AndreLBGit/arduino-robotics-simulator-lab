@@ -67,6 +67,15 @@ export const diagramTests = ({ open, ok }) => {
       const [lines, wires] = await marked(page);
       ok(lines > 0 && wires > 0, `marks: ${lines} lines, ${wires} wires`);
       ok((await page.locator('.dnow').innerText()).includes('R1 leg 1'), 'no text for the line');
+      ok(
+        await page.evaluate(() => {
+          const net = window.AS.app.ws.nl.netOf('R1', 'A');
+          return [...document.querySelectorAll('.dparts > [data-part="R1"] .dlines path')].every(
+            p => p.classList.contains('on') === (p.dataset.net === net)
+          );
+        }),
+        'the mark stops before the resistor'
+      );
       await page.mouse.click(...(await lineAt(page, 'R1', 'A')));
       ok((await marked(page)).join() === '0,0', 'the mark stays');
       return t;
@@ -75,8 +84,20 @@ export const diagramTests = ({ open, ok }) => {
       const t = await show('/example/reaction'),
         { page } = t;
       await page.mouse.click(...(await lineAt(page, 'R1', 'A')));
-      await page.evaluate(() => window.AS.app.run());
-      await page.waitForFunction(() => /\d\.\d\d V/.test(document.querySelector('.dnow').textContent));
+      await page.evaluate(() => {
+        window.spoken = 0;
+        new MutationObserver(list => (window.spoken += list.length)).observe(
+          document.querySelector('.dnow [role="status"]'),
+          { childList: true, characterData: true, subtree: true }
+        );
+        window.volts = new Set();
+        const e = document.querySelector('.dvolts');
+        new MutationObserver(() => window.volts.add(e.textContent)).observe(e, { childList: true });
+        window.AS.app.run();
+      });
+      await page.waitForFunction(() => /\d\.\d\d V/.test(document.querySelector('.dvolts').textContent));
+      await page.waitForFunction(() => window.volts.size > 1);
+      ok((await page.evaluate(() => window.spoken)) === 0, 'a screen reader says each voltage');
       await page.waitForFunction(() =>
         [...document.querySelectorAll('[data-part="LED1"] .dsymbol path')].some(p =>
           /^#(?!fff)/.test(p.getAttribute('fill') ?? '')

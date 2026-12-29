@@ -279,12 +279,11 @@ export default ({ AS, test, ok, eq, run }) => {
       ['step', '0'],
       ['step', '-1'],
       ['step', '0.5'],
-      ['step', '7'],
-      ['to', '252'],
-      ['to', '255']
+      ['step', '8'],
+      ['to', '256']
     ])
       ok(/^This loop /.test(setFirst(count, slot, value).error), `${slot} ${value}`);
-    ok(setFirst(count.replace('250', '251'), 'op', '<=').error, 'a sign that makes the loop endless');
+    ok(setFirst(count.replace('250', '255'), 'op', '<=').error, 'a sign that makes the loop endless');
     ok(setFirst('  for (byte i = 9; i > 0; i--) {\n    delay(i);\n  }', 'op', '>=').error, 'byte down to 0');
     done(setFirst(count, 'step', '6'));
     done(setFirst(count.replace('byte', 'float'), 'step', '0.5'));
@@ -401,5 +400,95 @@ export default ({ AS, test, ok, eq, run }) => {
         ok(/(\+\+|--|[-+]= *1)\)/.test(done(r).slice(b.from).split('{')[0]), name);
       });
     ok(count > 50, `only ${count} loops`);
+  });
+
+  // ---------- The third review ----------
+  const SIZE = { byte: [0, 255], char: [-128, 127], int: [-32768, 32767] };
+  /** Counts the turns of a loop as the Uno does it. A number that is too large starts again. */
+  const ends = (type, from, op, to, step) => {
+    const [low, high] = SIZE[type],
+      goesOn = Function('i', `return i ${op} ${to};`);
+    if (op === '==') return true;
+    let i = from;
+    for (let turn = 0; goesOn(i); turn++) {
+      i += step;
+      if (turn > 70000 || i < low || i > high) return false;
+    }
+    return true;
+  };
+  test('Third review 1 and 4: set refuses exactly the loops that do not come to their end', () => {
+    let refused = 0,
+      accepted = 0;
+    for (const [type, starts, limits] of [
+      ['byte', [0, 5, 100], [0, 5, 250, 252, 254, 255]],
+      ['char', [-128, 0, 100], [-128, -120, 0, 120, 127]],
+      ['int', [0, 32000], [-32768, 0, 5, 32765, 32767]]
+    ])
+      for (const from of starts)
+        for (const to of limits)
+          for (const step of [-7, -5, -2, -1, 1, 2, 5, 7])
+            for (const op of ['<', '<=', '>', '>=', '==', '!=']) {
+              const text = (a, o, b, s) =>
+                  `  for (${type} i = ${a}; i ${o} ${b}; i ${step < 0 ? '-' : '+'}= ${s}) {\n    delay(i);\n  }`,
+                end = ends(type, from, op, to, step),
+                wants = [
+                  [text(from, '==', to, Math.abs(step)), 'op', op],
+                  [text(from, op, to, 'abs(1)'), 'step', String(Math.abs(step))]
+                ];
+              if (ends(type, from, op, from, step))
+                wants.push([text(from, op, from, Math.abs(step)), 'to', String(to)]);
+              if (ends(type, to, op, to, step)) wants.push([text(to, op, to, Math.abs(step)), 'from', String(from)]);
+              for (const [code, slot, value] of wants) {
+                if (op === '==' && slot === 'op') continue;
+                const { error } = setFirst(code, slot, value);
+                eq(!error, end, `${code}: ${slot} ${value}, ${error}`);
+                if (error) refused++;
+                else accepted++;
+              }
+            }
+    ok(refused > 1000 && accepted > 1000, `${refused} refused, ${accepted} accepted`);
+  });
+  test('Third review 2: a new value in the step is 1, and a calculation with the result 0 is refused', () => {
+    for (const code of [
+      loop('  for (byte i = 0; i < 255; i += 5) {\n    delay(i);\n  }'),
+      loop('  for (int i = 9; i > 0; i -= 3) {\n    delay(i);\n  }')
+    ]) {
+      const step = `${FIRST}/step`;
+      let count = 0;
+      for (const e of B.catalogue.filter(x => /^(value|condition)$/.test(x.shape))) {
+        if (!B.places(code, e).some(p => p.slot === step)) continue;
+        const text = e.make(code, { slot: step });
+        done(B.insert(code, { slot: step }, text, e.needs(code, { slot: step })));
+        if (e.kind === 'variable' || (/[a-z]\w*\(/.test(text) && !/^(map|abs|constrain)\(/.test(text))) continue;
+        const names = { HIGH: 1, map: v => v, abs: Math.abs, constrain: v => v };
+        eq(+Function(...Object.keys(names), `return ${text};`)(...Object.values(names)), 1, e.label);
+        count++;
+      }
+      ok(count >= 12, `only ${count} values`);
+      for (const value of ['1 - 1', '0 * 5', '1 / 2', '!true', 'false', '(2 - 2)'])
+        ok(/^This loop /.test(B.set(code, FIRST, 'step', value).error), value);
+      done(B.set(code, FIRST, 'step', '2 - 1'));
+      const sum = done(B.set(code, FIRST, 'step', '3 - 2'));
+      ok(/^This loop /.test(B.set(sum, step, 'a', '2').error), 'a part of the step');
+      ok(/= 3 - 2\)/.test(done(B.remove(sum, `${step}/a`))), 'a start value that works');
+    }
+  });
+  test('A loop with a second condition behind its limit takes each step', () => {
+    const code = loop('  int d = 1;\n  for (int f = d + 1; f >= 0 && f < 3; f += d) {\n    delay(f);\n  }');
+    ok(done(B.remove(code, 'top/1/body/1/step')).includes('f += 1)'));
+    done(B.set(code, 'top/1/body/1', 'step', '2'));
+  });
+  test('Third review 5: a comment behind a macro does not lock the blocks', () => {
+    const log = '#ifdef DEBUG\n#define LOG(x) Serial.println(x);\n#else\n#define LOG(x)\n#endif\n';
+    eq(
+      kinds(log + loop('  LOG(5) // five\n  delay(1);\n  LOG(6) /* six */ // b\n')),
+      'code setup loop code delay code note note'
+    );
+    eq(kinds(log + loop('  LOG(5) // five')), 'code setup loop code');
+  });
+  test('Third review 6: an edit that breaks a correct sketch does not ask for a correction', () => {
+    const code = '#define FOREVER while (1)\nvoid setup() {}\nvoid loop() {\n  FOREVER {\n    delay(1);\n  }\n}\n';
+    eq(B.move(code, 'top/0', { body: 'top', index: 3 }).error, 'This change breaks the sketch.');
+    eq(B.remove('void loop() {', 'top/0').error, 'Correct the error in the code first.');
   });
 };

@@ -84,6 +84,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Engine: `AS.blocks` in `lib/engine/blocks/` reads a sketch as blocks and changes it as text, with the tests `tests/blocks*.test.js`. `EACH=1` tries each move that the blocks offer
 - [ ] View: the blocks beside the code (`lib/ui/blocks*.js`)
 - [ ] Blocks for `switch`, `do` and lists of values. Now they are code blocks.
+- [x] Loops: the engine calculates if a count block comes to its end (`lib/engine/blocks/turns.js`)
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`

@@ -553,6 +553,8 @@ export default ({ AS, test, eq, ok, run, print }) => {
       );
     }
     ok(AS.cpp.compile(code('Node* next;')).ok, 'a pointer');
+    const [first] = AS.cpp.compile(code('static Node all;')).diagnostics;
+    eq([first.line, first.message], [3, 'static fields are not supported']);
   });
   test('the error of too many levels shows at the line of the deepest part', () => {
     const code = n =>

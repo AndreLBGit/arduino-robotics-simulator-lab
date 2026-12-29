@@ -9,6 +9,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - The engine reads each sketch as blocks: pins, time, control, values, variables, text, sound, parts and your own functions.
 - Each change of a block changes only its own place in the code. Your comments, blank lines and indents stay.
 - Code that has no block stays letter for letter the same.
+- If you change the numbers of a loop, the engine refuses a loop that never comes to its end.
 - A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
 
 ## 2.4.0

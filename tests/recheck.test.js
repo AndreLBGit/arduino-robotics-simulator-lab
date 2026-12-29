@@ -5,9 +5,24 @@ import { faults } from './helpers.js';
 export default ({ AS, test, ok, eq }) => {
   const { ITEM, PART } = process.env,
     byPerson = ['b-memory'];
+  const rename = (project, names) => {
+    const swap = id => names[id] ?? id;
+    for (const p of project.parts) p.id = swap(p.id);
+    for (const w of project.wires) for (const e of [w.a, w.b]) e.part = swap(e.part);
+    return project;
+  };
   const answer = x => {
     const last = x.steps?.at(-1);
     return last?.sol ? last.sol() : x.solution();
+  };
+  // The same work with other names, and with the parts in the opposite order.
+  const renamed = project => {
+    const names = Object.fromEntries(
+      project.parts.map((p, i) => [p.id, p.kind === 'uno' ? p.id : p.kind.replace(/\W/g, '') + (90 - i)])
+    );
+    const p = rename(structuredClone(project), names);
+    p.parts.reverse();
+    return p;
   };
   const items = [
     ...AS.lessons.map(x => ['lesson', x]),
@@ -25,6 +40,10 @@ export default ({ AS, test, ok, eq }) => {
         if (byPerson.includes(x.id)) return eq(r.state, 'look');
         eq([r.state, r.done, r.total, r.problems], ['complete', steps, steps, []]);
         if (type === 'challenge') ok(r.score > 0 && r.stars === 2, JSON.stringify(r));
+      });
+      test(`Recheck ${x.id}: the answer with other names is complete`, async () => {
+        const r = await AS.recheck(start, renamed(answer(x)));
+        eq(r.state, byPerson.includes(x.id) ? 'look' : 'complete', JSON.stringify(r));
       });
       test(`Recheck ${x.id}: the start is not complete`, async () => {
         const r = await AS.recheck(start, x.start());
@@ -45,13 +64,6 @@ export default ({ AS, test, ok, eq }) => {
     return project;
   };
   const check = (id, project, options) => AS.recheck({ type: 'lesson', id }, project, options);
-  const rename = (project, names) => {
-    const swap = id => names[id] ?? id;
-    for (const p of project.parts) p.id = swap(p.id);
-    for (const w of project.wires) for (const e of [w.a, w.b]) e.part = swap(e.part);
-    return project;
-  };
-
   test('Recheck: it uses the task and the work, not the result in the file', async () => {
     const task = AS.classTask.clean({ start: { type: 'lesson', id: 'L02' } }),
       write = project =>
@@ -76,6 +88,40 @@ export default ({ AS, test, ok, eq }) => {
       r = await AS.recheck({ type: 'build', id: P.id }, P.steps[2].sol());
     eq([r.state, r.done, r.total], ['part', 3, 5]);
     ok(r.problems[0].startsWith(`Step 4, ${P.steps[3].title}: `), r.problems[0]);
+  });
+  test('Recheck: a circuit step must pass on its own', async () => {
+    const L = AS.lessons.find(l => l.id === 'L14'),
+      P = answer(L);
+    P.parts = P.parts.filter(p => p.kind !== 'diode');
+    const r = await check('L14', P);
+    eq([r.state, r.done, r.total], ['part', 3, 4]);
+    ok(r.problems[0].startsWith('Step 2, '), r.problems[0]);
+  });
+  test('Recheck: a lost early stage needs the teacher', async () => {
+    const P = AS.projects.find(p => p.id === 'b-plant'),
+      work = answer(P);
+    work.parts = work.parts.filter(p => p.id !== 'LED1');
+    const r = await AS.recheck({ type: 'build', id: P.id }, work);
+    eq([r.state, r.done, r.total], ['look', 3, 4]);
+    ok(r.problems[0].startsWith('Step 3, '), r.problems[0]);
+  });
+  test('Recheck: work without the EEPROM gets the true reason', async () => {
+    for (const id of ['b-logger', 'b-arm']) {
+      const P = AS.projects.find(p => p.id === id),
+        r = await AS.recheck({ type: 'build', id }, P.steps.at(-2).sol());
+      eq([r.state, r.done], ['part', 4], id);
+      ok(/in the EEPROM\./.test(r.problems[0]), r.problems[0]);
+    }
+  });
+  test('Recheck: other random times do not change the result', async () => {
+    const P = AS.projects.find(p => p.id === 'b-reaction'),
+      work = answer(P);
+    for (const times of ['1200, 2500', '2000, 6000']) {
+      const p = structuredClone(work);
+      p.code = p.code.replace('1000, 4000', times);
+      ok(p.code !== work.code, 'the answer uses random(1000, 4000)');
+      eq((await AS.recheck({ type: 'build', id: P.id }, p)).state, 'complete', times);
+    }
   });
   test('Recheck: a sketch with an error is not complete, and the message shows it', async () => {
     const r = await check(
@@ -135,6 +181,7 @@ export default ({ AS, test, ok, eq }) => {
       'int f() { while (true); return 1; }\nint g = f();\nvoid setup() {}\nvoid loop() {}',
       'int f(int a) { return f(a + 1); }\nvoid setup() { f(1); }\nvoid loop() {}',
       'String s = "ab";\nvoid setup() { while (true) s += s; }\nvoid loop() {}',
+      `#define E\n#define F(x) x x\nint a = ${'F('.repeat(40)}E${')'.repeat(40)} 1;\nvoid setup() {}\nvoid loop() {}`,
       `int x = ${'('.repeat(50000)}1${')'.repeat(50000)};\nvoid setup() {}\nvoid loop() {}`
     ];
     for (const code of codes) {

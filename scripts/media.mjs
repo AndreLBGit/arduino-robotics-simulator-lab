@@ -761,6 +761,22 @@ void loop() {
     await page.waitForFunction(() => document.querySelector('.mv').textContent === '12.50');
     await still(page, 'instruments');
   },
+  /** The block view: a lesson, a sensor, a code block and a phone. */
+  async blocks() {
+    const shots = [
+      ['blocks-blink', '/lesson/1', {}, app => app.learn.begin()],
+      ['blocks-sensor', '/example/alarm', {}, () => document.querySelector('.blk.g-sound .bicon').click()],
+      ['blocks-code', '/example/scanner', { dark: true }, () => document.querySelector('.blk.g-code .bicon').click()],
+      ['blocks-phone', '/example/alarm', { width: 390, height: 844 }, () => {}]
+    ];
+    for (const [name, path, size, act] of shots) {
+      const page = await open(path + '?view=blocks', { width: 1500, height: 860, scale: 1.5, ...size });
+      await page.evaluate(lesson => lesson || window.AS.app.layout.set('build'), path.startsWith('/lesson'));
+      await page.evaluate(`(${act})(window.AS.app)`);
+      await page.waitForTimeout(500);
+      await still(page, name);
+    }
+  },
   /** Four diagrams on one sheet: an LED, a motor, a display and the largest lesson. */
   async diagrams() {
     const lesson = id => AS.lessons.find(l => l.id === id).solution(),

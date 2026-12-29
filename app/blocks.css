@@ -379,14 +379,14 @@
 .blk.sel {
   outline: 3px solid var(--acc);
 }
-.blk.want {
+.blk.coachhere {
   outline: 3px solid var(--acc);
   outline-offset: 3px;
 }
 .blk.ex {
   outline: 3px solid var(--focus);
 }
-.blk:is(.ex, .stop, .want)::before {
+.blk:is(.ex, .stop, .coachhere)::before {
   position: absolute;
   top: -9px;
   right: 6px;
@@ -398,7 +398,7 @@
   font: 700 11px/17px var(--ui);
   white-space: nowrap;
 }
-.blk.want::before {
+.blk.coachhere::before {
   content: 'Change this';
 }
 .blk.stop::before {
@@ -576,6 +576,9 @@
   white-space: nowrap;
 }
 .bwhat small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--ink2);
 }
 .blive {

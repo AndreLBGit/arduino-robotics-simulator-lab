@@ -279,6 +279,10 @@ export const blockTests = ({ open, load, ok, finger }) => {
       await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
       await ui.set('time in wait 1000 milliseconds', '40');
       seen.push(await state());
+      await page.evaluate(() => window.AS.app.ws.select({ wire: window.AS.app.project.wires[0].id }));
+      await page.locator('.bfoot').getByRole('button', { name: 'Delete', exact: true }).focus();
+      await page.keyboard.press('Backspace');
+      ok((await state()) === seen.at(-1), 'a key in the block view removes a wire');
       ok(new Set(seen).size === 6, 'an edit has no effect');
       for (const s of seen.slice(0, -1).reverse()) {
         await undo.click();
@@ -367,7 +371,7 @@ export const blockTests = ({ open, load, ok, finger }) => {
         { page } = t;
       await page.getByRole('button', { name: 'Start', exact: true }).click();
       await pass(page, 'run');
-      const marked = page.locator('.blk.want');
+      const marked = page.locator('.blk.coachhere');
       await marked.first().waitFor();
       ok((await marked.count()) === 2, `the coach marks ${await marked.count()} blocks`);
       ok(

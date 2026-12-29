@@ -63,7 +63,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       return [b.x + b.width / 2, b.y + b.height / 2];
     },
     /** Moves a finger on the screen. */
-    swipe = async (page, [x, y], [tx, ty], { step = 0, rest = 0 } = {}) => {
+    swipe = async (page, [x, y], [tx, ty], { step = 0, rest = 0, held } = {}) => {
       const cdp = await page.context().newCDPSession(page),
         send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
       await send('touchStart', [{ x, y }]);
@@ -72,6 +72,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         if (step) await page.waitForTimeout(step);
       }
       await page.waitForTimeout(rest);
+      await held?.();
       await send('touchEnd', []);
     },
     /** The three ways to work: each one can add a block and change a field. */
@@ -629,14 +630,14 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await page.locator('.bcanvas').evaluate((e, d) => (e.scrollTop = d), Math.max(0, low[1] - bottom + 20));
       const start = await top(),
         from = [low[0], low[1] - start];
-      await swipe(page, from, [from[0], from[1] - 24], { step: 60 });
-      ok(
-        (await top()) === start,
-        `the sketch scrolls ${(await top()) - start} px when the finger moves away from the edge`
-      );
+      let now;
+      const held = async () => (now = await top());
+      await swipe(page, from, [from[0], from[1] - 24], { step: 60, held });
+      ok(now === start, `the sketch scrolls ${now - start} px when the finger moves away from the edge`);
+      await page.waitForTimeout(400);
       await page.locator('.bcanvas').evaluate(e => (e.scrollTop = 0));
-      await swipe(page, icons[0], [icons[0][0], bottom - 8], { rest: 400 });
-      ok((await top()) > 30, 'the sketch does not scroll at the edge');
+      await swipe(page, icons[0], [icons[0][0], bottom - 8], { rest: 400, held });
+      ok(now > 30, 'the sketch does not scroll at the edge');
       return t;
     },
     async 'blocks: only the person changes the saved view'() {

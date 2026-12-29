@@ -565,7 +565,6 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         await steps(5, async k => {
           await k.type('x1');
           await k.press('Backspace');
-          await k.press('Backspace');
         }),
         'x1|',
         'typed and removed'

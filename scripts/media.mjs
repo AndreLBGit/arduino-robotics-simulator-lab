@@ -16,10 +16,12 @@ const URL0 = process.env.APP_URL || 'http://localhost:3000',
 const browser = await chromium.launch({ channel: 'chrome' });
 
 /** Opens the app in a new profile with an empty store. */
-async function open(url, { width = 1440, height = 900, dark = false, scale = 1, init } = {}) {
+async function open(url, { width = 1440, height = 900, dark = false, scale = 1, touch = false, init } = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: scale,
+    hasTouch: touch,
+    isMobile: touch,
     colorScheme: dark ? 'dark' : 'light'
   });
   await noStore(context);
@@ -767,7 +769,7 @@ void loop() {
       ['blocks-blink', '/lesson/1', {}, app => app.learn.begin()],
       ['blocks-sensor', '/example/alarm', {}, () => document.querySelector('.blk.g-sound .bicon').click()],
       ['blocks-code', '/example/scanner', { dark: true }, () => document.querySelector('.blk.g-code .bicon').click()],
-      ['blocks-phone', '/example/alarm', { width: 390, height: 844 }, () => {}]
+      ['blocks-phone', '/example/alarm', { width: 390, height: 844, touch: true }, () => {}]
     ];
     for (const [name, path, size, act] of shots) {
       const page = await open(path + '?view=blocks', { width: 1500, height: 860, scale: 1.5, ...size });

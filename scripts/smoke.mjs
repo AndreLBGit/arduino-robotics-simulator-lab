@@ -897,7 +897,7 @@ const tests = {
     await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
   },
-  ...blockTests({ open, load, ok, finger }),
+  ...blockTests({ open, load, ok, finger, named, taskLink }),
   ...classTests({ open, load, ok, student: { named, handIn, setCode } }),
   ...diagramTests({ open, ok }),
   ...meterTests({ open, ok, finger }),

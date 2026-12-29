@@ -177,6 +177,7 @@
   line-height: 18px;
   text-align: left;
   cursor: grab;
+  touch-action: pan-y;
 }
 .bcard.val {
   padding: 5px 13px;
@@ -186,12 +187,12 @@
   display: none;
 }
 .bcard:hover {
-  filter: brightness(1.12);
+  filter: brightness(0.9);
 }
 .bcard i {
   padding: 0 7px;
   border-radius: var(--rp);
-  background: rgb(255 255 255 / 0.24);
+  background: rgb(0 0 0 / 0.22);
   font-style: normal;
   overflow-wrap: anywhere;
 }
@@ -243,6 +244,7 @@
   width: 24px;
   height: 26px;
   opacity: 0.85;
+  touch-action: none;
 }
 .bicon .ico {
   width: 16px;
@@ -364,7 +366,7 @@
   content: '”';
 }
 .bremark input {
-  background: rgb(255 255 255 / 0.18);
+  background: rgb(0 0 0 / 0.2);
   color: #fff;
   font-style: italic;
   font-weight: 400;
@@ -677,7 +679,6 @@
   .bicon {
     width: 32px;
     height: 36px;
-    touch-action: none;
   }
   .bslot input,
   .bslot select {

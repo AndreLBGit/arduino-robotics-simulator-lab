@@ -99,6 +99,13 @@ export default ({ AS, test, ok, eq }) => {
     eq([r.state, r.done, r.total], ['part', 3, 4]);
     ok(r.problems[0].startsWith('Step 2, '), r.problems[0]);
   });
+  test('Recheck: L05 tells why the repair does not work', async () => {
+    const P = answer(AS.lessons.find(l => l.id === 'L05'));
+    P.code = P.code.replace('digitalWrite(LED, LOW)', 'digitalWrite(LED, HIGH)');
+    const r = await check('L05', P);
+    eq([r.state, r.done, r.total], ['part', 2, 4]);
+    ok(r.problems[0].endsWith('The LED must go off when you release the button.'), r.problems[0]);
+  });
   test('Recheck: a lost early stage needs the teacher', async () => {
     const P = AS.projects.find(p => p.id === 'b-plant'),
       work = answer(P);

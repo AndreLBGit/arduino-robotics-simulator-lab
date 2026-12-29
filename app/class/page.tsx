@@ -54,7 +54,7 @@ const QUESTIONS = [
   ],
   [
     'Can I trust the result?',
-    'The page does not use the result in the file. It runs the circuit and the sketch again on your computer.'
+    'The page does not use the result in the file. It runs the circuit and the sketch again on your computer. The checks can miss an error. If a result is important, open the work.'
   ],
   [
     'What does "Look at it" mean?',

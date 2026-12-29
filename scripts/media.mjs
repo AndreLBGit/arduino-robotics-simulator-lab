@@ -7,6 +7,7 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { noStore } from './no-store.mjs';
 import { cards, drawings } from './cards.mjs';
+import { classPicture } from './class-media.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000',
   OUT = 'docs/media',
@@ -708,6 +709,7 @@ void loop() {
       console.log(file, Math.round(fs.statSync(file).size / 1024) + ' kB');
     }
   },
+  classes: () => classPicture(browser, URL0, `${OUT}/class-mode.png`),
   async canvas() {
     const page = await open('/example/weather', { scale: 1.5 });
     await page.evaluate(() => {

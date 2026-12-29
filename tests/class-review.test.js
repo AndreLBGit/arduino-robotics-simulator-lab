@@ -197,6 +197,16 @@ export default ({ AS, test, eq, ok }) => {
     ok(log.most <= 4, `${log.most} checks at the same time`);
     checker.stop();
   });
+  test('Class: a work that waits for its check does not get a second check', async () => {
+    const got = [],
+      checker = createChecker(id => got.push(id), { start: pretend({ running: 0, most: 0, stopped: 0 }) }),
+      works = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, text: id }));
+    checker.add(works);
+    checker.add(works);
+    await wait(100);
+    eq(got.sort(), ['a', 'b', 'c', 'd', 'e']);
+    checker.stop();
+  });
   test('Class: a deleted work gets no result', async () => {
     const got = [],
       checker = createChecker(id => got.push(id), { start: pretend({ running: 0, most: 0, stopped: 0 }) });

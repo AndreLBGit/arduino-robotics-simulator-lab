@@ -47,6 +47,7 @@ No install and no account. It is free.
 - **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
 - **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
+- **Teach a class:** Make one link for a task, then check the files of all students on one page. [Open class mode](https://arduino-robotics-simulator-lab.vercel.app/class) or [see a picture](docs/media/class-review.png).
 - **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>

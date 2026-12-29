@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
+import { classTests } from './smoke-class.mjs';
 import { noStore } from './no-store.mjs';
 import AS from '../lib/engine/index.js';
 
@@ -885,7 +886,8 @@ const tests = {
     await t.page.getByRole('button', { name: 'Put the resistor back' }).click();
     await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
-  }
+  },
+  ...classTests({ open, load, ok, student: { named, handIn, setCode } })
 };
 
 let bad = 0;

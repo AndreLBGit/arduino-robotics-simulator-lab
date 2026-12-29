@@ -32,7 +32,15 @@ function faults(path, html) {
       LINKS.every(kind => html.includes(`href="/${kind}/`)),
       'no links to each kind of page'
     );
+    need(html.includes('href="/class"'), 'no link to /class');
     need(html.length < 300000, `the HTML has ${html.length} characters`);
+    return bad;
+  }
+  if (path === '/class') {
+    need(text.length > 1500, `only ${text.length} characters of text`);
+    need(type('BreadcrumbList')?.itemListElement.length === 2, 'no BreadcrumbList');
+    need(/<meta name="description" content="[^"]{70,155}"/.test(html), 'no description');
+    need(!/<meta name="robots" content="[^"]*noindex/.test(html), 'the page is not in the search index');
     return bad;
   }
   const page = pageAt(path);
@@ -58,6 +66,7 @@ export async function checkPages(server) {
     paths = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname),
     titles = new Set(),
     bad = [];
+  if (!paths.includes('/class') || paths.includes('/class/review')) bad.push('the class pages are not correct');
   if (paths.length < 60) bad.push(`the sitemap has only ${paths.length} pages`);
   await Promise.all(
     paths.map(async path => {

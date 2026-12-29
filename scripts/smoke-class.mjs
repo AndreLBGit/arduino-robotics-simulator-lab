@@ -65,6 +65,7 @@ export const classTests = ({ open, ok }) => {
       await page.getByRole('heading', { name: 'Give your class an Arduino task' }).waitFor();
       await page.getByLabel('Instructions').fill('Use two pins.');
       await page.getByLabel('Class', { exact: false }).last().fill('7B');
+      const ids = [];
       for (const [name, type] of [
         ['Lesson', 'lesson'],
         ['Project', 'build'],
@@ -77,7 +78,19 @@ export const classTests = ({ open, ok }) => {
         ok(task?.start.type === type, `the link of "${name}" is not correct`);
         ok(task.text === 'Use two pins.' && task.group === '7B', 'the instructions are not in the link');
         ok(type !== 'free' || task.project.parts.length === ownCircuit.parts.length, 'the circuit is not in the link');
+        ids.push(task.id);
       }
+      await page.evaluate(project => {
+        localStorage.setItem('as.p.free-1', JSON.stringify({ ...project, code: '// A new start' }));
+      }, ownCircuit);
+      await page.getByLabel('Instructions').fill('Use three pins.');
+      const changed = await makeLink(page);
+      ok(changed.project.code === '// A new start', 'the link has the old circuit');
+      ids.push(changed.id);
+      await page.getByRole('radio', { name: 'Lesson' }).check({ force: true });
+      await page.getByRole('combobox').selectOption({ index: 4 });
+      ids.push((await makeLink(page)).id);
+      ok(new Set(ids).size === 7, 'a different start has the id of an old task');
       await page.getByLabel('Title').fill('A different title');
       ok(!(await page.getByLabel('Link for your class').count()), 'the old link stays after a change');
       ok((await makeLink(page)).title === 'A different title', 'the title is not in the link');

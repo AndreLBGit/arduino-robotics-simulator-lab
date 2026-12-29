@@ -1068,7 +1068,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         text = 'void setup() {\n}\n\nvoid loop() {\n  PORTB  |=  (1<<5) ;   /* keep */\n  delay(1000);\n}\n',
         type = s => page.evaluate(q => window.AS.app.editor.replaceAll(q), s);
       await type(text);
-      const own = page.locator('.blk.g-code');
+      const own = page.locator('.blk.g-code', { hasText: 'PORTB' });
       ok(
         (await own.locator('.bcode').innerText()) === 'PORTB  |=  (1<<5) ;' &&
           (await block(page, /^note: keep/).isVisible()),
@@ -1079,7 +1079,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await field.press('Enter');
       const reason = page.locator('.bcanvas .blk.g-time > .bwhy');
       ok(await reason.isVisible(), 'no reason for the wrong value');
-      await page.locator('.blk.g-code > .bwhy').waitFor();
+      await own.locator('.bwhy').waitFor();
       ok((await reason.count()) === 1, 'the message of the compiler removes the reason of the field');
       await same(page, text, 'a wrong value changes the sketch');
       await mouse(page).set('time in wait 1000 milliseconds', '20');

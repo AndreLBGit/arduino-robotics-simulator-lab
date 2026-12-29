@@ -82,7 +82,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.5.0: block coding
 - [x] Engine: `AS.blocks` in `lib/engine/blocks/` reads a sketch as blocks and changes it as text, with the tests `tests/blocks.test.js` and `tests/blocks-edit.test.js`
-- [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`
+- [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`. The editor sends one `change` event for each change of its text, and typed text is always in the undo list of the app
 - [ ] Blocks for `switch`, `do` and lists of values. Now they are code blocks.
 
 ## M3. Instruments

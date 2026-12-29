@@ -12,7 +12,8 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - Change numbers, pins and names in the fields of a block. A wrong value shows a short reason and does not change your sketch.
 - Code with no block shows as a code block. It stays letter for letter the same.
 - A pause, an error, a stop line and the next action of a lesson show at their block.
-- With the blocks, **Undo** and **Redo** have the blocks, the typed text and the wires in one order.
+- **Undo** and **Redo** have the blocks, the typed text and the wires in one order, in the two views.
+- If you change the sketch during a pause, the mark of the present line goes away until you click **Run again**.
 - Add `?view=blocks` to the address of a lesson or a project to open it with blocks.
 
 **Block coding: the engine**

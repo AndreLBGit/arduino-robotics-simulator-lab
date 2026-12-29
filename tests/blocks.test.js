@@ -252,9 +252,9 @@ export default ({ AS, test, ok, eq }) => {
     for (const id of ['L05 solution', 'L16 solution', 'b-reaction start']) {
       const { code } = all.find(s => s.name === id);
       for (const e of B.catalogue) {
-        const text = e.make(code),
-          needs = e.needs(code);
         for (const place of B.places(code, e)) {
+          const text = e.make(code, place),
+            needs = e.needs(code, place);
           const r = B.insert(code, place, text, needs);
           // The number 0 is not a pin with a ~ mark.
           if (e.kind === 'number' && /^Pin 0/.test(r.error)) continue;
@@ -283,6 +283,17 @@ export default ({ AS, test, ok, eq }) => {
     );
     eq(e.needs(code), []);
     eq(e.make('Servo arm;\n' + body('')), 'arm.write(90);');
+  });
+  test('Blocks: a new block uses a variable that its place can see', () => {
+    const code = 'void setup() {\n}\n\nvoid loop() {\n  int light = 5;\n  if (light > 3) {\n  }\n}\n',
+      set = B.catalogue.find(e => e.kind === 'set'),
+      at = place => [set.make(code, place), set.needs(code, place).length];
+    eq(at({ body: 'top/1/body', index: 1 }), ['light = 0;', 0]);
+    eq(at({ body: 'top/1/body/1/then', index: 0 }), ['light = 0;', 0]);
+    eq(at({ slot: 'top/1/body/1/condition/b' }), ['light = 0;', 0]);
+    eq(at({ body: 'top/1/body', index: 0 }), ['number = 0;', 1]);
+    eq(at({ body: 'top/0/body', index: 0 }), ['number = 0;', 1]);
+    eq(at(), ['number = 0;', 1]);
   });
   test('Blocks: your own functions give new blocks', () => {
     const code = body('') + 'void beep(int note, String name) {\n}\nbool ready() {\n  return true;\n}\n';

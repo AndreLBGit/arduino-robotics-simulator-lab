@@ -130,8 +130,8 @@ export default ({ AS, test, ok, eq }) => {
       const entry = pick([...B.catalogue, ...B.calls(s.code)]),
         place = pick(B.places(s.code, entry));
       if (!place) return;
-      const text = entry.make(s.code),
-        needs = entry.needs(s.code),
+      const text = entry.make(s.code, place),
+        needs = entry.needs(s.code, place),
         what = { op: 'insert', name: `${s.name}: insert ${text} at ${JSON.stringify(place)}`, strict: !place.slot },
         r = B.insert(s.code, place, text, needs);
       // A box in the top part can use only the names above it.

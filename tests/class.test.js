@@ -81,6 +81,18 @@ export default ({ AS, test, ok, eq }) => {
     eq(file.project, AS.cleanProject(AS.lessons[1].solution()));
     eq(handIn.read(write({ task: free() })).task.start, { type: 'free' });
   });
+  test('Class: the copy id separates two students with the same name', () => {
+    const copy = classTask.newId(),
+      read = more => handIn.read(write(more)).copy;
+    ok(copy !== classTask.newId(), 'each id is new');
+    eq([read({ copy }), read()], [copy, '']);
+    for (const bad of ['../../x', 5, null, {}, 'x'.repeat(99)]) {
+      eq(read({ copy: bad }), '', 'write ' + bad);
+      const o = JSON.parse(write({ copy }));
+      o.handIn.copy = bad;
+      eq(handIn.read(JSON.stringify(o)).copy, '', 'read ' + bad);
+    }
+  });
   test('Class: a damaged hand-in file gives nothing', () => {
     const change = f => {
       const o = JSON.parse(write());

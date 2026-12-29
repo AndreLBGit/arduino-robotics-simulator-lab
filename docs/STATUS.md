@@ -51,6 +51,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] New README design, `docs/INSTALL.md`, moving banner and part pictures (`node scripts/media.mjs hero,parts`)
 - [x] Version 2.2.0 in `package.json`, and the full list of changes in `CHANGELOG.md`
 
+### Version 2.2.1: text for each public page
+- [x] Version 2.2.1 in `package.json`, and the list of changes in `CHANGELOG.md`
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -78,4 +81,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-28 Dec 2026: format, lint, typecheck, 553 unit tests, 123 sketches and the build. 17 browser tests.
+29 Dec 2026: format, lint, typecheck, 557 unit tests, 123 sketches and the build. 19 browser tests.

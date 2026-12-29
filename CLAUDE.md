@@ -25,6 +25,7 @@ All UI text, comments, README and docs use ASD-STE100 Simplified Technical Engli
 - `lib/as.js`: the shared object `AS`.
 - `lib/engine/**`: no DOM code. `cpp/` compiler, `rt/` runtime and libraries, `circuit/` solver, `proto/` bus decoders, `world/` environment, `avr/` real chip core, `sim/`, `learn/` lessons, checks, guide and hover texts.
 - `lib/engine/parts/<kind>.js`: one file for each new part. `lib/engine/rt/<library>.js`: one file for each new library.
+- `lib/engine/blocks/`: block coding. `read.js` reads a sketch as blocks, `edit.js` changes its text, `forms.js` has the words of each block.
 - `lib/ui/**`: plain DOM classes. `workspace.js` is the flat editor. `three/` is the 3D view.
 - `lib/server/**`: `guard`, `store`, `cppCheck`, `build`.
 - `app/**`: pages and API routes. `components/Workbench.tsx` mounts `AS.App`.

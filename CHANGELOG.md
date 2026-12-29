@@ -15,6 +15,13 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - With the blocks, **Undo** and **Redo** have the blocks, the typed text and the wires in one order.
 - Add `?view=blocks` to the address of a lesson or a project to open it with blocks.
 
+**Block coding: the engine**
+
+- The engine reads each sketch as blocks: pins, time, control, values, variables, text, sound, parts and your own functions.
+- Each change of a block changes only its own place in the code. Your comments, blank lines and indents stay.
+- Code that has no block stays letter for letter the same.
+- A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
+
 **Corrections**
 
 - A click on a function in the code now shows the button that opens its help text.

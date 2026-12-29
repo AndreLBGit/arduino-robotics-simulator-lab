@@ -445,7 +445,6 @@ export const blockTests = ({ open, load, ok, finger }) => {
       await field('value in LCD lcd : show Hello', 'Water: ');
       await ui.add('LCD lcd : show Hello', 'in loop, after LCD lcd : show Water: ');
       await ui.add('variable', 'value in LCD lcd : show Hello');
-      await ui.set('value in LCD lcd : show number', 'water');
       await ui.add('LCD lcd : show Hello', 'in loop, after LCD lcd : show water');
       await field('value in LCD lcd : show Hello', ' %   ');
       await pass(page, 'percent');
@@ -464,7 +463,7 @@ export const blockTests = ({ open, load, ok, finger }) => {
         await ui.set('op in water < 10', sign);
         await ui.set(`b in water ${sign} 10`, limit);
         await ui.add('set number to 0', `in if water ${sign} ${limit}`);
-        await ui.set('name in set number to 0', 'dry');
+        await ui.set('name in set water to 0', 'dry');
         await ui.set('value in set dry to 0', value);
       };
       await when('<', '30', 'true');

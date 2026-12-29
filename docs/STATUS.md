@@ -71,9 +71,6 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Open the CSV file in a full spreadsheet program. The test used only the preview of macOS.
 - [x] Version 2.3.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
-### Version 2.5.0: block coding
-- [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`
-
 ### Version 2.4.0: multimeter and circuit diagram
 - [x] Circuit diagram: `symbols.js`, `diagram.js` and `diagram-svg.js` in `lib/engine/circuit/`, `lib/ui/diagram.js`, with the tests `tests/diagram.test.js` and `scripts/smoke-diagram.mjs`. `scripts/smoke-together.mjs` tests it with the multimeter
 - [x] The panel of the multimeter shows the circuit errors, and it leaves the tools of the breadboard free
@@ -82,6 +79,11 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] The layout of the diagram moves after an edit of a wire. Possible corrections: a short transition, or a fixed column for each block.
 - [ ] Some tag names in the diagram are not clear, for example `M1.wire B`
 - [ ] Test both tools with a real screen reader and on a real phone. The present tests use Chrome with touch mode.
+
+### Version 2.5.0: block coding
+- [x] Engine: `AS.blocks` in `lib/engine/blocks/` reads a sketch as blocks and changes it as text, with the tests `tests/blocks.test.js` and `tests/blocks-edit.test.js`
+- [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`
+- [ ] Blocks for `switch`, `do` and lists of values. Now they are code blocks.
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`

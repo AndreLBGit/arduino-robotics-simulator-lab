@@ -10,8 +10,24 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - Click a symbol to select the same part on the breadboard. Click a line to mark the full connection in both views.
 - During a run, the diagram shows the light of each LED, a pressed button and the voltage of the marked line.
 - A leg with no connection has an open end. It is red if the part needs this connection. A short circuit between the supplies has a warning.
+- Use the multimeter and the diagram at the same time. The diagram shows your circuit without the meter.
+- If the fuse is open, the diagram shows the voltage on each side of the multimeter.
 - Save the diagram as SVG or PNG for a report or a worksheet.
 - The list of connections has the same information as text, for example for a screen reader.
+
+**Multimeter with two probes**
+
+- The multimeter replaces the voltmeter. It has a red probe and a black probe (COM). Click two points, drag a probe, or type the points.
+- **Voltage:** V DC shows the mean of 300 ms. V AC shows the RMS value without the DC part. The meter is a load of 10 MΩ, as a real meter.
+- **Current:** click a wire. The wire opens, and its current flows through the meter. A current input across a supply blows its fuse. The panel says why.
+- **Resistance, continuity and diode:** stop the sketch first. The meter then uses its own small source. Continuity makes a sound below 50 Ω.
+- Hold a push button to measure its contact. This works during a run and when the sketch is stopped.
+- The meter does not go into your project, your file or your link.
+
+**Corrections**
+
+- A transistor with an open emitter does not give the message that the simulator cannot calculate the circuit.
+- **Make a wire with the keyboard:** `d9` and `a5` are now holes. `D9` and `A5` are pins.
 
 ## 2.3.0
 

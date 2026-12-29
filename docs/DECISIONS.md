@@ -72,7 +72,13 @@ One short record for each decision.
 - **Reason:** Next.js sends a drawing in the page two times: as HTML and as data for React. The page had 474 kB and now has 265 kB.
 - **Limit:** the arm of the servo leaves its box, so this drawing stays in the page.
 
-## 13. The circuit diagram has tags, and no general wire router (29 Dec 2026)
+## 13. The multimeter is a tool and a real load (29 Dec 2026)
+
+- **Decision:** the meter is not a part of the project. During a run it adds one element to the live circuit. Without power it measures a separate circuit with its own source.
+- **Reason:** a learner sees the same load, fuse and OL as on a real meter. The checks of a lesson use the project, so they do not see the meter.
+- **Limit:** without power, a battery is not in the circuit and each pin of the Uno is open. A real chip can show a value there.
+
+## 14. The circuit diagram has tags, and no general wire router (29 Dec 2026)
 
 - **Decision:** `AS.diagram` starts at each pin of the Uno and draws the parts as a tree. A net with more than one piece gets a tag with its name at each piece.
 - **Reason:** each block has its own frame, so lines and symbols cannot overlap. Real diagrams use tags for supplies and long connections too.

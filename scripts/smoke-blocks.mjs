@@ -68,8 +68,8 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       const b = await e.boundingBox();
       return [b.x + b.width / 2, b.y + b.height / 2];
     },
-    /** Moves a finger on the screen. */
-    swipe = async (page, [x, y], [tx, ty], { step = 0, rest = 0, held } = {}) => {
+    /** Moves a finger on the screen. It rests before it lifts, as when a person puts a block down. After a flick, Chrome on Linux gives no click for a tap in the next 250 ms, also on a page without this app. */
+    swipe = async (page, [x, y], [tx, ty], { step = 0, rest = 150, held } = {}) => {
       const cdp = await page.context().newCDPSession(page),
         send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
       await send('touchStart', [{ x, y }]);
@@ -223,28 +223,8 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         /delay\(250\);\n {2}delay\(1000\);/.test(await code(page)),
         `the drag did not move the block: ${await code(page)}`
       );
-      await page.evaluate(() => {
-        window.seen = [];
-        for (const type of ['touchstart', 'touchend', 'touchcancel', 'pointerup', 'click', 'contextmenu', 'scroll'])
-          window.addEventListener(
-            type,
-            e =>
-              window.seen.push(
-                [type, e.target.closest?.('button')?.ariaLabel, e.timeStamp | 0, performance.now() | 0].join(' ')
-              ),
-            true
-          );
-      });
       await page.locator('.bfoot').getByRole('button', { name: 'Undo' }).tap();
-      const read = await page.evaluate(() => performance.now() | 0);
-      if ((await code(page)) !== BLINK) {
-        await page.waitForTimeout(2000);
-        const late = (await code(page)) === BLINK;
-        ok(
-          false,
-          `undo of the drag, ${late ? 'late' : 'never'}, read at ${read}: ${await page.evaluate(() => window.seen.join(', '))}`
-        );
-      }
+      await same(page, BLINK, 'undo of the drag');
       await seesBlink(page, () => page.locator('.run').tap());
       await page.locator('#tabs').getByRole('button', { name: 'Blocks' }).tap();
       await page.locator('.views').getByRole('button', { name: 'Code' }).tap();

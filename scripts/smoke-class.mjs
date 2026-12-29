@@ -147,10 +147,10 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
       ok(slow < 500, `the page stopped for ${Math.round(slow)} ms`);
       await checked();
       ok((await page.locator('tbody tr').count()) === 29, 'the table does not have 29 rows');
-      ok((await result(row('Student 7,'))) === 'Complete', 'a correct work is not complete');
+      ok((await result(row('Student 7,'))) === 'Checks passed', 'a correct work is not complete');
       for (const name of ['Zoë', 'Ravi'])
-        ok((await result(row(name))) !== 'Complete', `the work of ${name} is complete`);
-      ok((await result(row('mia'))) === 'Complete', 'the newest work is not in the row');
+        ok((await result(row(name))) !== 'Checks passed', `the work of ${name} is complete`);
+      ok((await result(row('mia'))) === 'Checks passed', 'the newest work is not in the row');
       await row('mia').getByText('1 older file').click();
       await row('mia').getByText('Not complete').waitFor();
 
@@ -160,6 +160,7 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
       await row('Late').getByText('Look at it').waitFor();
       await page.getByLabel('Task', { exact: true }).selectOption({ label: 'Free work (7B)' });
       ok((await page.locator('tbody tr').count()) === 1, 'the list of tasks does not work');
+      await page.getByText('The checks can miss an error.').waitFor();
       return t;
     },
     async 'class: marks stay, a copy opens, CSV and delete'() {
@@ -182,7 +183,7 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
         csv = bytes.toString('utf8');
       ok(bytes.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])), 'a spreadsheet does not see UTF-8');
       ok(
-        ['Zoë', '李雷', 'Good work', 'Complete'].every(text => csv.includes(text)),
+        ['Zoë', '李雷', 'Good work', 'Checks passed'].every(text => csv.includes(text)),
         'the CSV is not complete'
       );
       ok(!/(^|,|\n)"?=1/.test(csv), 'a name is a formula');
@@ -276,6 +277,21 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
       ok((await page.locator('tbody tr').count()) === 1, 'the deleted work is back');
       return t;
     },
+    async 'class: a tab checks the files of a tab that closes'() {
+      const t = await review({ viewport: { width: 1280, height: 860 } }),
+        { page, files } = t,
+        other = await page.context().newPage(),
+        endless = n => `void setup() { while (true) {} } // ${n}\nvoid loop() {}`;
+      other.setDefaultTimeout(30000);
+      await load(other, '/class/review');
+      await tableReady(other);
+      await files.setInputFiles(['Asha', 'Ben', 'Ravi', 'Zoë'].map((name, n) => handIn(name, { code: endless(n) })));
+      await other.getByText(/^Checked \d of 4 files$/).waitFor();
+      ok(await page.getByText(/^Checked \d of 4 files$/).isVisible(), 'the first tab was too fast for this test');
+      await page.close();
+      await other.getByText('All 4 files are checked').waitFor();
+      return { ...t, page: other };
+    },
     async 'class: from the link of the teacher to the table, with two students of one name'() {
       const size = { viewport: { width: 1280, height: 860 }, acceptDownloads: true },
         t = await review(size),
@@ -345,6 +361,9 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
       await fits(page);
       const robots = await page.locator('meta[name="robots"]').getAttribute('content');
       ok(robots.includes('noindex'), 'the page is in the search index');
+      await page.getByRole('button', { name: 'Delete the work: A-very-long' }).tap();
+      await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).tap();
+      await page.getByText('1 file is checked').waitFor();
       await page.getByRole('button', { name: 'Open the work: Asha' }).tap();
       await page.waitForFunction(() => window.AS?.app?.project.name === 'Class work: Two LEDs');
       return t;

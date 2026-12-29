@@ -216,6 +216,8 @@ const tests = {
       await page.getByRole('dialog').getByText(text).waitFor();
     await page.getByRole('dialog').getByRole('button', { name: 'Start', exact: true }).click();
     await page.getByText('Write a name first.').waitFor();
+    await named(page, '\u200b\u2800');
+    await page.getByText('Write a name first.').waitFor();
     await named(page, ' Zephyrine ');
     ok(!(await codeOf(page)).includes('my own work'), 'the task opened the own work of the student');
     ok(await page.evaluate(() => !window.AS.app.learn.run.done.size), 'the task has the steps of the own work');

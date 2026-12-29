@@ -60,10 +60,16 @@ export function useWorks() {
       checks.remove(list.current.map(w => w.id).filter(id => !saved.some(w => w.id === id)));
       show(saved);
     };
-    store.watch(() => void refresh().catch(() => setSaves(false)), signal);
+    const follow = async (left: boolean) => {
+      await refresh();
+      if (left && !signal.aborted) checks.add(list.current.filter(w => !w.result));
+    };
+    store.watch(left => void follow(left).catch(() => setSaves(false)), signal);
+    window.addEventListener('pagehide', store.leave, { signal });
     return () => {
       control.abort();
       checks.stop();
+      store.leave();
     };
   }, [change, show]);
 

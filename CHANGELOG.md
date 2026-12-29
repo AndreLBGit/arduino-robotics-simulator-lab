@@ -2,21 +2,34 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
-## Next version
+## 2.3.0
 
-- **Class mode for teachers.** On the page **Class mode** you make a link for a lesson, a project, a challenge, an example or your own circuit.
-- **Check the work of a class on one page.** Select all files of your students at the same time. The page runs the checks again and shows a table. You can open each work, give a mark, write a note and save the table as CSV. Two students with the same name have two rows. The files, marks and notes stay in your browser.
-- **Class tasks for students:** open the link of your teacher, write a first name or a nickname, and work. **Class task** at the top shows the task again.
+**Class mode for teachers**
+
+- **One link for a task.** On the page **Class mode** you select a lesson, a project, a challenge, an example or your own circuit. You can add instructions, a class and a last day.
+- **One page for all the work.** Select all files of your students at the same time. The page runs the checks again and does not trust the result in the file.
+- The table shows the steps and the problems of each student. You can open each work, give a mark, write a note and save the table as CSV.
+- Two students with the same name have two rows. A new file of the same student keeps the older files.
+- The files, the marks and the notes stay in your browser.
+- The checks can miss an error. Open the work when a result is important.
+
+**Class tasks for students**
+
+- Open the link of your teacher, write a first name or a nickname, and work. **Class task** at the top shows the task again.
 - **Hand in** saves one file for the teacher. You can correct your work and hand in again.
-- A class task has its own place. It never changes your own lessons and projects. **My work** shows your class tasks.
-- A change from a started lesson to a new lesson does not stop the guide.
-- **Class mode, the engine:** a teacher's task goes into a link, and a student's work goes into a file. The file also opens as a usual project.
-- The simulator runs the checks of a lesson, project or challenge again on the work of a student. It does not trust the result in the file.
-- A table of results for a spreadsheet, with no formulas in its cells
-- File names keep all letters of languages such as Hindi.
-- **Better checks:** a step now looks at the LEDs, the wires and the sound, not only at the pins of the Uno. This changes the lessons 2, 3, 5, 7, 8, 11, 17, 19, 21, 23 and 25 and seven projects. Your finished steps stay finished.
+- A class task has its own place. It does not change your own lessons and projects. **My work** shows your class tasks.
+
+**Better checks**
+
+- A step now looks at the LEDs, the wires and the sound, not only at the pins of the Uno. This changes the lessons 2, 3, 5, 7, 8, 11, 17, 19, 21, 23 and 25 and seven projects. Your finished steps stay finished.
 - A buzzer without a way to GND makes no sound, as on a real board.
-- A project file with wrong values gives a message, and a sketch with a very large macro does not stop the page.
+
+**Corrections**
+
+- A change from a started lesson to a new lesson does not stop the guide.
+- File names keep all letters of languages such as Hindi.
+- A project file with wrong values gives a message.
+- A sketch with a very large macro does not stop the page.
 
 ## 2.2.2
 

@@ -6,6 +6,7 @@ import home from '@/app/home.module.css';
 import {
   cellsOf,
   copyOf,
+  filesText,
   nameOf,
   rowsOf,
   sorted,
@@ -81,7 +82,7 @@ export default function Review({ starts }: { starts: Starts }) {
     });
   const askDeleteAll = () =>
     setQuestion({
-      title: `Delete all ${all.length} files from the table?`,
+      title: `Delete ${all.length === 1 ? '' : 'all '}${filesText(all.length)} from the table?`,
       text: 'This also deletes all marks and notes. Save the table as CSV first if you need them.',
       yes: 'Delete all',
       act: () => remove(all.map(w => w.id))
@@ -103,7 +104,7 @@ export default function Review({ starts }: { starts: Starts }) {
       {faults.length > 0 && (
         <section className={styles.faults} aria-labelledby="faults">
           <h2 id="faults" role="status">
-            {faults.length === 1 ? '1 file did not open' : `${faults.length} files did not open`}
+            {`${filesText(faults.length)} did not open`}
           </h2>
           <ul>
             {faults.map(({ key, file, text }) => (
@@ -123,8 +124,10 @@ export default function Review({ starts }: { starts: Starts }) {
             <progress aria-label="Checked files" value={checked} max={all.length} />
             <span role="status">
               {checked < all.length
-                ? `Checked ${checked} of ${all.length} files`
-                : `All ${all.length} files are checked`}
+                ? `Checked ${checked} of ${filesText(all.length)}`
+                : all.length === 1
+                  ? '1 file is checked'
+                  : `All ${all.length} files are checked`}
             </span>
           </div>
           <div className={styles.tools}>
@@ -161,6 +164,7 @@ export default function Review({ starts }: { starts: Starts }) {
               Delete all
             </button>
           </div>
+          <p>The checks can miss an error. If a result is important, open the work.</p>
           <table className={styles.table}>
             <thead>
               <tr>

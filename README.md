@@ -22,7 +22,7 @@ No install and no account. It is free.
 [![Stars](https://img.shields.io/github/stars/arbindpd96/arduino-robotics-simulator-lab?style=flat&color=f2b705)](https://github.com/arbindpd96/arduino-robotics-simulator-lab)
 [![Pull requests welcome](https://img.shields.io/badge/pull_requests-welcome-0b7a83)](CONTRIBUTING.md)
 
-[Features](#see-it-work) · [New in 2.2](#new-in-version-22) · [Lessons](#lessons) · [Parts](#parts) · [Install](#start-on-your-own-computer) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Help to build it](#help-to-build-it)
+[Features](#see-it-work) · [For teachers](#for-teachers) · [Lessons](#lessons) · [Parts](#parts) · [Install](#start-on-your-own-computer) · [Real Uno](#send-your-sketch-to-a-real-uno) · [Help to build it](#help-to-build-it)
 
 </div>
 
@@ -47,13 +47,30 @@ No install and no account. It is free.
 - **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
 - **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
-- **Teach a class:** Make one link for a task, then check the files of all students on one page. [Open class mode](https://arduino-robotics-simulator-lab.vercel.app/class) or [see a picture](docs/media/class-review.png).
+- **Teach a class:** Make one link for a task, then check the files of all students on one page. [See how](#for-teachers).
 - **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-dark.png">
   <img src="docs/media/workbench-light.png" alt="A weather station: a DHT11 sensor and an LCD on an Arduino Uno, with the sketch and the plotter" width="100%">
 </picture>
+
+## For teachers
+
+**New in version 2.3: class mode.** Give a task to your class with one link, and check all the work on one page. It is free, and nobody needs an account.
+
+[**Open class mode**](https://arduino-robotics-simulator-lab.vercel.app/class)
+
+<a href="https://arduino-robotics-simulator-lab.vercel.app/class"><img src="docs/media/class-mode.png" alt="Class mode in three steps. The teacher makes a link for the lesson Read a push button. A student opens it on a phone and writes a name. A table shows the result, the problems, the mark and the note for each student." width="100%"></a>
+
+1. **Make a task.** Select a lesson, a project, a robot challenge, an example or your own circuit. Add instructions and a last day.
+2. **Send the link** to your class. Each student writes a first name or a nickname and starts.
+3. **Get the files.** A student clicks **Hand in**, gets one file and sends it to you.
+4. **Check the work.** Select all files together. The page runs each circuit and each sketch again, and shows the steps and the problems.
+5. **Give marks and notes.** Then save the table as a CSV file for your spreadsheet.
+
+- **The names and the work stay private.** They are in the browser of the student, in the file and in your browser. The website does not get them.
+- **Open the work when a result is important.** The checks can miss an error. An example or your own circuit has no automatic check.
 
 ## New in version 2.2
 

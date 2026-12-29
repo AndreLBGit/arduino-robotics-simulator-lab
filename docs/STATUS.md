@@ -93,6 +93,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] World model, scenes, panel, feedback
 
 ## M5. Real compiler and real board
+- [x] The compiler of the simulator gives a clear error for very deep nesting: `lib/engine/cpp/parser.js`, `tests/cpp.test.js`
 - [x] Server build with arduino-cli (`lib/server/build.ts`, `app/api/build`)
 - [x] Send to a real Uno with Web Serial (`lib/board/`, `lib/ui/uno.js`), wire test (`lib/engine/learn/wiretest.js`)
 - [ ] Test with a real board. The present tests use `scripts/pretend-uno.js`.

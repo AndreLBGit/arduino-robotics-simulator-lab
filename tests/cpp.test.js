@@ -511,16 +511,48 @@ export default ({ AS, test, eq, ok, run, print }) => {
       );
     }
   });
-  test('a full stack gives a normal error', () => {
-    const { parse } = AS.cpp;
-    AS.cpp.parse = () => AS.cpp.parse();
+  test('a fault of the compiler gives a normal message, and the console shows the real error', () => {
+    const { parse } = AS.cpp,
+      { error } = console,
+      deep = () => deep();
+    const faults = [
+      [deep, 'too many levels'],
+      [
+        () => {
+          throw Object.assign(new Error('too much recursion'), { name: 'InternalError' });
+        },
+        'too many levels'
+      ],
+      [() => new Array(-1), 'internal error'],
+      [() => (1).toFixed(200), 'internal error'],
+      [() => 'a'.repeat(-1), 'internal error'],
+      [() => null.x, 'internal error']
+    ];
     try {
-      const { ok: good, program, diagnostics } = AS.cpp.compile('void setup() {}\nvoid loop() {}');
-      ok(!good && !program && diagnostics[0].severity === 'error', 'an error');
-      ok(diagnostics[0].message.includes('too many levels'), diagnostics[0].message);
+      for (const [fault, says] of faults) {
+        const shown = [];
+        console.error = e => shown.push(e);
+        AS.cpp.parse = fault;
+        const { ok: good, program, diagnostics } = AS.cpp.compile('void setup() {}\nvoid loop() {}');
+        ok(!good && !program && diagnostics.length === 1 && diagnostics[0].severity === 'error', 'one error');
+        ok(diagnostics[0].message.includes(says), diagnostics[0].message);
+        ok(shown.length === 1 && shown[0] instanceof Error && shown[0].stack, 'the console shows the real error');
+      }
     } finally {
       AS.cpp.parse = parse;
+      console.error = error;
     }
+  });
+  test('a struct that contains itself gives its own error at the field', () => {
+    const code = field => `struct Node {\n  int v;\n  ${field}\n};\nNode n;\nvoid setup() {}\nvoid loop() {}\n`;
+    for (const field of ['Node next;', 'Node next[2];', 'int a; Node b, c;']) {
+      const [first] = AS.cpp.compile(code(field)).diagnostics;
+      eq(
+        [first?.line, first?.message, first?.hint],
+        [3, "'Node' cannot contain itself", 'Use a pointer: Node* next;'.replace('next', /Node (\w+)/.exec(field)[1])]
+      );
+    }
+    ok(AS.cpp.compile(code('Node* next;')).ok, 'a pointer');
   });
   test('the error of too many levels shows at the line of the deepest part', () => {
     const code = n =>

@@ -2,6 +2,23 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+**Blocks beside the code**
+
+- **Build your sketch with blocks.** Select **Blocks** above the code. The C++ code stays beside the blocks and changes with each block.
+- Drag a block to its place, or click the block and then click a place. A finger and the keyboard work too.
+- Click a block to see its lines in the code. Click a line to see its block.
+- Change numbers, pins and names in the fields of a block. A wrong value shows a short reason and does not change your sketch.
+- Code with no block shows as a code block. It stays letter for letter the same.
+- A pause, an error, a stop line and the next action of a lesson show at their block.
+- With the blocks, **Undo** and **Redo** have the blocks, the typed text and the wires in one order.
+- Add `?view=blocks` to the address of a lesson or a project to open it with blocks.
+
+**Corrections**
+
+- A click on a function in the code now shows the button that opens its help text.
+
 ## 2.4.0
 
 **Circuit diagram**

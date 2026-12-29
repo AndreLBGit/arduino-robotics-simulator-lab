@@ -71,6 +71,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Open the CSV file in a full spreadsheet program. The test used only the preview of macOS.
 - [x] Version 2.3.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.5.0: block coding
+- [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`
+
 ### Version 2.4.0: multimeter and circuit diagram
 - [x] Circuit diagram: `symbols.js`, `diagram.js` and `diagram-svg.js` in `lib/engine/circuit/`, `lib/ui/diagram.js`, with the tests `tests/diagram.test.js` and `scripts/smoke-diagram.mjs`. `scripts/smoke-together.mjs` tests it with the multimeter
 - [x] The panel of the multimeter shows the circuit errors, and it leaves the tools of the breadboard free

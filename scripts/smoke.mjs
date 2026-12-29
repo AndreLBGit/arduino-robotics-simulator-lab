@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
+import { blockTests } from './smoke-blocks.mjs';
 import { classTests } from './smoke-class.mjs';
 import { diagramTests } from './smoke-diagram.mjs';
 import { meterTests } from './smoke-meter.mjs';
@@ -896,6 +897,7 @@ const tests = {
     await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
   },
+  ...blockTests({ open, load, ok, finger }),
   ...classTests({ open, load, ok, student: { named, handIn, setCode } }),
   ...diagramTests({ open, ok }),
   ...meterTests({ open, ok, finger }),

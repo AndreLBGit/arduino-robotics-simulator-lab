@@ -288,7 +288,7 @@ dialog .danger {
   width: 24%;
 }
 .table td:nth-child(6) {
-  width: 84px;
+  min-width: 72px;
 }
 .table td:nth-child(7) {
   width: 20%;

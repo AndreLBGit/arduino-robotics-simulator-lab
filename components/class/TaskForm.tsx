@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import home from '@/app/home.module.css';
 import { savedProject, savedProjects } from '@/lib/class/saved.js';
 import CopyField from './CopyField';
@@ -37,20 +37,27 @@ export default function TaskForm({ starts, limits }: { starts: Starts; limits: L
   const items = groups.flatMap(g => g.items),
     title = ownTitle ?? items.find(o => o.id === id)?.title ?? '';
 
+  const turn = useRef(0); // A change makes the link of an earlier turn wrong.
   const changed = () => {
+    turn.current++;
     setLink('');
     setError('');
+  };
+  const choose = (next: string) => {
+    setId(next);
+    setOwnTitle(null);
   };
   const select = (next: Kind | 'free') => {
     const list = optionsOf(next, starts);
     setKind(next);
     setGroups(list);
-    setId(list.flatMap(g => g.items)[0]?.id ?? '');
+    choose(list.flatMap(g => g.items)[0]?.id ?? '');
   };
   const make = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget),
-      field = (name: string) => String(data.get(name) ?? '');
+      field = (name: string) => String(data.get(name) ?? ''),
+      start = turn.current;
     setBusy(true);
     setError('');
     try {
@@ -65,6 +72,7 @@ export default function TaskForm({ starts, limits }: { starts: Starts; limits: L
       });
       if (!task) return setError('This task is not complete. Write a title and select a start.');
       const text = await AS.classTask.pack(task);
+      if (start !== turn.current) return;
       if (!text || text.length > AS.share.MAX_TEXT)
         return setError('This circuit is too large for a link. Use a circuit with fewer parts or a shorter sketch.');
       setLink(`${location.origin}/class/task#t=${text}`);
@@ -89,7 +97,7 @@ export default function TaskForm({ starts, limits }: { starts: Starts; limits: L
       {items.length > 0 ? (
         <label className={styles.field}>
           <span>{KINDS.find(([value]) => value === kind)?.[1]}</span>
-          <select value={id} onChange={e => setId(e.target.value)}>
+          <select value={id} onChange={e => choose(e.target.value)}>
             {groups.map(g => (
               <optgroup key={g.name} label={g.name}>
                 {g.items.map(o => (

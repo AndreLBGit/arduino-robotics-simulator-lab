@@ -353,6 +353,12 @@ dialog .danger {
   margin-left: 8px;
   color: var(--bad);
 }
+.page .notice {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warnbg);
+}
 .none {
   color: var(--ink2);
 }

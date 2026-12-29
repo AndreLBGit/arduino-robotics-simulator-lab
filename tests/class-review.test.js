@@ -1,5 +1,5 @@
 import { createChecker } from '../lib/class/checker.js';
-import { cellsOf, copyOf, isLate, readWork, rowsOf, sorted, tasksOf } from '../lib/class/works.js';
+import { cellsOf, copyOf, isLate, markedBefore, readWork, rowsOf, sorted, tasksOf } from '../lib/class/works.js';
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const noon = day => new Date(2027, 0, day, 12).getTime();
@@ -30,9 +30,20 @@ function pretend(log) {
 
 export default ({ AS, test, eq, ok }) => {
   const task = AS.classTask.clean({ title: 'Two LEDs', due: '2027-01-10', start: { type: 'lesson', id: 'L02' } }),
-    work = (id, student, at, more) => ({ id, student, at, task, result: null, mark: '', note: '', ...more });
+    work = (id, student, at, more) => ({
+      ...{ id, student, at, task, copy: 'copy-one', terms: 'same', result: null, mark: '', note: '' },
+      ...more
+    });
   const handIn = (student = 'Asha') =>
-    AS.handIn.write({ task, student, project: AS.lessons[1].start(), cur: task.start, progress: {}, stops: [] });
+    AS.handIn.write({
+      task,
+      student,
+      copy: 'copy-one',
+      project: AS.lessons[1].start(),
+      cur: task.start,
+      progress: {},
+      stops: []
+    });
   const file = (name, text) => new File([text], name);
 
   test('Class: the newest work of a student is the row, and the older works stay', () => {
@@ -45,7 +56,67 @@ export default ({ AS, test, eq, ok }) => {
       ]
     );
     eq(rowsOf([work('a', 'Asha', 1), work('b', 'Asha', 2, { task: { ...task, id: 'other-task' } })]).length, 2);
-    eq(rowsOf([work('a', '', 1), work('b', '', 2)]).length, 2, 'works without a name');
+    eq(rowsOf([work('a', 'Asha', 1, { copy: '' }), work('b', 'Asha', 2, { copy: '' })]).length, 2, 'no copy id');
+  });
+  test('Class: two students with one name have two rows and two lines', () => {
+    const other = { copy: 'copy-two', file: 'b.json' },
+      works = [work('a', 'Sam', 1), work('b', 'sam', 2, other), work('c', 'Sam', 3), work('d', 'Ravi', 1)],
+      rows = rowsOf(works);
+    eq(
+      rows.map(r => [r.id, r.older.length, r.notices.length]),
+      [
+        ['c', 1, 1],
+        ['b', 0, 1],
+        ['d', 0, 0]
+      ]
+    );
+    ok(rows[0].notices[0].startsWith('2 rows have this name'));
+    const [head, ...lines] = cellsOf(rows, {});
+    eq(
+      lines.map(line => [line[0], line[head.indexOf('Files')], !!line[head.indexOf('Notice')]]),
+      [
+        ['Sam', 2, true],
+        ['sam', 1, true],
+        ['Ravi', 1, false]
+      ]
+    );
+  });
+  test('Class: a file with a changed task has a notice, and its title is not in the list of tasks', () => {
+    const forged = work('x', 'Leo', 1, { copy: 'copy-two', terms: 'forged', task: { ...task, title: 'Easy' } }),
+      works = [forged, work('a', 'Asha', 1), work('b', 'Ravi', 1)];
+    eq(
+      rowsOf(works).map(r => r.notices.length),
+      [1, 0, 0]
+    );
+    eq(
+      tasksOf(works).map(t => t.title),
+      ['Two LEDs']
+    );
+    eq(
+      rowsOf(works.slice(0, 2)).map(r => r.notices.length),
+      [1, 1],
+      'one against one'
+    );
+  });
+  test('Class: the mark of an older file stays in view and in the CSV', () => {
+    const rows = rowsOf([
+        work('a', 'Asha', 1, { mark: '9', note: 'Good' }),
+        work('b', 'Asha', 2),
+        work('c', 'Asha', 3)
+      ]),
+      [head, line] = cellsOf(rows, {});
+    eq(markedBefore(rows[0]).id, 'a');
+    eq(
+      [line[head.indexOf('Mark')], line[head.indexOf('Older mark')], line[head.indexOf('Older note')]],
+      ['', '9', 'Good']
+    );
+  });
+  test('Class: the order by name knows numbers', () => {
+    const rows = rowsOf([10, 2, 1].map(n => work('k' + n, 'Kid ' + n, 1)));
+    eq(
+      sorted(rows, 'name').map(r => r.id),
+      ['k1', 'k2', 'k10']
+    );
   });
   test('Class: the order of the rows, the tasks and the late works', () => {
     const rows = rowsOf([
@@ -94,16 +165,20 @@ export default ({ AS, test, eq, ok }) => {
         'Hand in'
       )
     );
+    const damaged = JSON.parse(handIn());
+    damaged.handIn.task.start.id = 'none';
+    ok((await reason('damaged.json', JSON.stringify(damaged))).includes('is damaged'));
     ok((await readWork({ name: 'a.json', size: AS.file.MAX + 1 }, AS)).error.includes('too large'));
     ok((await readWork({ name: 'folder', size: 1, text: () => Promise.reject() }, AS)).error.includes('cannot read'));
   });
   test('Class: a work opens as a separate project', async () => {
     const { work: read } = await readWork(file('a.json', handIn()), AS);
-    eq([read.student, read.task.id, read.result], ['Asha', task.id, null]);
+    eq([read.student, read.copy, read.task.id, read.result], ['Asha', 'copy-one', task.id, null]);
     ok(Math.abs(read.at - Date.now()) < 5000, 'the time is not correct');
     const open = saved => copyOf({ ...read, id: 'x1' }, AS, () => saved),
       copy = open(null);
-    eq([copy.id, copy.project.name], ['free-class_x1', 'Asha - Two LEDs']);
+    eq([copy.id, copy.project.name], ['free-class_x1', 'Class work: Two LEDs']);
+    ok(!JSON.stringify(copy).includes('Asha'), 'the name of the student is in the project');
     eq(copy.project.parts, AS.cleanProject(AS.lessons[1].start()).parts);
     eq(open(copy.project).id, copy.id, 'the same copy opens again');
     ok(open({ ...copy.project, code: '// My change' }).id !== copy.id, 'the copy replaces the change of the teacher');

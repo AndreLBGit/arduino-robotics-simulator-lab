@@ -18,7 +18,7 @@ export default function CopyField({ label, text }: { label: string; text: string
   return (
     <div className={styles.copy}>
       <input ref={field} readOnly aria-label={label} value={text} onFocus={e => e.target.select()} />
-      <button type="button" className={home.primary} onClick={copy}>
+      <button type="button" autoFocus className={home.primary} onClick={copy}>
         {copied ? 'Copied' : 'Copy the link'}
       </button>
     </div>

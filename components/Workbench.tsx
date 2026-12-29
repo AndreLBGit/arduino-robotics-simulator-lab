@@ -5,12 +5,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { titleOf } from '@/lib/titles.js';
-import { curOf, pathOf, type Cur } from '@/lib/routes';
+import { CLASS_TASK, curOf, pathOf, type Cur } from '@/lib/routes';
 
 type App = {
   go(cur: Cur | null): void;
   destroy(): void;
   files: { openText(text: string, name?: string): Promise<void> };
+  desk: { follow(): Promise<void>; greet(): void; damaged(): Promise<void> };
 };
 
 export default function Workbench({ children }: { children: ReactNode }) {
@@ -25,20 +26,24 @@ export default function Workbench({ children }: { children: ReactNode }) {
       const { default: AS } = await import('@/lib/ui/index.js');
       await AS.sync.pull();
       const shared = curOf(location.pathname)?.id === 'new' ? await AS.readShared(location.hash) : undefined;
+      const task = await AS.classWork.read(location);
       if (!live) return;
       Object.assign(window, { AS }); // for the browser console and the tests
       const onOpen = (cur: Cur, title: string) => {
-        const to = pathOf(cur);
+        const to = cur.task ? AS.classWork.path(cur) : pathOf(cur),
+          { pathname, hash } = location;
         document.title = titleOf(to, title) ?? `${title} | Arduino Uno simulator`;
-        if (location.pathname !== to)
-          history[curOf(location.pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
+        if (to !== (cur.task ? pathname + hash : pathname))
+          history[!app.current || curOf(pathname)?.id === 'new' ? 'replaceState' : 'pushState'](null, '', to);
       };
       app.current = AS.app = new AS.App({
-        cur: curOf(location.pathname),
+        cur: task ?? curOf(location.pathname),
         shared,
         onOpen,
         home: () => router.push('/')
       });
+      if (task) AS.app.desk.greet();
+      else if (task === null) void AS.app.desk.damaged();
       // The home page gives the file that the person selected there.
       const file = sessionStorage.getItem('as.openfile');
       if (file) {
@@ -60,7 +65,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Next.js scrolls to the text below the workbench. Only a link to #about must show it.
     if (location.hash !== '#about') scrollTo({ top: 0, behavior: 'instant' });
-    app.current?.go(curOf(path));
+    // React can report an address late, after a second change. The browser has the present one.
+    const { pathname } = location;
+    if (pathname === CLASS_TASK) void app.current?.desk.follow();
+    else app.current?.go(curOf(pathname));
   }, [path]);
 
   return (

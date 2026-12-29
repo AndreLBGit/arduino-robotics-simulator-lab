@@ -12,6 +12,7 @@ const newId = () => `${Date.now().toString(36)}_${count++}`;
 /** The works of this browser, with their checks. */
 export function useWorks() {
   const list = useRef<Work[]>([]),
+    turn = useRef(0), // The number of changes in this tab.
     checker = useRef<Checker | null>(null),
     ready = useRef<Promise<void>>(Promise.resolve()),
     [works, setWorks] = useState<Work[] | null>(null),
@@ -20,24 +21,24 @@ export function useWorks() {
     [saves, setSaves] = useState(true);
 
   const show = useCallback((next: Work[]) => {
+    turn.current++;
     list.current = next;
     setWorks(next);
   }, []);
   const save = useCallback((change: Promise<void>) => change.catch(() => setSaves(false)), []);
   const change = useCallback(
-    (id: string, part: Partial<Work>) => {
-      const work = list.current.find(w => w.id === id);
-      if (!work) return;
-      const next = { ...work, ...part };
-      show(list.current.map(w => (w === work ? next : w)));
-      save(store.put(next));
+    (ids: string[], part: Partial<Work>) => {
+      if (!ids.length) return;
+      show(list.current.map(w => (ids.includes(w.id) ? { ...w, ...part } : w)));
+      save(store.patch(ids, part));
     },
     [show, save]
   );
 
   useEffect(() => {
-    let live = true;
-    const checks = createChecker((id, result) => change(id, { result }));
+    const control = new AbortController(),
+      { signal } = control,
+      checks = createChecker((id, result) => change([id], { result }));
     checker.current = checks;
     ready.current = store
       .all()
@@ -46,12 +47,22 @@ export function useWorks() {
         return [];
       })
       .then(saved => {
-        if (!live) return;
+        if (signal.aborted) return;
         show(saved);
         checks.add(saved.filter(w => !w.result));
       });
+    const refresh = async () => {
+      await ready.current;
+      const start = turn.current,
+        saved = await store.all();
+      if (signal.aborted) return;
+      if (start !== turn.current) return refresh();
+      checks.remove(list.current.map(w => w.id).filter(id => !saved.some(w => w.id === id)));
+      show(saved);
+    };
+    store.watch(() => void refresh().catch(() => setSaves(false)), signal);
     return () => {
-      live = false;
+      control.abort();
       checks.stop();
     };
   }, [change, show]);
@@ -89,8 +100,9 @@ export function useWorks() {
     save(store.remove(ids));
   };
   const checkAgain = () => {
-    checker.current?.remove(list.current.map(w => w.id));
-    show(list.current.map(w => ({ ...w, result: null })));
+    const ids = list.current.map(w => w.id);
+    checker.current?.remove(ids);
+    change(ids, { result: null });
     checker.current?.add(list.current);
   };
   return { works, faults, reading, saves, add, change, remove, checkAgain, clearFaults: () => setFaults([]) };

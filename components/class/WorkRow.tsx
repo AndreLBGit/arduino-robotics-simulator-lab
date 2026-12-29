@@ -1,10 +1,12 @@
 import type { Result, Row, Starts, Work } from '@/lib/class/works.js';
-import { isLate, nameOf, RESULTS, scoreOf, startOf } from '@/lib/class/works.js';
+import { isLate, markedBefore, nameOf, RESULTS, scoreOf, startOf } from '@/lib/class/works.js';
 import styles from './class.module.css';
 
 const SHOWN = 2;
 const time = (at: number) =>
   at ? new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'No time in the file';
+
+const date = (due: string) => new Date(`${due}T12:00`).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
 function Problems({ items }: { items: string[] }) {
   const list = (part: string[]) => (
@@ -37,12 +39,13 @@ type Props = {
   row: Row;
   starts: Starts;
   onOpen: (work: Work) => void;
-  onChange: (id: string, part: Partial<Work>) => void;
+  onChange: (ids: string[], part: Partial<Work>) => void;
   onDelete: (row: Row) => void;
 };
 export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Props) {
   const { id, task, result, older } = row,
     student = nameOf(row),
+    before = markedBefore(row),
     who = `${student}, ${task.title}`;
   return (
     <tr id={`work-${id}`}>
@@ -54,6 +57,11 @@ export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Pro
           {time(row.at)}
           {isLate(row) && <b className={styles.late}>Late</b>}
         </small>
+        {row.notices.map(text => (
+          <p key={text} className={styles.notice}>
+            {text}
+          </p>
+        ))}
         {older.length > 0 && (
           <details>
             <summary>{older.length === 1 ? '1 older file' : `${older.length} older files`}</summary>
@@ -76,6 +84,7 @@ export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Pro
         {task.title}
         <small>{startOf(row, starts)}</small>
         {task.group && <small>{task.group}</small>}
+        {task.due && <small>Last day: {date(task.due)}</small>}
       </td>
       <td data-label="Result">
         <Badge result={result} />
@@ -93,8 +102,9 @@ export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Pro
           aria-label={`Mark: ${who}`}
           maxLength={20}
           value={row.mark}
-          onChange={e => onChange(id, { mark: e.target.value })}
+          onChange={e => onChange([id], { mark: e.target.value })}
         />
+        {before?.mark && <small>Older file: {before.mark}</small>}
       </td>
       <td data-label="Note">
         <textarea
@@ -102,8 +112,9 @@ export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Pro
           rows={1}
           maxLength={1000}
           value={row.note}
-          onChange={e => onChange(id, { note: e.target.value })}
+          onChange={e => onChange([id], { note: e.target.value })}
         />
+        {before?.note && <small>Older file: {before.note}</small>}
       </td>
       <td>
         <button type="button" className="btn" aria-label={`Delete the work: ${who}`} onClick={() => onDelete(row)}>

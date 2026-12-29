@@ -1,4 +1,6 @@
 // The browser tests of the block view. scripts/smoke.mjs runs them.
+import AS from '../lib/engine/index.js';
+
 const DESKTOP = { viewport: { width: 1500, height: 900 } },
   PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
@@ -58,6 +60,10 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
     card = (page, name) => page.locator('.bpal').getByRole('button', { name, exact: true }).first(),
     place = (page, name) => page.locator('.bcanvas').getByRole('button', { name, exact: true }),
     block = (page, name) => page.locator('.bcanvas').getByRole('group', { name }).first(),
+    choose = async (field, value) => {
+      await field.focus();
+      await field.selectOption(value);
+    },
     middle = async e => {
       const b = await e.boundingBox();
       return [b.x + b.width / 2, b.y + b.height / 2];
@@ -86,7 +92,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       },
       async set(name, value) {
         const f = page.locator('.bcanvas').getByLabel(name, { exact: true });
-        if ((await f.evaluate(e => e.tagName)) === 'SELECT') await f.selectOption(value);
+        if ((await f.evaluate(e => e.tagName)) === 'SELECT') await choose(f, value);
         else {
           await f.fill(value);
           await f.press('Enter');
@@ -143,11 +149,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await ui.add('wait 1000 milliseconds', 'in loop, after set pin 13 to HIGH', 'Time');
       await ui.set('time in wait 1000 milliseconds', '250');
       await ui.add('set pin 13 to HIGH', 'in loop, after wait 250 milliseconds', 'Pins');
-      await page
-        .locator('.bcanvas')
-        .getByLabel('value in set pin 13 to HIGH', { exact: true })
-        .last()
-        .selectOption('LOW');
+      await choose(page.locator('.bcanvas').getByLabel('value in set pin 13 to HIGH', { exact: true }).last(), 'LOW');
       await ui.add('wait 1000 milliseconds', 'in loop, after set pin 13 to LOW', 'Time');
       await same(page, BLINK, 'the sketch is different');
     },
@@ -672,6 +674,208 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await same(page, loop(5), 'a wrong number changes the loop');
       return t;
     },
+    async 'blocks: a reader that throws does not stop the app'() {
+      const t = await open('/example/alarm?view=blocks', { ...DESKTOP, init: 'scripts/faulty-reader.js' }),
+        { page, errors } = t,
+        panel = page.locator('.bbroken'),
+        faulty = on => page.evaluate(v => (window.faulty = v), on),
+        works = async when => {
+          await panel.waitFor();
+          ok((await panel.innerText()).includes('The blocks cannot show this sketch.'), `${when}: no message`);
+          ok((await page.locator('#stage [data-id], #stage svg g').count()) > 5, `${when}: no circuit`);
+          await page.evaluate(() => window.AS.app.run());
+          await page.waitForFunction(() => window.AS.app.sim.state === 'running' && window.AS.app.sim.ms > 5);
+          await page.evaluate(() => window.AS.app.sim.stop());
+          const saved = await page.evaluate(() => {
+            const { app, store, slotOf } = window.AS;
+            app.saveNow();
+            return store.get('p.' + slotOf(app.cur))?.code === app.editor.code;
+          });
+          ok(saved, `${when}: the project is not saved`);
+        };
+      await works('at the start');
+      ok((await page.locator('.bcard').count()) > 40, 'the list of new blocks is empty');
+      await faulty(false);
+      await page.evaluate(() => window.AS.app.editor.replaceAll(window.AS.app.editor.code + '// a\n'));
+      await page.locator('.bcanvas .blk').first().waitFor();
+      await drawn(page, 'after the fault');
+
+      await faulty(true);
+      await block(page, /^set pin 2 as INPUT/)
+        .locator('.bicon')
+        .click();
+      await page.getByRole('button', { name: 'Copy', exact: true }).click();
+      await works('after an edit');
+      await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+      await works('after Undo');
+      await panel.getByRole('button', { name: 'Show the code' }).click();
+      ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
+      await faulty(false);
+      await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
+      await drawn(page, 'after a new start of the view');
+
+      const before = await code(page);
+      await page.evaluate(() => {
+        window.AS.blocks.copy =
+          window.AS.blocks.set =
+          window.AS.blocks.places =
+            () => {
+              throw new Error('A fault of an edit.');
+            };
+      });
+      await block(page, /^set pin 2 as INPUT/)
+        .locator('.bicon')
+        .click();
+      await page.getByRole('button', { name: 'Copy', exact: true }).click();
+      await page.getByText('This change is not possible. Your sketch stays the same.').first().waitFor();
+      await page.getByRole('button', { name: 'Move', exact: true }).click();
+      await mouse(page).set('note in play note 900 on pin 7', '950');
+      await same(page, before, 'a fault of an edit changes the sketch');
+      const told = errors.splice(0);
+      for (const text of ['A fault of the reader.', 'A fault of an edit.'])
+        ok(
+          told.filter(q => q.includes(text)).length === 1,
+          `the console has not one time "${text}": ${told.join(' | ')}`
+        );
+      ok(told.length === 2, `other errors: ${told.join(' | ')}`);
+      return t;
+    },
+    async 'blocks: a hostile sketch from each source'() {
+      const evil = '<img src=x onerror="window.hit=1"><svg onload="window.hit=1">',
+        names = ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf'],
+        text = `// ${evil}\n#define A ${'/*\n*/'.repeat(8000)}\nchar s[] = "</script>${evil.replaceAll('"', "'")}";\n\nvoid setup() {\n  Serial.println("${evil.replaceAll('"', "'")}");\n}\n\nvoid loop() {\n${names.map(n => `  ${n}();\n`).join('')}  delay(5);\n}\n`,
+        project = { ...AS.examples.find(x => x.id === 'alarm').make(), name: evil, code: text },
+        t = await blocks('/project/new'),
+        { page, errors } = t,
+        look = async why => {
+          await page
+            .waitForFunction(q => window.AS?.app?.editor.code === q, text, { timeout: 15000 })
+            .catch(() => {
+              throw new Error(`${why}: the sketch does not open`);
+            });
+          if (!(await page.locator('.blocks').isVisible()))
+            await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
+          await page.locator('.bcanvas .blk, .bbroken').first().waitFor();
+          const r = await page.evaluate(() => ({
+            hit: window.hit,
+            made: document.querySelectorAll('img[src="x"], svg[onload]').length,
+            parts: window.AS.app.project.parts.length,
+            views: window.AS.app.ws.views.size
+          }));
+          ok(!r.hit && !r.made, `${why}: the text of the sketch makes an element`);
+          ok(r.parts && r.views === r.parts, `${why}: the circuit is empty`);
+          errors.splice(0).forEach(q => ok(/RangeError|TypeError/.test(q), `${why}: ${q}`));
+        },
+        go = async path => {
+          await page.goto('about:blank');
+          await load(page, path);
+        },
+        json = AS.file.write({ project, cur: { type: 'free', id: 'file-1' } }),
+        task = AS.classTask.clean({ title: 'Free work', group: '7B', start: { type: 'free' }, project }),
+        work = AS.handIn.write({ task, student: 'Sam', copy: 'copy-sam-1', project, cur: task.start }),
+        link = await AS.share.pack(project);
+      await go(`/project/new#p=${link}`);
+      await look('a share link');
+      await go(`/project/new?view=blocks#p=${link}`);
+      await look('a share link with ?view=blocks');
+      await go('/class/task?view=blocks#t=' + (await AS.classTask.pack(task)));
+      await named(page, 'Sam');
+      await look('a class task');
+      await go('/example/alarm?view=blocks');
+      await page.evaluate(q => window.AS.app.files.openText(q, 'a.ino'), text);
+      await look('an .ino file');
+      await go('/project/new?view=blocks');
+      await page.evaluate(q => window.AS.app.files.openText(q, 'a.json'), json);
+      await look('a .json file');
+      await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
+      await go('/class/review');
+      const files = page.getByLabel('Files of your students');
+      await page.locator('button:enabled', { hasText: 'Select files' }).waitFor();
+      await files.setInputFiles({ name: 'sam.json', mimeType: 'application/json', buffer: Buffer.from(work) });
+      await page.getByRole('button', { name: /^Open the work: Sam/ }).click();
+      await look('a hand-in');
+      return t;
+    },
+    async 'blocks: a sketch with 2000 variables opens, and a larger one shows a message'() {
+      const large = n =>
+          `${Array.from({ length: n }, (_, i) => `int v${i} = ${i};\n`).join('')}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
+        t = await blocks('/project/new'),
+        { page } = t,
+        r = await page.evaluate(
+          ([text, normal]) => {
+            const { app } = window.AS,
+              time = work => {
+                const start = performance.now();
+                work();
+                document.body.getBoundingClientRect();
+                return performance.now() - start;
+              };
+            let n = 0;
+            const slower = Math.max(
+              1,
+              time(() => {
+                for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
+              }) / normal
+            );
+            app.editor.setCode(text);
+            const open = time(() => app.blocks.sync()),
+              key = app.blocks.tree.all.find(e => e.block.kind === 'delay').block.key;
+            app.blocks.select(key);
+            const edit = time(() => app.blocks.copy());
+            return { open, edit, slower, elements: document.querySelectorAll('.blocks *').length, n };
+          },
+          [large(2000), 30]
+        );
+      console.log(
+        `     2000 variables: open ${Math.round(r.open)} ms, edit ${Math.round(r.edit)} ms, ${r.elements} elements`
+      );
+      await drawn(page);
+      ok(r.elements < 60000, `${r.elements} elements`);
+      ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `too slow: ${JSON.stringify(r)}`);
+      await page.evaluate(q => window.AS.app.editor.setCode(q), large(3100));
+      await page.getByText('This sketch is too large for the blocks.').waitFor();
+      ok((await page.locator('.bcanvas .blk').count()) === 0, 'a sketch that is too large has blocks');
+      await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
+      ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
+      return t;
+    },
+    async 'blocks: the list of a field with the keyboard and a finger'() {
+      const text =
+          'int light = 1;\nint water = 2;\n\nvoid setup() {\n}\n\nvoid loop() {\n  light = 3;\n  delay(light);\n}\n',
+        sketch = page => page.evaluate(q => window.AS.app.editor.replaceAll(q), text),
+        t = await blocks('/project/new'),
+        { page } = t,
+        keys = keyboard(page),
+        name = 'name in set light to 3',
+        list = (page, q) => page.locator('.bcanvas').getByLabel(q, { exact: true });
+      await sketch(page);
+      await drawn(page);
+      await block(page, /^set light to 3/)
+        .locator('.bicon')
+        .click();
+      await keys.set(name, 'water');
+      await same(page, text.replace('light = 3', 'water = 3'), 'the list with the keyboard');
+      ok(
+        (await list(page, 'name in set water to 3').locator('option').allInnerTexts()).join() === 'light,water',
+        'the list does not have the two variables'
+      );
+      await list(page, 'time in wait light milliseconds').focus();
+      const words = await page.evaluate(() => [...document.activeElement.list.options].map(o => o.value));
+      ok(words.includes('light') && words.includes('water'), `the words of the field: ${words}`);
+
+      const phone = await blocks('/project/new', PHONE);
+      await sketch(phone.page);
+      await drawn(phone.page);
+      const field = list(phone.page, name);
+      ok((await field.evaluate(e => e.tagName)) === 'SELECT', 'a phone does not show its own list');
+      await field.tap();
+      ok((await field.locator('option').count()) === 2, 'a tap does not fill the list');
+      await field.selectOption('water');
+      await same(phone.page, text.replace('light = 3', 'water = 3'), 'the list with a finger');
+      ok(!phone.errors.length, phone.errors.join());
+      await phone.page.context().close();
+      return t;
+    },
     async 'blocks: only the person changes the saved view'() {
       const t = await blocks('/project/new', PHONE),
         { page } = t,
@@ -971,11 +1175,7 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await ui.set('pin in set pin 13 to HIGH', '8');
       await ui.add('set pin 13 to HIGH', 'in if light < 700, else');
       await ui.set('pin in set pin 13 to HIGH', '8');
-      await page
-        .locator('.bcanvas')
-        .getByLabel('value in set pin 8 to HIGH', { exact: true })
-        .last()
-        .selectOption('LOW');
+      await choose(page.locator('.bcanvas').getByLabel('value in set pin 8 to HIGH', { exact: true }).last(), 'LOW');
       await pass(page, 'code');
       return t;
     },

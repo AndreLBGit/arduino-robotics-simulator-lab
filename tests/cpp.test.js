@@ -436,4 +436,38 @@ export default ({ AS, test, eq, ok, run, print }) => {
         '#define M12 1\nint x = M0;\nvoid setup() {}\nvoid loop() {}';
     ok(AS.cpp.compile(code).diagnostics[0].message.includes('too large'));
   });
+
+  const many = (text, n) => text.repeat(n),
+    line4 = code => `int a;\nint f(int x) { return x; }\nvoid setup() {\n${code}\n}\nvoid loop() {}\n`,
+    DEEP = {
+      '( )': n => line4(`a = ${many('(', n)}1${many(')', n)};`),
+      '{ }': n => line4(many('{', n) + many('}', n)),
+      '[ ]': n => 'int b[2];' + line4(`a = ${many('b[', n)}0${many(']', n)};`),
+      'if in if': n => line4(many('if (a) {', n) + many('}', n)),
+      'else if': n => line4('if (a) {}' + many(' else if (a) {}', n)),
+      'do in do': n => line4(many('do ', n) + 'a = 1;' + many(' while (a);', n)),
+      'switch in switch': n => line4(many('switch (a) { case 1: ', n) + many('}', n)),
+      calls: n => line4(`a = ${many('f(', n)}1${many(')', n)};`),
+      casts: n => line4(`a = ${many('(int)', n)}1;`),
+      signs: n => line4(`a = ${many('- ', n)}1;`),
+      choices: n => line4(`a = ${many('a ? 1 : ', n)}1;`),
+      'a long sum': n => line4(`a = 1${many(' + 1', n)};`),
+      'brackets with sums': n => line4(`a = ${many('(', n)}1${many(many(' + 1', 50) + ')', n)};`),
+      'macros in macros': n => '#define F(x) x\n' + line4(`a = ${many('F(', n)}1${many(')', n)};`)
+    };
+  test('code with very many levels gives an error at its line', () => {
+    for (const [name, make] of Object.entries(DEEP)) {
+      ok(AS.cpp.compile(make(8)).ok, name + ' with 8 levels');
+      const { ok: good, diagnostics } = AS.cpp.compile(make(name === 'brackets with sums' ? 300 : 10000));
+      ok(!good && /too many levels|is too large/.test(diagnostics[0].message), `${name}: ${diagnostics[0]?.message}`);
+      eq(diagnostics[0].line, name === 'macros in macros' ? 5 : 4, name);
+    }
+    const { diagnostics } = AS.cpp.compile(`int${many('*', 10000)} p;\nvoid setup() {}\nvoid loop() {}`);
+    ok(diagnostics[0].message.includes('too many levels'), 'pointers');
+  });
+  test('100 blocks in blocks and a sum of 300 parts still compile', () => {
+    ok(AS.cpp.compile(DEEP['{ }'](100)).ok);
+    ok(AS.cpp.compile(DEEP['a long sum'](300)).ok);
+    ok(AS.cpp.compile(DEEP['else if'](200)).ok);
+  });
 };

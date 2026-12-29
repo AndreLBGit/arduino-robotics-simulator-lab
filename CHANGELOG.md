@@ -21,6 +21,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **Voltage:** V DC shows the mean of 300 ms. V AC shows the RMS value without the DC part. The meter is a load of 10 MΩ, as a real meter.
 - **Current:** click a wire. The wire opens, and its current flows through the meter. A current input across a supply blows its fuse. The panel says why.
 - **Resistance, continuity and diode:** stop the sketch first. The meter then uses its own small source. Continuity makes a sound below 50 Ω.
+- The panel shows a circuit error while the meter is open. A card does not cover the wire that you must click.
 - Hold a push button to measure its contact. This works during a run and when the sketch is stopped.
 - The meter does not go into your project, your file or your link.
 

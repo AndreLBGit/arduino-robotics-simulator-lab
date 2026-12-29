@@ -206,12 +206,12 @@ export const meterTests = ({ open, ok, finger }) => {
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('ArrowRight');
       ok(await panel.getByRole('radio', { name: 'Current up to 200 mA' }).isChecked(), 'the arrow keys do not work');
+      await says(/^Pin 8 supplies 19\d mA\./);
       await panel.getByRole('combobox', { name: 'Wire' }).selectOption(await wireOf(page, '8'));
-      const fuse = panel.getByRole('button', { name: 'Put in a new fuse' });
-      if (await fuse.isVisible()) await fuse.press('Enter');
       await t.value(MA, 'mA', 0.03);
       await page.keyboard.press('Escape');
       await panel.waitFor({ state: 'hidden' });
+      await page.locator('.callout', { hasText: 'Pin 8 supplies' }).waitFor();
       await page.getByRole('button', { name: 'Make a wire with the keyboard' }).press('Enter');
       const wire = page.getByRole('dialog');
       for (const [from, to] of [

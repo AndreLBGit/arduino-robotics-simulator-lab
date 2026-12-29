@@ -4038,6 +4038,9 @@ body:not([data-layout='learn']) .coach .tostep {
   box-shadow: var(--sh2);
   animation: rise var(--m2) var(--out);
 }
+.metering .callout {
+  display: none;
+}
 .callout > .ico {
   color: var(--bad);
   margin-top: 2px;

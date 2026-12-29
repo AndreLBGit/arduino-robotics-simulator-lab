@@ -25,6 +25,10 @@ const QUESTIONS: [string, string][] = [
     'Yes. You write C++ sketches with setup() and loop(), as in the Arduino IDE. It includes libraries for servo motors, displays, NeoPixels and sensors. Some libraries are not available yet.'
   ],
   [
+    'Can I measure my circuit and see its diagram?',
+    'Yes. The multimeter measures voltage, current, resistance, continuity and diodes. The app also draws the circuit diagram of your breadboard. You can save it as SVG or PNG.'
+  ],
+  [
     'Can I learn robotics without a robot kit?',
     'Yes. You write the code for a robot car with two motors, a distance sensor and three line sensors. Then you race it, park it or find the way out of a maze.'
   ],

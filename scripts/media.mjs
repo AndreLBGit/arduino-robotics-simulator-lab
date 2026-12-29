@@ -16,10 +16,12 @@ const URL0 = process.env.APP_URL || 'http://localhost:3000',
 const browser = await chromium.launch({ channel: 'chrome' });
 
 /** Opens the app in a new profile with an empty store. */
-async function open(url, { width = 1440, height = 900, dark = false, scale = 1, init } = {}) {
+async function open(url, { width = 1440, height = 900, dark = false, scale = 1, touch = false, init } = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: scale,
+    hasTouch: touch,
+    isMobile: touch,
     colorScheme: dark ? 'dark' : 'light'
   });
   await noStore(context);
@@ -760,6 +762,22 @@ void loop() {
     }, project);
     await page.waitForFunction(() => document.querySelector('.mv').textContent === '12.50');
     await still(page, 'instruments');
+  },
+  /** The block view: a lesson, a sensor, a code block and a phone. */
+  async blocks() {
+    const shots = [
+      ['blocks-blink', '/lesson/1', {}, app => app.learn.begin()],
+      ['blocks-sensor', '/example/alarm', {}, () => document.querySelector('.blk.g-sound .bicon').click()],
+      ['blocks-code', '/example/scanner', { dark: true }, () => document.querySelector('.blk.g-code .bicon').click()],
+      ['blocks-phone', '/example/alarm', { width: 390, height: 844, touch: true }, () => {}]
+    ];
+    for (const [name, path, size, act] of shots) {
+      const page = await open(path + '?view=blocks', { width: 1500, height: 860, scale: 1.5, ...size });
+      await page.evaluate(lesson => lesson || window.AS.app.layout.set('build'), path.startsWith('/lesson'));
+      await page.evaluate(`(${act})(window.AS.app)`);
+      await page.waitForTimeout(500);
+      await still(page, name);
+    }
   },
   /** Four diagrams on one sheet: an LED, a motor, a display and the largest lesson. */
   async diagrams() {

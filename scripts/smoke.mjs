@@ -14,6 +14,17 @@ const ok = (v, m) => {
   if (!v) throw new Error(m);
 };
 
+/** Opens a path, or loads the present page again. Then waits until the page can answer a click. */
+async function load(page, path) {
+  if (path === undefined) await page.reload();
+  else await page.goto(URL0 + path);
+  await page.waitForFunction(() =>
+    document.getElementById('lab')
+      ? window.AS?.app
+      : Object.keys(document.querySelector('main') ?? {}).some(key => key.startsWith('__react'))
+  );
+}
+
 /** Opens a page with an empty store, so the test does not change your projects. */
 async function open(url, { init, items, answers = {}, ...options }) {
   const context = await browser.newContext(options),
@@ -28,9 +39,7 @@ async function open(url, { init, items, answers = {}, ...options }) {
     if (m.type() === 'error' && !(online && m.text().includes('403') && m.location().url.includes('/api/')))
       errors.push(`${m.text()} ${m.location().url}`);
   });
-  await page.goto(URL0 + url);
-  if (/lesson|example|challenge|project|build|class\/task/.test(url))
-    await page.waitForFunction(() => window.AS && window.AS.app);
+  await load(page, url);
   await page.waitForTimeout(300);
   const at = (x, y) =>
     page.evaluate(
@@ -202,7 +211,7 @@ const tests = {
       L.run.done.add(L.lesson.steps[0].id);
       L.save();
     });
-    await page.goto(URL0 + (await taskLink()));
+    await load(page, await taskLink());
     for (const text of ['Then write <b>one</b> comment.', '7B', '20 May 2030', '5. Read a push button'])
       await page.getByRole('dialog').getByText(text).waitFor();
     await page.getByRole('dialog').getByRole('button', { name: 'Start', exact: true }).click();
@@ -218,7 +227,7 @@ const tests = {
       L.save();
     });
     await setCode(page, mine);
-    await page.reload();
+    await load(page);
     await page.getByText('Welcome back, Zephyrine.').waitFor();
     ok((await codeOf(page)) === mine, 'the reload lost the work');
     const first = await handIn(page);
@@ -288,7 +297,7 @@ const tests = {
     await named(page, 'Asha');
     const first = await handIn(page);
     ok(/^[0-9a-f]{24}$/.test(first.copy), `the copy id is "${first.copy}"`);
-    await page.reload();
+    await load(page);
     await setCode(page, '// new version\n');
     ok((await handIn(page)).copy === first.copy, 'the second file of a student has a different copy id');
     await page.getByRole('button', { name: 'Class task', exact: true }).click();
@@ -332,7 +341,7 @@ const tests = {
     await setCode(one.page, '// own\n');
     const own = await sent();
     ok(own['p.L05'] && own.progress.v.L05.done.length === 1, 'the test server got no work');
-    await one.page.goto(URL0 + (await taskLink()));
+    await load(one.page, await taskLink());
     await named(one.page, 'Asha');
     await finish(one.page, 2);
     await setCode(one.page, '// Asha\n');
@@ -357,7 +366,7 @@ const tests = {
         set.call(this, k, v);
       };
     });
-    await page.goto(URL0 + (await taskLink()));
+    await load(page, await taskLink());
     await named(page, 'Asha');
     await page.getByText('Not saved. Click Save to keep a file.').waitFor();
     ok((await handIn(page)).student === 'Asha', 'the student cannot hand in');
@@ -371,7 +380,7 @@ const tests = {
     await page.getByRole('heading', { name: 'This task link does not work' }).waitFor();
     await page.getByRole('button', { name: 'Go to the lessons' }).click();
     await page.getByRole('button', { name: 'Start with lesson 1' }).waitFor();
-    await page.goto(URL0 + link);
+    await load(page, link);
     await named(page, 'Asha');
     await page.evaluate(() => (location.hash = '#t=damaged'));
     await page.getByRole('heading', { name: 'This task link does not work' }).waitFor();
@@ -407,7 +416,7 @@ const tests = {
     ok(await page.evaluate(() => !window.AS.app.mine().length), 'the task is in the list of own projects');
     await page.getByRole('button', { name: /^Look at the curve ?Asha/ }).tap();
     await page.waitForFunction(() => window.AS.app.editor.code === '// Asha\n');
-    await page.reload();
+    await load(page);
     await page.getByText('Welcome back, Asha.').waitFor();
     await page.getByRole('button', { name: 'Lessons', exact: true }).first().tap();
     await page.getByRole('tab', { name: 'My work' }).tap();
@@ -475,11 +484,9 @@ const tests = {
     await page.evaluate(() => window.AS.app.newProject());
     await page.waitForURL('**/project/**');
     await tab('| Arduino Uno simulator');
-    await page.goto(URL0 + '/project/new');
-    await page.waitForFunction(() => window.AS?.app);
+    await load(page, '/project/new');
     ok(!(await page.locator('#about').count()), 'a free project shows a text');
-    await page.goto(URL0 + '/lesson/2#about');
-    await page.waitForFunction(() => window.AS?.app);
+    await load(page, '/lesson/2#about');
     await page.waitForTimeout(300);
     ok(await page.evaluate(() => scrollY > 800), 'a link to the text opens the workbench');
     return t;

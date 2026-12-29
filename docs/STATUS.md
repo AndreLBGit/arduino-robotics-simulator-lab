@@ -35,6 +35,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Text for each public page, for people and search engines (`lib/pages.js`, `lib/titles.js`, `components/About.tsx`, `scripts/pages.mjs`)
 - [x] Class mode, part A: the task link, the hand-in file, the new check and the table (`lib/engine/learn/class.js`, `lib/engine/learn/recheck.js`)
 - [x] Class mode, part B: the task link, the own place and the hand-in (`app/(lab)/class/task/`, `lib/ui/class.js`)
+- [ ] An extra button or potentiometer that the sketch does not use can make a correct lesson fail (L06, L08, L12, L13, L17 to L20, L22)
 - [ ] Class mode, part C: the pages of the teacher
 
 ## M2. Part platform and P1 catalogue
@@ -88,4 +89,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 1387 unit tests, 123 sketches and the build. 28 browser tests.
+29 Dec 2026: format, lint, typecheck, 1478 unit tests, 123 sketches and the build. 19 browser tests.

@@ -1,8 +1,10 @@
 // Uses the app in a real browser with a mouse, a keyboard and a finger. Start the app first, then: node scripts/smoke.mjs
 // node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
+import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
 import { noStore } from './no-store.mjs';
+import AS from '../lib/engine/index.js';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000';
 const online = !/\/\/(localhost|127\.0\.0\.1)/.test(URL0); // The server of a public website refuses its API.
@@ -26,7 +28,8 @@ async function open(url, { init, answers = {}, ...options }) {
       errors.push(`${m.text()} ${m.location().url}`);
   });
   await page.goto(URL0 + url);
-  if (/lesson|example|challenge|project|build/.test(url)) await page.waitForFunction(() => window.AS && window.AS.app);
+  if (/lesson|example|challenge|project|build|class\/task/.test(url))
+    await page.waitForFunction(() => window.AS && window.AS.app);
   await page.waitForTimeout(300);
   const at = (x, y) =>
     page.evaluate(
@@ -136,7 +139,152 @@ const remote = async (t, press) => {
   }
 };
 
+const TASK = {
+  v: 1,
+  id: 'smoketask1',
+  title: 'Read a button',
+  text: 'Do all steps.\nThen write <b>one</b> comment.',
+  group: '7B',
+  due: '2030-05-20',
+  start: { type: 'lesson', id: 'L05' }
+};
+const taskLink = async task => '/class/task#t=' + (await AS.classTask.pack({ ...TASK, ...task }));
+const named = async (page, name) => {
+  await page.getByLabel('Your first name or a nickname').fill(name);
+  await page.getByRole('dialog').getByRole('button', { name: 'Start', exact: true }).click();
+};
+const setCode = (page, code) =>
+  page.evaluate(code => {
+    window.AS.app.editor.setCode(code);
+    window.AS.app.codeChanged();
+    window.AS.app.saveNow();
+  }, code);
+const codeOf = page => page.evaluate(() => window.AS.app.editor.code);
+/** Clicks "Hand in" in the class task and reads the file. */
+async function handIn(page) {
+  await page.getByRole('button', { name: 'Class task', exact: true }).click();
+  const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('dialog').getByRole('button', { name: 'Hand in', exact: true }).click()
+    ]),
+    work = AS.handIn.read(await readFile(await file.path(), 'utf8'));
+  await page.getByRole('heading', { name: 'Send the file to your teacher' }).waitFor();
+  await page.getByRole('button', { name: 'Back to my work' }).click();
+  ok(work, 'the file is not a class file');
+  return { ...work, file: file.suggestedFilename() };
+}
+
 const tests = {
+  async 'class task: name, reload, own place, hand in two times'() {
+    const t = await open('/lesson/5', { viewport: { width: 1280, height: 800 } }),
+      { page } = t,
+      sent = [],
+      own = '// my own work\nvoid setup() {}\nvoid loop() {}\n',
+      mine = '// class work\nvoid setup() {}\nvoid loop() {}\n';
+    page.on('request', r => sent.push(r.url() + (r.postData() || '')));
+    await setCode(page, own);
+    await page.evaluate(() => {
+      const L = window.AS.app.learn;
+      L.run.done.add(L.lesson.steps[0].id);
+      L.save();
+    });
+    await page.goto(URL0 + (await taskLink()));
+    for (const text of ['Then write <b>one</b> comment.', '7B', '20 May 2030', '5. Read a push button'])
+      await page.getByRole('dialog').getByText(text).waitFor();
+    await page.getByRole('dialog').getByRole('button', { name: 'Start', exact: true }).click();
+    await page.getByText('Write a name first.').waitFor();
+    await named(page, ' Zephyrine ');
+    ok(!(await codeOf(page)).includes('my own work'), 'the task opened the own work of the student');
+    ok(await page.evaluate(() => !window.AS.app.learn.run.done.size), 'the task has the steps of the own work');
+    await page.locator('#learn').getByRole('button', { name: 'Start', exact: true }).click();
+    await page.evaluate(() => {
+      const L = window.AS.app.learn;
+      L.run.done.add(L.lesson.steps[0].id);
+      L.run.done.add(L.lesson.steps[1].id);
+      L.save();
+    });
+    await setCode(page, mine);
+    await page.reload();
+    await page.getByText('Welcome back, Zephyrine.').waitFor();
+    ok((await codeOf(page)) === mine, 'the reload lost the work');
+    const first = await handIn(page);
+    ok(first.file.startsWith('Zephyrine - Read a button'), first.file);
+    ok(first.student === 'Zephyrine' && first.task.id === TASK.id, 'the file has the wrong student or task');
+    ok(first.project.code === mine && first.place.done.length === 2, 'the file has the wrong work');
+    await setCode(page, mine + '// corrected\n');
+    ok((await handIn(page)).project.code.includes('corrected'), 'the second file has the old work');
+    await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[4]));
+    ok((await codeOf(page)) === own, 'the class task changed the own work');
+    ok(await page.evaluate(() => window.AS.app.learn.run.done.size === 1), 'the class task changed the own steps');
+    ok(new URL(page.url()).pathname === '/lesson/5', page.url());
+    await page.goBack();
+    await page.waitForFunction(code => window.AS.app.editor.code.startsWith(code), mine);
+    ok(!sent.some(s => s.includes('Zephyrine')), 'the name went to a server');
+    return t;
+  },
+  async 'class task: a damaged link and a page that is not in the search index'() {
+    const link = await taskLink(),
+      t = await open(link.slice(0, -20), { viewport: { width: 1280, height: 800 } }),
+      { page } = t,
+      get = async path => (await page.request.get(URL0 + path)).text();
+    await page.getByRole('heading', { name: 'This task link does not work' }).waitFor();
+    await page.getByRole('button', { name: 'Go to the lessons' }).click();
+    await page.getByRole('button', { name: 'Start with lesson 1' }).waitFor();
+    await page.goto(URL0 + link);
+    await named(page, 'Asha');
+    await page.evaluate(() => (location.hash = '#t=damaged'));
+    await page.getByRole('heading', { name: 'This task link does not work' }).waitFor();
+    await page.getByRole('button', { name: 'Close this message' }).click();
+    ok(await page.evaluate(() => window.AS.app.cur.task === 'smoketask1'), 'a damaged link closed the task');
+    ok(/<meta name="robots" content="noindex/.test(await get('/class/task')), 'the page has no noindex');
+    ok(!(await get('/sitemap.xml')).includes('/class/task'), 'the page is in the sitemap');
+    return t;
+  },
+  async 'class task: a teacher project and two students on one phone'() {
+    const project = { ...AS.examples.find(x => x.id === 'charge').make(), name: 'Charge it' },
+      t = await open(
+        await taskLink({ id: 'smoketask2', title: 'Look at the curve', start: { type: 'free' }, project }),
+        {
+          viewport: { width: 390, height: 844 },
+          hasTouch: true,
+          isMobile: true
+        }
+      ),
+      { page } = t,
+      parts = () => page.evaluate(() => window.AS.app.project.parts.length);
+    await named(page, 'Asha');
+    ok((await parts()) === project.parts.length, 'the project of the teacher is not open');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
+    await setCode(page, '// Asha\n');
+    await page.getByRole('button', { name: 'Class task', exact: true }).tap();
+    await page.getByRole('button', { name: 'I am not Asha' }).tap();
+    await named(page, 'Ben');
+    ok((await codeOf(page)) === project.code, 'the second student got the work of the first student');
+    ok((await handIn(page)).student === 'Ben', 'the file has the wrong student');
+    await page.getByRole('button', { name: 'Lessons', exact: true }).first().tap();
+    await page.getByRole('tab', { name: 'My work' }).tap();
+    ok(await page.evaluate(() => !window.AS.app.mine().length), 'the task is in the list of own projects');
+    await page.getByRole('button', { name: /^Look at the curve ?Asha/ }).tap();
+    await page.waitForFunction(() => window.AS.app.editor.code === '// Asha\n');
+    return t;
+  },
+  async 'class task: a robot challenge keeps its own stars'() {
+    const t = await open(await taskLink({ id: 'smoketask3', start: { type: 'challenge', id: AS.challenges[0].id } }), {
+        viewport: { width: 1280, height: 800 }
+      }),
+      { page } = t,
+      id = AS.challenges[0].id;
+    await named(page, 'Asha');
+    await page.evaluate(() => {
+      const g = window.AS.app.learn.game;
+      g.keep({ score: g.c.stars[0], stars: 2 });
+      g.draw();
+    });
+    ok((await handIn(page)).place.stars === 2, 'the file has no stars');
+    ok(await page.evaluate(id => !window.AS.app.learn.prog[id], id), 'the task changed the own result');
+    await page.locator('#learn').getByRole('button', { name: 'Hand in', exact: true }).waitFor();
+    return t;
+  },
   async 'server HTML of each public page'() {
     const t = await open('/', {});
     await checkPages(URL0);

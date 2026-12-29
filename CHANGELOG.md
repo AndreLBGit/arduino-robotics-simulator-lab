@@ -2,6 +2,12 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+- **Class tasks for students:** open the link of your teacher, write a first name or a nickname, and work. **Class task** at the top shows the task again.
+- **Hand in** saves one file for the teacher. You can correct your work and hand in again.
+- A class task has its own place. It never changes your own lessons and projects. **My work** shows your class tasks.
+
 ## 2.2.1
 
 - **A text for each lesson, project, challenge and example.** It is below the workbench, with the parts, the steps and related pages. Lessons and projects also have a list of words. Scroll down, or click **File**, then **About this page**.

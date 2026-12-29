@@ -1,5 +1,6 @@
 // The addresses of the workbench. Each lesson, example and project has its own address.
-export type Cur = { type: 'lesson' | 'example' | 'challenge' | 'build' | 'free'; id: string };
+export type Cur = { type: 'lesson' | 'example' | 'challenge' | 'build' | 'free'; id: string; task?: string };
+export const CLASS_TASK = '/class/task';
 
 export const pathOf = (c: Cur) =>
   c.type === 'lesson'

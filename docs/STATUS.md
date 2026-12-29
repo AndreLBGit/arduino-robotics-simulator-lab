@@ -31,6 +31,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Project file: save, open, continue (`lib/engine/learn/file.js`, `lib/ui/files.js`, `components/home/OpenFile.tsx`)
 - [x] Code guide (`lib/engine/learn/lookup.js`, `lib/ui/lookup.js`)
 - [x] 16 projects in four levels (`lib/engine/learn/projects-1.js` to `projects-4.js`, `app/(lab)/build/`)
+- [x] Class mode, student side: task link, own place, hand in (`app/(lab)/class/task/`, `lib/ui/class.js`)
 - [x] Website on Vercel, search data (`lib/site.ts`, `app/sitemap.ts`, `app/robots.ts`, `components/Questions.tsx`)
 - [x] Text for each public page, for people and search engines (`lib/pages.js`, `lib/titles.js`, `components/About.tsx`, `scripts/pages.mjs`)
 

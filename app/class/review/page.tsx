@@ -3,7 +3,8 @@ import home from '@/app/home.module.css';
 import Frame from '@/components/class/Frame';
 import Review from '@/components/class/Review';
 import styles from '@/components/class/class.module.css';
-import { challenges } from '@/lib/catalog';
+import { builds, challenges, examples, lessons } from '@/lib/catalog';
+import type { Starts } from '@/lib/class/works.js';
 
 export const metadata: Metadata = {
   title: 'Check the work of your class',
@@ -11,7 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false },
   alternates: {}
 };
-const units = Object.fromEntries(challenges.map(({ id, unit }) => [id, unit]));
+const starts: Starts = Object.fromEntries([
+  ...lessons.map(l => [l.id, { name: `Lesson ${l.n}: ${l.title}` }]),
+  ...builds.map(b => [b.id, { name: `Project: ${b.title}` }]),
+  ...challenges.map(c => [c.id, { name: `Robot challenge: ${c.title}`, unit: c.unit }]),
+  ...examples.map(x => [x.id, { name: `Example: ${x.title}` }])
+]);
 
 export default function ReviewPage() {
   return (
@@ -22,7 +28,7 @@ export default function ReviewPage() {
           Select all files that your students sent. This page runs the checks again on your computer.
         </p>
       </header>
-      <Review units={units} />
+      <Review starts={starts} />
     </Frame>
   );
 }

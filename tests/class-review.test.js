@@ -69,12 +69,13 @@ export default ({ AS, test, eq, ok }) => {
     const run = { task: { ...task, start: { type: 'challenge', id: 'c-line' } }, mark: '9', note: 'Good' },
       result = { state: 'part', done: 1, total: 2, score: 14.26, stars: 2, problems: ['One', 'Two'] },
       [head, row] = cellsOf(rowsOf([work('a', 'Zoë', noon(11), { ...run, result, file: 'z.json' })]), {
-        'c-line': 's'
+        'c-line': { name: 'Line', unit: 's' }
       });
     eq(row.length, head.length);
     const cell = name => row[head.indexOf(name)];
-    eq(['Student', 'Handed in', 'Late', 'Result', 'Score', 'Problems', 'Mark', 'File'].map(cell), [
+    eq(['Student', 'Start', 'Handed in', 'Late', 'Result', 'Score', 'Problems', 'Mark', 'File'].map(cell), [
       'Zoë',
+      'Line',
       '2027-01-11 12:00',
       'Late',
       'Not complete',
@@ -100,9 +101,12 @@ export default ({ AS, test, eq, ok }) => {
     const { work: read } = await readWork(file('a.json', handIn()), AS);
     eq([read.student, read.task.id, read.result], ['Asha', task.id, null]);
     ok(Math.abs(read.at - Date.now()) < 5000, 'the time is not correct');
-    const copy = AS.file.read(copyOf({ ...read, id: 'x1' }, AS));
-    eq([copy.place.type, copy.place.id, copy.project.name], ['free', 'free-class_x1', 'Asha - Two LEDs']);
+    const open = saved => copyOf({ ...read, id: 'x1' }, AS, () => saved),
+      copy = open(null);
+    eq([copy.id, copy.project.name], ['free-class_x1', 'Asha - Two LEDs']);
     eq(copy.project.parts, AS.cleanProject(AS.lessons[1].start()).parts);
+    eq(open(copy.project).id, copy.id, 'the same copy opens again');
+    ok(open({ ...copy.project, code: '// My change' }).id !== copy.id, 'the copy replaces the change of the teacher');
   });
   test('Class: each work gets a result, also after an endless or a broken check', async () => {
     const log = { running: 0, most: 0, stopped: 0 },

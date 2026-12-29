@@ -116,4 +116,18 @@ export default ({ AS, test, ok, eq }) => {
     eq(handIn.name(make(), ''), 'Student - Blink two LEDs.json');
     eq(handIn.name(make(), 'आशा'), 'आशा - Blink two LEDs.json');
   });
+  test('Class: a table for a spreadsheet has no formula', () => {
+    const cells = ['=1+1', '+1', '-1', '@A1', '|x', '%x', '\t=1', ' =1', '\u200b=1', '＝1'],
+      text = handIn.csv([['Name', 'Mark'], ...cells.map(c => [c, 5])]),
+      rows = text.slice(1).split('\r\n');
+    eq([text[0], rows[0], rows.at(-1)], ['\ufeff', 'Name,Mark', '']);
+    rows.slice(1, -1).forEach((r, i) => ok(/^"?'/.test(r) && r.endsWith(',5'), `${cells[i]} gives ${r}`));
+  });
+  test('Class: a table keeps each cell in its place', () => {
+    eq(
+      handIn.csv([['Say "hi", Asha', 'a\nb', -2.5, null, 'x;y', 'आशा']]),
+      '\ufeff"Say ""hi"", Asha","a\nb",-2.5,,"x;y",आशा\r\n'
+    );
+    eq(handIn.csv([]), '\ufeff');
+  });
 };

@@ -46,6 +46,7 @@ export const classTests = ({ open, ok }) => {
       checked: () => t.page.getByText(/^All \d+ files are checked$/).waitFor({ timeout: 60000 })
     };
   };
+  const result = row => row.locator('[data-label="Result"]').innerText();
   const makeLink = async page => {
     await page.getByRole('button', { name: 'Make the link' }).click();
     const link = await page.getByLabel('Link for your class').inputValue();
@@ -127,10 +128,10 @@ export const classTests = ({ open, ok }) => {
       ok(slow < 500, `the page stopped for ${Math.round(slow)} ms`);
       await checked();
       ok((await page.locator('tbody tr').count()) === 29, 'the table does not have 29 rows');
-      ok((await row('Student 7,').innerText()).includes('Complete'), 'a correct work is not complete');
+      ok((await result(row('Student 7,'))) === 'Complete', 'a correct work is not complete');
       for (const name of ['Zoë', 'Ravi'])
-        ok(!/^Complete$/m.test(await row(name).innerText()), `the work of ${name} is complete`);
-      ok(/^Complete$/m.test(await row('mia').innerText()), 'the newest work is not in the row');
+        ok((await result(row(name))) !== 'Complete', `the work of ${name} is complete`);
+      ok((await result(row('mia'))) === 'Complete', 'the newest work is not in the row');
       await row('mia').getByText('1 older file').click();
       await row('mia').getByText('Not complete').waitFor();
 
@@ -174,6 +175,7 @@ export const classTests = ({ open, ok }) => {
         await page.evaluate(() => window.AS.app.cur.type === 'free' && !window.AS.store.get('progress')?.L02),
         'the work changed the lesson of the teacher'
       );
+      ok((await page.evaluate(() => window.AS.app.mine().length)) === 1, 'one work gives more than one project');
       await page.goBack();
       await row('Zoë').waitFor();
       await page.waitForFunction(() => document.activeElement?.textContent === 'Zoë');

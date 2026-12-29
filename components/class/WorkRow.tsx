@@ -1,5 +1,5 @@
-import type { Work, Row, Result } from '@/lib/class/works.js';
-import { isLate, nameOf, RESULTS, scoreOf } from '@/lib/class/works.js';
+import type { Result, Row, Starts, Work } from '@/lib/class/works.js';
+import { isLate, nameOf, RESULTS, scoreOf, startOf } from '@/lib/class/works.js';
 import styles from './class.module.css';
 
 const SHOWN = 2;
@@ -35,12 +35,12 @@ const Badge = ({ result }: { result: Result | null }) => (
 
 type Props = {
   row: Row;
-  units: Record<string, string>;
+  starts: Starts;
   onOpen: (work: Work) => void;
   onChange: (id: string, part: Partial<Work>) => void;
   onDelete: (row: Row) => void;
 };
-export default function WorkRow({ row, units, onOpen, onChange, onDelete }: Props) {
+export default function WorkRow({ row, starts, onOpen, onChange, onDelete }: Props) {
   const { id, task, result, older } = row,
     student = nameOf(row),
     who = `${student}, ${task.title}`;
@@ -74,13 +74,14 @@ export default function WorkRow({ row, units, onOpen, onChange, onDelete }: Prop
       </th>
       <td data-label="Task">
         {task.title}
+        <small>{startOf(row, starts)}</small>
         {task.group && <small>{task.group}</small>}
       </td>
       <td data-label="Result">
         <Badge result={result} />
         {result?.score !== undefined && (
           <small>
-            {scoreOf(row, units)}
+            {scoreOf(row, starts)}
             {result.stars !== undefined && `, ${result.stars} of 3 stars`}
           </small>
         )}

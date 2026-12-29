@@ -3,7 +3,18 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import home from '@/app/home.module.css';
-import { cellsOf, copyOf, nameOf, rowsOf, sorted, tasksOf, type Row, type Work } from '@/lib/class/works.js';
+import {
+  cellsOf,
+  copyOf,
+  nameOf,
+  rowsOf,
+  sorted,
+  tasksOf,
+  type Row,
+  type Starts,
+  type Work
+} from '@/lib/class/works.js';
+import { savedProject, saveProject } from '@/lib/class/saved.js';
 import Confirm, { type Question } from './Confirm';
 import FilePicker from './FilePicker';
 import WorkRow from './WorkRow';
@@ -28,11 +39,12 @@ function saveFile(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-export default function Review({ units }: { units: Record<string, string> }) {
+export default function Review({ starts }: { starts: Starts }) {
   const router = useRouter(),
     { works, faults, reading, saves, add, change, remove, checkAgain, clearFaults } = useWorks(),
     [task, setTask] = useState(''),
     [sort, setSort] = useState<Sort>('name'),
+    [full, setFull] = useState(false),
     [question, setQuestion] = useState<Question | null>(null);
   const loaded = works !== null,
     all = works ?? [],
@@ -49,12 +61,17 @@ export default function Review({ units }: { units: Record<string, string> }) {
   }, [loaded]);
 
   const open = async (work: Work, row: Row) => {
-    sessionStorage.setItem('as.openfile', JSON.stringify({ name: 'work.json', text: copyOf(work, await engine()) }));
+    const { id, project } = copyOf(work, await engine(), savedProject);
+    try {
+      saveProject(id, project);
+    } catch {
+      return setFull(true);
+    }
     sessionStorage.setItem(LAST, `work-${row.id}`);
-    router.push('/project/new');
+    router.push(`/project/${id}`);
   };
   const csv = async () =>
-    saveFile('Class work.csv', (await engine()).handIn.csv(cellsOf(rows, units)), 'text/csv;charset=utf-8');
+    saveFile('Class work.csv', (await engine()).handIn.csv(cellsOf(rows, starts)), 'text/csv;charset=utf-8');
   const askDelete = (row: Row) =>
     setQuestion({
       title: 'Delete this work?',
@@ -76,6 +93,11 @@ export default function Review({ units }: { units: Record<string, string> }) {
       {!saves && (
         <p className={styles.error} role="alert">
           This browser cannot keep the table. Save it as CSV before you close the page.
+        </p>
+      )}
+      {full && (
+        <p className={styles.error} role="alert">
+          The work cannot open, because this browser has no more space. Delete old projects in My work first.
         </p>
       )}
       {faults.length > 0 && (
@@ -109,7 +131,7 @@ export default function Review({ units }: { units: Record<string, string> }) {
             {tasks.length > 1 && (
               <label>
                 Task
-                <select value={only} onChange={e => setTask(e.target.value)}>
+                <select aria-label="Task" value={only} onChange={e => setTask(e.target.value)}>
                   <option value="">All tasks</option>
                   {tasks.map(t => (
                     <option key={t.id} value={t.id}>
@@ -121,7 +143,7 @@ export default function Review({ units }: { units: Record<string, string> }) {
             )}
             <label>
               Order
-              <select value={sort} onChange={e => setSort(e.target.value as Sort)}>
+              <select aria-label="Order" value={sort} onChange={e => setSort(e.target.value as Sort)}>
                 {SORTS.map(([value, name]) => (
                   <option key={value} value={value}>
                     {name}
@@ -154,7 +176,7 @@ export default function Review({ units }: { units: Record<string, string> }) {
                 <WorkRow
                   key={row.id}
                   row={row}
-                  units={units}
+                  starts={starts}
                   onOpen={work => open(work, row)}
                   onChange={change}
                   onDelete={askDelete}

@@ -428,4 +428,12 @@ export default ({ AS, test, eq, ok, run, print }) => {
     ok(s.us > 0);
   });
   test('empty loop moves time', () => ok(run('void setup() {} void loop() {}', 50).us >= 49999));
+
+  test('a macro that becomes very large gives a message', () => {
+    const ten = n => `#define M${n} ${`M${n + 1} `.repeat(10)}\n`,
+      code =
+        Array.from({ length: 12 }, (_, i) => ten(i)).join('') +
+        '#define M12 1\nint x = M0;\nvoid setup() {}\nvoid loop() {}';
+    ok(AS.cpp.compile(code).diagnostics[0].message.includes('too large'));
+  });
 };

@@ -381,4 +381,17 @@ export default ({ AS, test, near, eq, ok, run }) => {
     const ms = Date.now() - t;
     ok(ms < 2500, `5 s took ${ms} ms`);
   });
+
+  test('a buzzer with no way to GND makes no sound', () => {
+    const p = AS.lessons.find(l => l.id === 'L12').solution(),
+      heard = project => {
+        const s = new AS.Sim(project);
+        s.start();
+        s.runFor(100);
+        return s.part('BZ1').st.f;
+      };
+    ok(heard(structuredClone(p)) > 200, 'the answer makes a sound');
+    p.wires = p.wires.filter(w => w.a.pin !== 'GND3');
+    ok(!heard(p), 'no GND, no sound');
+  });
 };

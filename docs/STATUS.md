@@ -72,7 +72,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Version 2.3.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
 ## M3. Instruments
-- [ ] Multimeter with probes and fuses
+- [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser
 
 ## M4. Environment
@@ -98,4 +98,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 1491 unit tests, 123 sketches and the build. 38 browser tests.
+29 Dec 2026: format, lint, typecheck, 1572 unit tests, 123 sketches and the build. 44 browser tests.

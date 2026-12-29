@@ -388,7 +388,7 @@ export default async function Home() {
                   <div>
                     <dt>Tools</dt>
                     <dd>
-                      Serial Monitor, plotter, pin scope, voltmeter, breakpoints, a variable view and slow motion to
+                      Serial Monitor, plotter, pin scope, multimeter, breakpoints, a variable view and slow motion to
                       1/1000 speed.
                     </dd>
                   </div>
@@ -430,7 +430,7 @@ export default async function Home() {
                 <h3>Not available yet</h3>
                 <ul>
                   <li>Upload to a real board from this website. Your own copy of the app can do it.</li>
-                  <li>A multimeter with probes and an oscilloscope</li>
+                  <li>An oscilloscope</li>
                   <li>
                     More parts. The <a href={`${REPO}/blob/main/docs/CATALOGUE.md`}>plan</a> has more than 100.
                   </li>

@@ -28,7 +28,7 @@
 | A. 3D | A second view of the same project. The flat canvas stays the editor. | Hole pitch is 2.54 mm. Exact wire work in perspective is slow, and the coach is tightly coupled to the SVG layers. |
 | B. Catalogue | 126 kinds in 18 model classes. One data file for each part. | "Every possible part" has no end. The classes make a new part cheap. |
 | C. Environment | One `AS.World` for each project. A project without a world behaves as it does today. | The 26 lessons do not change. |
-| D. Instruments | Multimeter, oscilloscope and supply are parts with probe wires. | The solver then loads the circuit as a real meter does. |
+| D. Instruments | The multimeter is a tool with two probes. The oscilloscope and the supply are parts with probe wires. | The solver then loads the circuit as a real meter does. |
 | E. Course | 72 projects in 8 levels. All 26 present lessons stay. | See `docs/COURSE.md`. |
 | F. Compiler | Two engines. "Simulator" (JS) is the default. "Real chip" (avr8js and arduino-cli) is optional. | Step debugging and lessons need the JS engine. The real path needs a download. |
 | React | React owns the shell only. `lib/ui` stays plain DOM. | A port is a risk to all lessons and gives no user value. |
@@ -103,7 +103,7 @@ Each milestone ends with a working app, a green `npm run verify` on the runner, 
 
 ### M3. Instruments
 **Work**
-- `dmm`: a free part with a dial, 3 sockets (COM, V/Ω/mA, 10A) and two probe wires. A probe uses the present wire-end drag. A probe does not fill a hole.
+- Multimeter: a tool of the workbench, not a part. It has a dial and two probes. The project, the file and the links do not contain it. A probe does not fill a hole.
 
 | Dial | Model between the probes | Display |
 |---|---|---|
@@ -116,8 +116,8 @@ Each milestone ends with a working app, a green `npm run verify` on the runner, 
 | Diode | 1 mA source | Forward voltage or `OL` |
 
 - The display has 1999 counts, automatic range and 3 updates each second.
-- The fuse opens when the current is above its limit for 10 ms. The meter then shows 0 and the hover card gives the cause.
-- Wire current: `AS.netlist(project, { sense: Set<wireId> })` keeps a selected wire as a 1 mΩ element. The inspector shows its current. The lesson text says that a real meter goes in series.
+- The fuse opens when the current is above its limit for 10 ms. The meter then shows 0 and its panel gives the cause.
+- Wire current: `AS.netlist(project, openWire)` leaves out one wire. The meter is then in series between its two ends.
 - `circuit.watch(net) -> AS.Trace` gives a trace for any net.
 - `scope`: 2 channels with ground clips. It has time and voltage for each division, trigger (edge, level, auto, normal, single), cursors, and frequency, duty and peak values.
 - `psu`: 0 to 30 V, limit 0 to 3 A, CV and CC lights.
@@ -127,7 +127,7 @@ Each milestone ends with a working app, a green `npm run verify` on the runner, 
 - Unit tests: the voltage of a divider within 1 %, a blown fuse across 5 V, `OL` on an open circuit, the trigger on a 1 kHz PWM signal.
 
 **Risk**
-- The meter load changes a lesson check. No lesson project contains a meter at the start.
+- The meter load changes a lesson check. `tests/lessons.test.js` runs each solution with a voltmeter and with an ammeter.
 
 ### M4. Environment
 **Work**

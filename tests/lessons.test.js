@@ -4,9 +4,10 @@ export default ({ AS, test, ok }) => {
   const only = process.env.LESSON,
     part = process.env.PART; // PART=0/3 runs one third of the lessons
   const clone = p => JSON.parse(JSON.stringify(p));
-  function attempt(run, step, project) {
+  function attempt(run, step, project, meter) {
     // returns '' or the reason
     const sim = new AS.Sim(clone(project));
+    if (meter) sim.connect(meter(sim.project));
     run.sim = sim;
     run.h.sim = sim;
     run.h.resetRun();
@@ -81,4 +82,43 @@ export default ({ AS, test, ok }) => {
         ok(!why, `step "${step.id}": ${why}`);
       }
     });
+
+  // A multimeter in the circuit is only a small load, so each solution must also pass with it.
+  // The 10 A input has 0.01 Ω. The mA input has 1 Ω, which correctly changes the values of a few lessons.
+  const uno = pin => ({ part: 'uno', pin }),
+    voltmeter = () => {
+      const m = new AS.Meter('vdc');
+      m.setProbe(0, uno('5V'));
+      m.setProbe(1, uno('GND1'));
+      return m;
+    },
+    usedPins = p => [...new Set(p.wires.flatMap(w => [w.a, w.b]).filter(e => e.part === 'uno'))].map(e => e.pin),
+    onPin = pin => () => {
+      const m = voltmeter();
+      m.setProbe(0, uno(pin));
+      return m;
+    },
+    ammeter = id => () => {
+      const m = new AS.Meter('a10');
+      m.setWire(id);
+      return m;
+    };
+  for (const L of list) {
+    const all = (name, meters) =>
+      test(`${L.id} ${name}`, () => {
+        const start = clone(L.start()),
+          sol = L.solution ? L.solution() : start,
+          run = new AS.LessonRun(L, new AS.Sim(clone(start)));
+        for (const step of run.all) {
+          const project = step.sol ? step.sol() : sol;
+          for (const [what, meter] of meters(project)) {
+            run.done.delete(step.id);
+            const why = attempt(run, step, project, meter);
+            ok(!why, `step "${step.id}", ${what}: ${why}`);
+          }
+        }
+      });
+    all('with a voltmeter', p => usedPins(p).map(pin => ['pin ' + pin, onPin(pin)]));
+    all('with an ammeter', p => p.wires.map(w => ['wire ' + w.id, ammeter(w.id)]));
+  }
 };

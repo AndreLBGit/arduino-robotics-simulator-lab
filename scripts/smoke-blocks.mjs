@@ -856,6 +856,28 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await phone.page.context().close();
       return t;
     },
+    async 'blocks: the comment of a block, also beside a parameter with the name note'() {
+      const t = await blocks('/project/new'),
+        { page } = t,
+        text = (value, remark) =>
+          `void f(int note) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n  f(${value});  // ${remark}\n}\n`,
+        row = page.locator('.bcanvas .blk.g-functions:not(.holds) > .bline'),
+        change = async (field, value) => {
+          await field.fill(value);
+          await field.press('Enter');
+        };
+      await page.evaluate(q => window.AS.app.editor.replaceAll(q), text(5, 'hello'));
+      await drawn(page);
+      await change(row.locator('.bremark > input'), 'good morning');
+      await same(page, text(5, 'good morning'), 'the comment');
+      ok(await page.evaluate(() => !!document.activeElement.closest('.bremark')), 'the focus is not in the comment');
+      await change(row.locator('.bslot:not(.bremark) > input'), '7');
+      await same(page, text(7, 'good morning'), 'the parameter');
+      await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+      await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+      await same(page, text(5, 'hello'), 'Undo of the comment');
+      return t;
+    },
     async 'blocks: only the person changes the saved view'() {
       const t = await blocks('/project/new', PHONE),
         { page } = t,

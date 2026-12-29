@@ -1097,7 +1097,10 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       const field = page.locator('.bcanvas').getByLabel('time in wait 1000 milliseconds', { exact: true });
       await field.fill('12);');
       await field.press('Enter');
-      ok(await page.locator('.bwhy').isVisible(), 'no reason for the wrong value');
+      const reason = page.locator('.bcanvas .blk.g-time > .bwhy');
+      ok(await reason.isVisible(), 'no reason for the wrong value');
+      await page.locator('.blk.g-code > .bwhy').waitFor();
+      ok((await reason.count()) === 1, 'the message of the compiler removes the reason of the field');
       await same(page, text, 'a wrong value changes the sketch');
       await mouse(page).set('time in wait 1000 milliseconds', '20');
       await own.locator('.bicon').click();

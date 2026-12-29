@@ -98,5 +98,7 @@ One short record for each decision.
 - **Proof:** each edit compares all words, signs and comments with the old sketch. A difference outside the changed block stops the edit. Only new `{ }`, `( )` and lines at the top can come.
 - **Loop counters:** a new block never selects a counter by itself. The counter of a repeat block is not in the lists, because the block does not show it. A count block shows its counter, so its value is in the lists.
 - **Repeat or count:** "repeat 10 times" shows only if the loop really turns 10 times. Each other `for` shows as a count block.
-- **Start values:** a value that leaves the control part of a loop leaves a value that ends the loop (`lib/engine/blocks/start.js`). The step of a loop is never 0.
+- **Start values:** a value that leaves the control part of a loop leaves a value that ends the loop, if the engine can calculate it (`lib/engine/blocks/start.js`). The step gets 1.
+- **Endless loops:** an edit cannot make a count block endless if its start, limit and step are numbers (`lib/engine/blocks/turns.js`). A counter that is too large for its type is also endless.
+- **Limit:** the engine does not know the numbers in variables and sensors. After an edit, `while (0 + b < goal)` or a step of `digitalRead(2)` can be endless.
 - **Text from a stranger:** no word of a sketch is the key of a plain object. Very deep text gives an error or a code block.

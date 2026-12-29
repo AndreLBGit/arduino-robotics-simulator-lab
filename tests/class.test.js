@@ -113,6 +113,8 @@ export default ({ AS, test, ok, eq }) => {
   test('Class: the name of a hand-in file is safe', () => {
     eq(handIn.name(make(), 'Asha'), 'Asha - Blink two LEDs.json');
     eq(handIn.name(make({ title: 'a/b:c' }), '../<Asha>\n'), 'Asha - a b c.json');
+    for (const empty of ['\u200b', '\u200d\u200c', '\u3164', '\u2060\u00ad'])
+      eq(handIn.name(make(), empty), 'Student - Blink two LEDs.json', 'an invisible name');
     eq(handIn.name(make(), ''), 'Student - Blink two LEDs.json');
     eq(handIn.name(make(), 'आशा'), 'आशा - Blink two LEDs.json');
   });
@@ -122,6 +124,10 @@ export default ({ AS, test, ok, eq }) => {
       rows = text.slice(1).split('\r\n');
     eq([text[0], rows[0], rows.at(-1)], ['\ufeff', 'Name,Mark', '']);
     rows.slice(1, -1).forEach((r, i) => ok(/^"?'/.test(r) && r.endsWith(',5'), `${cells[i]} gives ${r}`));
+  });
+  test('Class: a table is also safe if ; or a tab splits its cells', () => {
+    const [, row] = handIn.csv([['x'], ['a;=1+1; -2\t@b\n+3;c']]).split('\r\n');
+    eq(row, `"a;'=1+1;' -2\t'@b\n'+3;c"`);
   });
   test('Class: a table keeps each cell in its place', () => {
     eq(

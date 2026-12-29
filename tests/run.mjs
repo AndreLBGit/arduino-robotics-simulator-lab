@@ -17,7 +17,8 @@ if (!only || only !== '--one') {
     shares = {
       'lessons.test.js': LESSON ? 1 : 3,
       'projects.test.js': PROJECT ? 1 : 3,
-      'recheck.test.js': ITEM ? 1 : 8
+      'recheck.test.js': ITEM ? 1 : 8,
+      'wrong-work.test.js': ITEM ? 1 : 10
     };
   const jobs = files.flatMap(f => {
     const n = shares[f] || 1;

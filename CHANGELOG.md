@@ -2,12 +2,12 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
-## Next version
+## 2.2.1
 
 - **A text for each lesson, project, challenge and example.** It is below the workbench, with the parts, the steps, the words and related pages. Scroll down, or click **File**, then **About this page**.
 - Each example page shows its sketch as text.
 - Search engines can read each page without JavaScript. Titles use the words that a student types.
-- The home page is 44 % smaller, because the drawings of the parts are now separate files.
+- The HTML of the home page is 44 % smaller. The drawings of the parts are now separate files, and the pictures have fewer sizes.
 
 ## 2.2.0
 

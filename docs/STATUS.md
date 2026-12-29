@@ -51,6 +51,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] New README design, `docs/INSTALL.md`, moving banner and part pictures (`node scripts/media.mjs hero,parts`)
 - [x] Version 2.2.0 in `package.json`, and the full list of changes in `CHANGELOG.md`
 
+### Version 2.2.1: text for each public page
+- [x] Version 2.2.1 in `package.json`, and the list of changes in `CHANGELOG.md`
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser

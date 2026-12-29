@@ -71,6 +71,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Open the CSV file in a full spreadsheet program. The test used only the preview of macOS.
 - [x] Version 2.3.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.4.0: multimeter and circuit diagram
+- [x] Circuit diagram: `symbols.js`, `diagram.js` and `diagram-svg.js` in `lib/engine/circuit/`, `lib/ui/diagram.js`, with the tests `tests/diagram.test.js` and `scripts/smoke-diagram.mjs`. `scripts/smoke-together.mjs` tests it with the multimeter
+
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -98,4 +101,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 1576 unit tests, 123 sketches and the build. 47 browser tests.
+29 Dec 2026: format, lint, typecheck, 1599 unit tests, 123 sketches and the build. 57 browser tests.

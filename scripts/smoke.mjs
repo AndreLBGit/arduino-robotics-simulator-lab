@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
 import { classTests } from './smoke-class.mjs';
+import { diagramTests } from './smoke-diagram.mjs';
 import { meterTests } from './smoke-meter.mjs';
+import { togetherTests } from './smoke-together.mjs';
 import { noStore } from './no-store.mjs';
 import AS from '../lib/engine/index.js';
 
@@ -891,7 +893,9 @@ const tests = {
     return t;
   },
   ...classTests({ open, load, ok, student: { named, handIn, setCode } }),
-  ...meterTests({ open, ok, finger })
+  ...diagramTests({ open, ok }),
+  ...meterTests({ open, ok, finger }),
+  ...togetherTests({ open, ok })
 };
 
 let bad = 0;

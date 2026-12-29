@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import AS from '../lib/engine/index.js';
 import { noStore } from './no-store.mjs';
 import { cards, drawings } from './cards.mjs';
 import { classPicture } from './class-media.mjs';
@@ -725,6 +726,33 @@ void loop() {
     });
     await page.waitForTimeout(500);
     await still(page, 'canvas');
+  },
+  async diagram() {
+    const page = await open('/example/reaction', { width: 1500, height: 860, scale: 1.5 });
+    await page.evaluate(() => {
+      const { app } = window.AS;
+      app.layout.set('canvas');
+      app.ws.diagram.toggle(true);
+      app.ws.diagram.pin({ part: 'R1', pin: 'A' });
+    });
+    await page.waitForTimeout(500);
+    await still(page, 'circuit-diagram');
+  },
+  /** Four diagrams on one sheet: an LED, a motor, a display and the largest lesson. */
+  async diagrams() {
+    const lesson = id => AS.lessons.find(l => l.id === id).solution(),
+      build = AS.projects
+        .find(p => p.id === 'b-plant')
+        .steps.at(-1)
+        .sol(),
+      list = [lesson('L10'), lesson('L14'), build, lesson('L21')].map(p =>
+        AS.diagramSvg(AS.diagram(p), { props: id => p.parts.find(q => q.id === id).props })
+      ),
+      page = await browser.newPage({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: 1.5 });
+    await page.setContent(
+      `<body style="margin:0"><div id="sheet" style="display:grid;grid-template-columns:auto auto;gap:14px;padding:14px;width:max-content;background:#e4e0d3">${list.join('')}</div>`
+    );
+    await page.locator('#sheet').screenshot({ path: `${OUT}/circuit-diagrams.png` });
   },
   async real() {
     const page = await open('/example/weather', { scale: 1.5 });

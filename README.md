@@ -49,6 +49,7 @@ No install and no account. It is free.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
 - **Teach a class:** Make one link for a task, then check the files of all students on one page. [See how](#for-teachers).
 - **Multimeter:** Put a red and a black probe on the circuit. Measure voltage, current, resistance, continuity and diodes. The fuse blows if you connect it incorrectly. [See a picture](docs/media/multimeter.png).
+- **Circuit diagram:** Click **Circuit diagram** to see your breadboard as a diagram with standard symbols. It changes with each edit. Save it as SVG or PNG. [See a picture](docs/media/circuit-diagram.png).
 - **Measure:** Plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>

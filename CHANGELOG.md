@@ -4,6 +4,17 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 ## Next version
 
+**Circuit diagram**
+
+- **The app draws the circuit diagram of your breadboard.** Click **Circuit diagram** in the tools of the work area. It has the symbols of books and data sheets, and it changes with each edit.
+- Click a symbol to select the same part on the breadboard. Click a line to mark the full connection in both views.
+- During a run, the diagram shows the light of each LED, a pressed button and the voltage of the marked line.
+- A leg with no connection has an open end. It is red if the part needs this connection. A short circuit between the supplies has a warning.
+- Use the multimeter and the diagram at the same time. The diagram shows your circuit without the meter.
+- If the fuse is open, the diagram shows the voltage on each side of the multimeter.
+- Save the diagram as SVG or PNG for a report or a worksheet.
+- The list of connections has the same information as text, for example for a screen reader.
+
 **Multimeter with two probes**
 
 - The multimeter replaces the voltmeter. It has a red probe and a black probe (COM). Click two points, drag a probe, or type the points.

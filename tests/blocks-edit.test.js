@@ -1,13 +1,7 @@
 // Many random edits with blocks on all sketches of the app. The numbers are the same in each run.
 // EDITS=20 makes 20 times more edits. SEED=7 selects other edits. PART=0/4 runs one quarter of the sketches.
-import { lost, sketches, walk } from './block-sketches.js';
+import { dice, difficult, lost, piecesOf, sketches, walk } from './block-sketches.js';
 
-const dice = seed => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 const LINE_END = /[\r\n]/;
 const letters = text => text.replace(/[ \t\r\n\u00a0]+/g, '');
 
@@ -21,15 +15,16 @@ const REASONS = {
   'a function has no answer, or an answer that it cannot give': /return/,
   'a constant changes': /read-only|const/,
   'a calculation divides by 0': /zero/,
+  'a list is too large for the memory': /^the variables need \d+ bytes, but the Uno has 2048 bytes$/,
   'a list has a different length': /too many initializers|size of array|array size/
 };
 
-export default ({ AS, test, ok, eq }) => {
+export default ({ AS, test, ok, eq, run }) => {
   const B = AS.blocks,
     [part, parts] = (process.env.PART || '0/1').split('/').map(Number),
     more = +(process.env.EDITS || 1),
     seed = +(process.env.SEED || 1),
-    all = sketches(AS).filter((_, i) => i % parts === part);
+    all = [...sketches(AS), ...difficult].filter((_, i) => i % parts === part);
 
   const known = new Map();
   /** The tests read the same sketch many times. */
@@ -101,15 +96,55 @@ export default ({ AS, test, ok, eq }) => {
   };
 
   const refused = new Map();
+  const compiles = new Map();
   const compile = (code, what) => {
+    if (what.from !== undefined) {
+      if (!compiles.has(what.from)) compiles.set(what.from, AS.cpp.compile(what.from).ok);
+      if (!compiles.get(what.from)) return;
+    }
     const r = AS.cpp.compile(code),
       first = r.ok ? null : r.diagnostics.find(d => d.severity === 'error');
     if (!first) return;
     const reason = Object.keys(REASONS).find(k => REASONS[k].test(first.message));
+    const [, name] = /'(\w+)' (was not|does not|is a function)/.exec(first.message) ?? [];
+    ok(
+      !name ||
+        /(remove|move) #include/.test(what.name) ||
+        [what.name, ...piecesOf(code).filter(p => p[0] === '#')].join(' ').match(/\w+/g).includes(name),
+      `${what.name}: ${first.message}`
+    );
     ok(reason && !what.strict, `${what.name}: the compiler refuses: ${first.message} (line ${first.line})\n${code}`);
+    if (process.env.SHOW) console.log(`${what.op} | ${reason} | ${first.message}`);
     refused.set(`${what.op}: ${reason}`, (refused.get(`${what.op}: ${reason}`) || 0) + 1);
   };
+  /** Compares all words, signs and comments. Only the text from `from` to `to` can be different. */
+  const same = (code, r, { from, to, text, drop = /^$/ }, what) => {
+    const only = part => piecesOf(part).filter(p => !drop.test(p)),
+      now = only(r.code),
+      before = only(code.slice(0, from)),
+      after = only(code.slice(to));
+    eq(now.slice(0, before.length), before, what.name + ' in front');
+    eq(after.length ? now.slice(-after.length) : [], after, what.name + ' behind');
+    ok(now.length >= before.length + after.length, what.name + ' lost a piece');
+    if (text !== undefined)
+      eq(now.slice(before.length, now.length - after.length), only(text), what.name + ' new text');
+  };
+  const BRACES = /^[{}]$/,
+    BRACKETS = /^[()]$/;
+  const bodyOf = (code, bodyKey) => {
+    if (bodyKey === 'top') return { braces: true, to: code.length, blocks: readOnce(code).tops };
+    let hit;
+    walk(readOnce(code).tops, b => b.bodies.forEach(x => x.key === bodyKey && (hit = x)));
+    return hit;
+  };
+  const offsetOf = (code, { body, index }) => {
+    const b = bodyOf(code, body);
+    return b.blocks[index]?.from ?? b.to;
+  };
+  const dropFor = (code, ...bodies) => (bodies.every(key => bodyOf(code, key).braces) ? undefined : BRACES);
+
   const good = (code, r, what) => {
+    what.from ??= code;
     ok(!r.error, `${what.name}: ${r.error}\n${code}`);
     eq(code.slice(0, r.from) + r.text + code.slice(r.to), r.code, what.name + ' text outside');
     const next = readOnce(r.code);
@@ -134,13 +169,21 @@ export default ({ AS, test, ok, eq }) => {
         needs = entry.needs(s.code, place),
         what = { op: 'insert', name: `${s.name}: insert ${text} at ${JSON.stringify(place)}`, strict: !place.slot },
         r = B.insert(s.code, place, text, needs);
-      // A box in the top part can use only the names above it.
-      if (place.slot && place.slot.split('/')[2] !== 'body' && /does not know the name/.test(r.error)) return;
-      // The number 0 is not a pin with a ~ mark.
-      if (entry.kind === 'number' && /^Pin 0/.test(r.error)) return;
       good(s.code, r, what);
+      if (!needs.length) {
+        const hole = place.slot && find(s.code, place.slot),
+          at = hole ? hole.from : offsetOf(s.code, place);
+        same(
+          s.code,
+          r,
+          hole
+            ? { from: at, to: hole.to, drop: BRACKETS }
+            : { from: at, to: at, text, drop: dropFor(s.code, place.body) },
+          what
+        );
+      }
       if (place.slot) {
-        if (!needs.length) eq(r.key, place.slot, what.name);
+        if (!needs.length) ok([place.slot, swap(place.slot)].includes(r.key), what.name);
         const { type, block, text: now } = find(r.code, r.key);
         eq(letters(plainText(type === 'text' ? `"${now}"` : now)), letters(text), what.name + ' value');
         ok(
@@ -164,7 +207,8 @@ export default ({ AS, test, ok, eq }) => {
       eq(now, old, what.name + ' tree');
       eq(
         find(r.code, r.key).kind.replace('repeat', 'count'),
-        entry.kind.replace('repeat', 'count'),
+        // A macro can change the words of a block, so the sketch shows it as code.
+        s.code.includes(`#define ${entry.kind}(`) ? 'code' : entry.kind.replace('repeat', 'count'),
         what.name + ' key'
       );
       if (needs.length) return;
@@ -172,7 +216,7 @@ export default ({ AS, test, ok, eq }) => {
           .slice(0, find(r.code, r.key).from)
           .split(/\r\n|\n|\r/)
           .at(-1),
-        near = listOf(s.code, place.body).filter(b => startsLine(s.code, b));
+        near = listOf(s.code, place.body).filter(b => startsLine(s.code, b) && s.code[b.from] !== '#');
       if (near.length && !line.trim())
         ok(
           near.some(b => indent(s.code, b) === line),
@@ -180,6 +224,7 @@ export default ({ AS, test, ok, eq }) => {
         );
     });
   });
+  const swap = key => (key.endsWith('/to') ? key.replace(/to$/, 'times') : key.replace(/times$/, 'to'));
   const listOf = (code, bodyKey) => {
     if (bodyKey === 'top') return readOnce(code).tops;
     let hit;
@@ -206,6 +251,7 @@ export default ({ AS, test, ok, eq }) => {
       good(s.code, r, what);
       listAt(want, body, s.code).splice(+index, 1);
       eq(tree(r.code), want, what.name + ' tree');
+      same(s.code, r, { from: b.from, to: b.to, text: '', drop: dropFor(s.code, body) }, what);
       const back = B.insert(r.code, { body, index: +index }, s.code.slice(b.from, b.to));
       ok(!back.error, `${what.name}: ${back.error}`);
       eq(tree(back.code, true), tree(s.code, true), what.name + ' and back');
@@ -213,12 +259,15 @@ export default ({ AS, test, ok, eq }) => {
     });
   });
 
-  /** The two cases that cannot get their old text again. The tree is the same, and only spaces and { } differ. */
+  /** The cases that cannot get their old text again. The tree is the same, and only spaces and { } differ. */
   const noWayBack = (code, b, place) => {
     const owner = listOf(code, b.key.split('/').slice(0, -1).join('/')),
       i = owner.indexOf(b),
       sameLine = (x, y) => x && y && !LINE_END.test(code.slice(x.to, y.from)),
       bodyKey = b.key.split('/').slice(0, -1).join('/');
+    if (/\{\S|[^\s{]\}/.test(code)) return 'no space beside { }';
+    const target = bodyOf(code, place.body).blocks;
+    if (sameLine(target[place.index - 1], target[place.index])) return 'two blocks on one line';
     let bare = false,
       braces = [];
     walk(readOnce(code).tops, x =>
@@ -232,6 +281,7 @@ export default ({ AS, test, ok, eq }) => {
       })
     );
     if (bare) return 'one statement without { }';
+    if (code[b.from] === '#' && owner.length === 1) return 'a # line alone in its body';
     if (sameLine(owner[i - 1], b) || sameLine(b, owner[i + 1]) || braces[0] !== braces[1])
       return 'two blocks on one line';
     return '';
@@ -254,6 +304,20 @@ export default ({ AS, test, ok, eq }) => {
       target.splice(place.index, 0, node);
       source.splice(source.indexOf(null), 1);
       eq(tree(r.code), want, what.name + ' tree');
+      const drop = dropFor(s.code, from, place.body) ?? /^$/,
+        only = text => piecesOf(text).filter(p => !drop.test(p)),
+        at = offsetOf(s.code, place),
+        gone = s.code.slice(b.from, b.to),
+        first = [Math.min(at, b.from), Math.max(at, b.to)];
+      eq(
+        only(r.code),
+        [
+          s.code.slice(0, first[0]),
+          ...(at <= b.from ? [gone, s.code.slice(at, b.from)] : [s.code.slice(b.to, at), gone]),
+          s.code.slice(first[1])
+        ].flatMap(only),
+        what.name + ' pieces'
+      );
       const to = +r.key.split('/').at(-1),
         now = r.key.split('/').slice(0, -1).join('/');
       if (r.code === s.code) return;
@@ -282,6 +346,7 @@ export default ({ AS, test, ok, eq }) => {
         path = b.key.split('/'),
         index = +path.pop();
       good(s.code, r, what);
+      same(s.code, r, { from: b.to, to: b.to, drop: dropFor(s.code, path.join('/')) }, what);
       eq(r.key, [...path, index + 1].join('/'), what.name + ' key');
       const now = tree(r.code),
         [twin] = listAt(now, path.join('/'), r.code).splice(index + 1, 1),
@@ -318,9 +383,18 @@ export default ({ AS, test, ok, eq }) => {
               : CHOICES[slot.type]
         ),
         r = B.set(s.code, owner.key, slot.name, text);
+      if (/^(Write a whole number|This loop can count only)/.test(r.error)) return;
       what.name += ` to ${text}`;
       good(s.code, r, what);
-      const now = find(r.code, slot.key);
+      const [from, to] =
+          owner.kind === 'note'
+            ? [owner.from, owner.to]
+            : slot.name === 'type'
+              ? [slot.from, owner.to]
+              : [slot.from, slot.to],
+        sign = slot.name === 'op' ? [owner.from, owner.to] : [from, to];
+      same(s.code, r, { from: sign[0], to: sign[1], drop: BRACKETS }, what);
+      const now = find(r.code, slot.key) ?? find(r.code, swap(slot.key));
       eq(letters(plainText(now.text)), letters(text), what.name + ' value');
       if (slot.type === 'text')
         eq(now.text, text.replace(/\n/g, owner.kind === 'note' ? ' ' : '\n'), what.name + ' words');
@@ -331,6 +405,7 @@ export default ({ AS, test, ok, eq }) => {
           for (const q of b.slots)
             if (
               q.key === slot.key ||
+              q.key === swap(slot.key) ||
               (/^(make|const)$/.test(owner.kind) && slot.name === 'type' && q.key === `${owner.key}/value`)
             )
               Object.assign(q, { text: '?', block: null });
@@ -351,9 +426,8 @@ export default ({ AS, test, ok, eq }) => {
       if (!place) return;
       const r = B.move(s.code, slot.key, place),
         what = { op: 'move a value', name: `${s.name}: move ${slot.text} to ${place.slot}` };
-      if (/^(Pin|The sketch does not know)/.test(r.error)) return;
       good(s.code, r, what);
-      const now = find(r.code, place.slot);
+      const now = find(r.code, r.key);
       eq(letters(plainText(now.text)), letters(plainText(slot.text)), what.name);
     });
   });
@@ -367,6 +441,81 @@ export default ({ AS, test, ok, eq }) => {
       if (/Change it in the code/.test(r.error)) return;
       good(s.code, r, { op: 'rename', name: `${s.name}: rename ${slot.text}`, strict: true });
       eq(find(r.code, slot.key).text, 'freshName', s.name);
+    });
+  });
+
+  /** Runs a sketch with short delays until the end of its first loop. False if it does not come there. */
+  const ends = code => {
+    const setup = readOnce(code).tops.find(b => b.kind === 'setup')?.bodies[0],
+      last = readOnce(code).tops.find(b => b.kind === 'loop')?.bodies[0];
+    if (!setup || !last || !AS.cpp.compile(code).ok) return null;
+    const marks = [
+      [setup.from, '\nSerial.begin(9600);\n'],
+      [last.to, '\nSerial.println("the end");\n']
+    ].sort((a, b) => b[0] - a[0]);
+    const marked = marks.reduce((text, [at, mark]) => text.slice(0, at) + mark + text.slice(at), code),
+      sim = run('#define delay(t) delayMicroseconds(1)\n' + marked, 0);
+    while (sim.ms < 20000 && sim.state === 'running' && !sim.serial.includes('the end')) sim.runFor(200);
+    if (sim.state === 'error')
+      return sim
+        .problems()
+        .map(p => p.code)
+        .join(' ');
+    return sim.serial.includes('the end');
+  };
+  test('Blocks: a sketch with a new block or a new number does not repeat without end', () => {
+    let runs = 0;
+    const useful = new Map();
+    each(1, (s, pick, _, random) => {
+      if (/while|goto|#if/.test(s.code) || !/for \(/.test(s.code)) return;
+      if (!useful.has(s.code)) useful.set(s.code, ends(s.code));
+      if (useful.get(s.code) !== true) return;
+      const limit = random() < 0.5;
+      let r;
+      const limits = list(s.code).slots.filter(({ slot }) => /^(times|to)$/.test(slot.name) && slot.type === 'number');
+      if (limit) {
+        const { owner, slot } = pick(limits) ?? {};
+        if (!slot) return;
+        r = B.set(s.code, owner.key, slot.name, pick(['0', '3', '100', '127', '128', '255', '256', '300']));
+      } else {
+        const entry = pick(B.catalogue.filter(e => /^(statement|any)$/.test(e.shape)));
+        if (/^(while|delay|return|break)$/.test(entry.kind)) return;
+        const place = pick(B.places(s.code, entry).filter(p => p.body !== 'top'));
+        if (!place) return;
+        r = B.insert(s.code, place, entry.make(s.code, place), entry.needs(s.code, place));
+      }
+      if (/^(Write a whole number|This loop can count only)/.test(r.error)) return;
+      ok(r.code, `${s.name}: ${r.error}`);
+      runs++;
+      const end = ends(r.code);
+      // A larger number can go outside a list. The simulator tells the learner.
+      ok(
+        end === null || end === true || (limit && /E_INDEX/.test(end)),
+        `${s.name}: ${end}, this sketch does not end\n${r.code.slice(r.from - 80, r.to + 80)}`
+      );
+    });
+    if (process.env.SHOW) console.log(`${runs} edited sketches ran to the end`);
+  });
+  test('Blocks: no function throws, for broken text and wrong places', () => {
+    each(1, ({ code }, pick, _, random) => {
+      const at = Math.floor(random() * code.length),
+        signs = ['', '{', '}', '(', ')', '"', '/*', '*/', '//', '#if', "'", '\\', ';', '\0', 'for('],
+        text = code.slice(0, at) + pick(signs) + code.slice(at + Math.floor(random() * 4)),
+        keys = ['top/1/body', ...list(code).slots.map(x => x.slot.key), ...list(code).blocks.map(b => b.key)],
+        entry = pick([...B.catalogue, ...B.calls(text)]),
+        place = pick([{ slot: pick(keys) }, { body: pick(keys), index: pick([0, 1, -1, 1.5, NaN, 99]) }]);
+      ok(typeof B.read(text).ok === 'boolean');
+      ok(Array.isArray(B.places(text, entry)));
+      const lines = entry.needs(text, place);
+      for (const r of [
+        B.insert(text, place, entry.make(text, place), lines),
+        B.insert(text, place, pick(signs), signs),
+        B.move(text, pick(keys), place),
+        B.remove(text, pick(keys)),
+        B.copy(text, pick(keys)),
+        B.set(text, pick(keys), pick(['time', 'name', 'op', 'type', 'times']), pick(signs))
+      ])
+        ok(typeof r.error === 'string' || B.read(r.code).ok);
     });
   });
 

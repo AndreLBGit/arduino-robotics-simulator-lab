@@ -35,11 +35,15 @@ const drop = (page, files) =>
     files.map(f => ({ name: f.name, text: f.buffer.toString() }))
   );
 
-export const classTests = ({ open, ok, student: { named, handIn: handInWork, setCode } }) => {
+/** The table is there after the browser reads its saved works. */
+const tableReady = page => page.locator('button:enabled', { hasText: 'Select files' }).waitFor();
+
+export const classTests = ({ open, load, ok, student: { named, handIn: handInWork, setCode } }) => {
   const fits = async page =>
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
   const review = async options => {
     const t = await open('/class/review', options);
+    await tableReady(t.page);
     return {
       ...t,
       files: t.page.getByLabel('Files of your students'),
@@ -165,7 +169,7 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       await checked();
       await page.getByLabel('Mark: Zoë, Two LEDs').fill('9');
       await page.getByLabel('Note: Zoë, Two LEDs').fill('Good work');
-      await page.reload();
+      await load(page);
       await row('Zoë').waitFor();
       ok((await page.getByLabel('Mark: Zoë, Two LEDs').inputValue()) === '9', 'the mark did not stay');
       ok((await page.getByLabel('Note: Zoë, Two LEDs').inputValue()) === 'Good work', 'the note did not stay');
@@ -210,9 +214,8 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       ok(await row('Zoë').isVisible(), 'Cancel deletes the work');
       await page.getByRole('button', { name: 'Delete all' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click();
-      await page.reload();
-      await page.getByRole('button', { name: 'Select files' }).waitFor();
-      await page.waitForTimeout(300);
+      await load(page);
+      await tableReady(page);
       ok(!(await page.locator('tbody tr').count()), 'the works stay after Delete all');
       return t;
     },
@@ -229,7 +232,7 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       other.setDefaultTimeout(8000);
       await files.setInputFiles([handIn('Asha'), handIn('Ravi')]);
       await checked();
-      await other.goto(page.url());
+      await load(other, '/class/review');
       await cell(other, 'Asha', 'Mark').waitFor();
       await cell(page, 'Asha', 'Mark').fill('9');
       await cell(other, 'Asha', 'Note').fill('Good');
@@ -238,7 +241,7 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       await cell(page, 'Ravi', 'Mark').fill('5');
       await other.getByRole('button', { name: 'Check all again' }).click();
       await other.getByText('All 2 files are checked').waitFor();
-      await page.reload();
+      await load(page);
       await holds(page, 'Asha', 'Mark', '9');
       await holds(page, 'Asha', 'Note', 'Good');
       await holds(page, 'Ravi', 'Mark', '5');
@@ -258,7 +261,7 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       });
       await files.setInputFiles([handIn('Asha'), handIn('Ravi')]);
       await checked();
-      await other.goto(page.url());
+      await load(other, '/class/review');
       await other.getByLabel('Mark: Asha, Two LEDs').waitFor();
       await page.getByLabel('Mark: Asha, Two LEDs').fill('9');
       await page.getByRole('button', { name: 'Delete the work: Ravi' }).click();
@@ -266,7 +269,7 @@ export const classTests = ({ open, ok, student: { named, handIn: handInWork, set
       await other.getByLabel('Note: Asha, Two LEDs').fill('Good');
       await other.getByLabel('Note: Ravi, Two LEDs').fill('Lost');
       await other.waitForTimeout(200);
-      await page.reload();
+      await load(page);
       await page.getByLabel('Mark: Asha, Two LEDs').waitFor();
       ok((await page.getByLabel('Mark: Asha, Two LEDs').inputValue()) === '9', 'the old tab removed the mark');
       ok((await page.getByLabel('Note: Asha, Two LEDs').inputValue()) === 'Good', 'the note did not stay');

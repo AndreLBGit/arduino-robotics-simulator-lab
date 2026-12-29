@@ -35,7 +35,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Text for each public page, for people and search engines (`lib/pages.js`, `lib/titles.js`, `components/About.tsx`, `scripts/pages.mjs`)
 - [x] Class mode, part A: the task link, the hand-in file, the new check and the table (`lib/engine/learn/class.js`, `lib/engine/learn/recheck.js`)
 - [x] Class mode, part B: the task link, the own place and the hand-in (`app/(lab)/class/task/`, `lib/ui/class.js`)
-- [ ] Class mode, part C: the pages of the teacher
+- [x] Class mode, part C: the pages of the teacher (`app/class/`, `components/class/`, `lib/class/`)
 
 ## M2. Part platform and P1 catalogue
 - [ ] One file for each part, contract test, demos

@@ -63,11 +63,15 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       return [b.x + b.width / 2, b.y + b.height / 2];
     },
     /** Moves a finger on the screen. */
-    swipe = async (page, [x, y], [tx, ty]) => {
+    swipe = async (page, [x, y], [tx, ty], { step = 0, rest = 0 } = {}) => {
       const cdp = await page.context().newCDPSession(page),
         send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
       await send('touchStart', [{ x, y }]);
-      for (let i = 1; i <= 8; i++) await send('touchMove', [{ x: x + ((tx - x) * i) / 8, y: y + ((ty - y) * i) / 8 }]);
+      for (let i = 1; i <= 8; i++) {
+        await send('touchMove', [{ x: x + ((tx - x) * i) / 8, y: y + ((ty - y) * i) / 8 }]);
+        if (step) await page.waitForTimeout(step);
+      }
+      await page.waitForTimeout(rest);
       await send('touchEnd', []);
     },
     /** The three ways to work: each one can add a block and change a field. */
@@ -216,8 +220,19 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         /delay\(250\);\n {2}delay\(1000\);/.test(await code(page)),
         `the drag did not move the block: ${await code(page)}`
       );
+      const steps = () => page.evaluate(() => window.AS.app.undoL.map(s => JSON.parse(s).code ?? 'wires')),
+        before = await steps();
+      await page.evaluate(() => {
+        window.seen = [];
+        for (const type of ['touchstart', 'touchcancel', 'pointerup', 'click'])
+          window.addEventListener(type, e => window.seen.push(`${type} ${e.target.ariaLabel}`), true);
+      });
       await page.locator('.bfoot').getByRole('button', { name: 'Undo' }).tap();
-      await same(page, BLINK, 'undo of the drag');
+      if ((await code(page)) !== BLINK)
+        ok(
+          false,
+          `undo of the drag: ${JSON.stringify([await page.evaluate(() => window.seen), before, await steps()])}`
+        );
       await seesBlink(page, () => page.locator('.run').tap());
       await page.locator('#tabs').getByRole('button', { name: 'Blocks' }).tap();
       await page.locator('.views').getByRole('button', { name: 'Code' }).tap();
@@ -599,6 +614,29 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await has(page, 'pinMode(2, INPUT);\n  digitalWrite(13, HIGH);');
       await swipe(page, await middle(first.locator('.bicon')), [fx, fy + 56]);
       await has(page, 'digitalWrite(13, HIGH);\n  pinMode(2, INPUT);');
+      return t;
+    },
+    async 'blocks: a slow drag scrolls only at the edge that the finger moves to'() {
+      const t = await blocks('/example/alarm', PHONE),
+        { page } = t,
+        top = () => page.locator('.bcanvas').evaluate(e => e.scrollTop),
+        view = await page.locator('.bcanvas').boundingBox(),
+        icons = await page
+          .locator('.bcanvas .blk:not(.fixed, .val) > .bline > .bicon')
+          .evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2])),
+        bottom = view.y + view.height,
+        low = icons.findLast(([, y]) => y < bottom - 6);
+      await page.locator('.bcanvas').evaluate((e, d) => (e.scrollTop = d), Math.max(0, low[1] - bottom + 20));
+      const start = await top(),
+        from = [low[0], low[1] - start];
+      await swipe(page, from, [from[0], from[1] - 24], { step: 60 });
+      ok(
+        (await top()) === start,
+        `the sketch scrolls ${(await top()) - start} px when the finger moves away from the edge`
+      );
+      await page.locator('.bcanvas').evaluate(e => (e.scrollTop = 0));
+      await swipe(page, icons[0], [icons[0][0], bottom - 8], { rest: 400 });
+      ok((await top()) > 30, 'the sketch does not scroll at the edge');
       return t;
     },
     async 'blocks: only the person changes the saved view'() {

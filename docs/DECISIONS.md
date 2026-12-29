@@ -58,3 +58,16 @@ One short record for each decision.
 - **Decision:** `lib/engine/rt/gfx.js` draws with the same steps as Adafruit_GFX. `lib/engine/rt/glcdfont.js` has its font and its BSD licence.
 - **Reason:** each pixel must be at the same place as on a real display. The app needs no new npm package.
 - **Result:** the part receives the real I2C bytes of the chip SSD1306. A sketch can also use only the `Wire` library.
+
+## 11. The text of a page is below the workbench (28 Dec 2026)
+
+- **Decision:** each public page has a text below the workbench. `lib/pages.js` makes it from the data of the lesson, project, challenge or example.
+- **Reason:** a search engine reads the first HTML. A person can read the same text, so nothing is hidden.
+- **Rule:** the text of a project or a challenge never shows a solution. `tests/pages.test.js` checks this.
+- **Result:** the workbench still fills the first screen. A scroll inside its panels does not move the page.
+
+## 12. The drawings of the parts are files (28 Dec 2026)
+
+- **Decision:** the home page shows the parts as images from `/drawings/<kind>.svg`.
+- **Reason:** Next.js sends a drawing in the page two times: as HTML and as data for React. The page had 474 kB and now has 265 kB.
+- **Limit:** the arm of the servo leaves its box, so this drawing stays in the page.

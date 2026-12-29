@@ -1,6 +1,7 @@
 // Uses the app in a real browser with a mouse, a keyboard and a finger. Start the app first, then: node scripts/smoke.mjs
 // node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
 import { chromium } from '@playwright/test';
+import { checkPages } from './pages.mjs';
 import { noStore } from './no-store.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000';
@@ -136,6 +137,52 @@ const remote = async (t, press) => {
 };
 
 const tests = {
+  async 'server HTML of each public page'() {
+    const t = await open('/', {});
+    await checkPages(URL0);
+    return t;
+  },
+  async 'about: the text follows the workbench'() {
+    const t = await open('/', { viewport: { width: 1280, height: 860 } }),
+      { page } = t,
+      title = n => page.locator('#about h1').filter({ hasText: `Arduino lesson ${n}:` }),
+      atTop = () => page.waitForFunction(() => scrollY === 0 && window.AS?.app),
+      tab = async end => {
+        await page.waitForTimeout(200);
+        ok((await page.title()).endsWith(end), `the title of ${page.url()} is "${await page.title()}"`);
+      };
+    await page.locator('#lessons a[href="/lesson/2"]').click();
+    await title(2).waitFor();
+    await atTop();
+    const lab = await page.locator('#lab').boundingBox();
+    ok(lab.y === 0 && lab.height === 860, 'the workbench does not fill the screen');
+    await page.getByRole('button', { name: 'File', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'About this page' }).click();
+    await page.waitForFunction(() => scrollY > 800);
+    await page.locator('#about a[rel="next"]').click();
+    await title(3).waitFor();
+    await atTop();
+    await page.waitForFunction(() => window.AS.app.cur.id === 'L03');
+    await tab('| Arduino lesson 3');
+    await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[4]));
+    await title(5).waitFor();
+    ok(page.url().endsWith('/lesson/5'), 'the address is not correct');
+    await tab('| Arduino lesson 5');
+    await page.goBack();
+    await title(3).waitFor();
+    await tab('| Arduino lesson 3');
+    await page.evaluate(() => window.AS.app.newProject());
+    await page.waitForURL('**/project/**');
+    await tab('| Arduino Uno simulator');
+    await page.goto(URL0 + '/project/new');
+    await page.waitForFunction(() => window.AS?.app);
+    ok(!(await page.locator('#about').count()), 'a free project shows a text');
+    await page.goto(URL0 + '/lesson/2#about');
+    await page.waitForFunction(() => window.AS?.app);
+    await page.waitForTimeout(300);
+    ok(await page.evaluate(() => scrollY > 800), 'a link to the text opens the workbench');
+    return t;
+  },
   async 'lesson 2 with a mouse'() {
     const t = await open('/lesson/2', { viewport: { width: 1280, height: 800 } });
     await t.page.getByRole('button', { name: 'Start', exact: true }).click();
@@ -283,7 +330,10 @@ const tests = {
   async 'a project: brief, one stage and the next stage'() {
     const t = await open('/build/reaction', { viewport: { width: 1360, height: 860 } }),
       { page } = t;
-    ok(await page.getByRole('heading', { name: 'Reaction game' }).isVisible(), 'the start card is not there');
+    ok(
+      await page.locator('#learn').getByRole('heading', { name: 'Reaction game' }).isVisible(),
+      'the start card is not there'
+    );
     await page.getByRole('button', { name: 'Start stage 1' }).click();
     ok((await page.evaluate(() => window.AS.app.coach.list.length)) === 0, 'a project shows marks at the start');
     await page.evaluate(() => {

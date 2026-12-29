@@ -45,6 +45,7 @@ No install and no account. It is free.
 - **Build it for real:** The app makes a parts list and a list of each connection, with a box to mark.
 - **Code guide:** Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
 - **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
+- **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
 - **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 

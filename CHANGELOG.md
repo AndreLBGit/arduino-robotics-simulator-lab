@@ -10,9 +10,11 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - Drag a block to its place, or click the block and then click a place. A finger and the keyboard work too.
 - Click a block to see its lines in the code. Click a line to see its block.
 - Change numbers, pins and names in the fields of a block. A wrong value shows a short reason and does not change your sketch.
+- Type a value and click the next field, block or button. **Enter** is not necessary.
 - Code with no block shows as a code block. It stays letter for letter the same.
 - A pause, an error, a stop line and the next action of a lesson show at their block.
 - **Undo** and **Redo** have the blocks, the typed text and the wires in one order, in the two views.
+- Undo of typed text goes back one word or one action, also in the code without blocks. The cursor goes back to its place. The app keeps 1000 steps, and fewer for a very long sketch.
 - If you change the sketch during a pause, the mark of the present line goes away until you click **Run again**.
 - A sketch with more than 3000 blocks or 6000 fields shows a message and a button to the code. An error of the blocks does not stop the app.
 - Add `?view=blocks` to the address of a lesson or a project to open it with blocks.

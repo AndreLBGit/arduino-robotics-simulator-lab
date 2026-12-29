@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Visits from '@/components/Visits';
 import { card, NAME, SITE } from '@/lib/site';
 import './lab.css';
+import './blocks.css';
 
 // The font of the headings on the home page and on the link cards. It comes from an npm package, so a build needs no other download.
 const display = localFont({

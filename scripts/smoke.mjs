@@ -2,6 +2,7 @@
 // node scripts/smoke.mjs Uno runs only the tests with this word in the name. CHANNEL=chromium selects the browser of Playwright. The default is Google Chrome.
 import { chromium } from '@playwright/test';
 import { checkPages } from './pages.mjs';
+import { classTests } from './smoke-class.mjs';
 import { noStore } from './no-store.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000';
@@ -578,7 +579,8 @@ const tests = {
     await t.page.getByRole('button', { name: 'Put the resistor back' }).click();
     await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
-  }
+  },
+  ...classTests({ open, ok })
 };
 
 let bad = 0;

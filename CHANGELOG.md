@@ -2,6 +2,11 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+- **Class mode for teachers.** On the page **Class mode** you make a link for a lesson, a project, a challenge, an example or your own circuit.
+- **Check the work of a class on one page.** Select all files of your students at the same time. The page runs the checks again and shows a table. You can open each work, give a mark, write a note and save the table as CSV. The files, marks and notes stay in your browser.
+
 ## 2.2.1
 
 - **A text for each lesson, project, challenge and example.** It is below the workbench, with the parts, the steps and related pages. Lessons and projects also have a list of words. Scroll down, or click **File**, then **About this page**.

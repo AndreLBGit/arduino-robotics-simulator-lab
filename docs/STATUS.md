@@ -54,6 +54,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 ### Version 2.2.1: text for each public page
 - [x] Version 2.2.1 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.3.0: class mode
+- [x] Teacher side: the pages `/class` and `/class/review` (`app/class/`, `components/class/`, `lib/class/`), with the tests `tests/class-review.test.js` and `scripts/smoke-class.mjs`
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser

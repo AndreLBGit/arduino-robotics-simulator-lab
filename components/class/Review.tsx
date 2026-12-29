@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import home from '@/app/home.module.css';
-import { copyOf, rowsOf, sorted, tasksOf, type Row, type Work } from '@/lib/class/works.js';
+import { cellsOf, copyOf, nameOf, rowsOf, sorted, tasksOf, type Row, type Work } from '@/lib/class/works.js';
 import Confirm, { type Question } from './Confirm';
 import FilePicker from './FilePicker';
 import WorkRow from './WorkRow';
@@ -53,11 +53,12 @@ export default function Review({ units }: { units: Record<string, string> }) {
     sessionStorage.setItem(LAST, `work-${row.id}`);
     router.push('/project/new');
   };
-  const csv = async () => saveFile('Class work.csv', (await engine()).handIn.csv(rows), 'text/csv;charset=utf-8');
+  const csv = async () =>
+    saveFile('Class work.csv', (await engine()).handIn.csv(cellsOf(rows, units)), 'text/csv;charset=utf-8');
   const askDelete = (row: Row) =>
     setQuestion({
       title: 'Delete this work?',
-      text: `${row.student || 'No name'}, ${row.task.title}. This also deletes its mark, its note and its older files from the table.`,
+      text: `${nameOf(row)}, ${row.task.title}. This also deletes its mark, its note and its older files from the table.`,
       yes: 'Delete',
       act: () => remove([row, ...row.older].map(w => w.id))
     });
@@ -153,7 +154,7 @@ export default function Review({ units }: { units: Record<string, string> }) {
                 <WorkRow
                   key={row.id}
                   row={row}
-                  unit={units[row.task.start.id ?? '']}
+                  units={units}
                   onOpen={work => open(work, row)}
                   onChange={change}
                   onDelete={askDelete}

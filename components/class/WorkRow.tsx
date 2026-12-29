@@ -1,6 +1,5 @@
 import type { Work, Row, Result } from '@/lib/class/works.js';
-import { isLate, nameOf, RESULTS } from '@/lib/class/works.js';
-import { scoreText } from '@/lib/score.js';
+import { isLate, nameOf, RESULTS, scoreOf } from '@/lib/class/works.js';
 import styles from './class.module.css';
 
 const SHOWN = 2;
@@ -36,12 +35,12 @@ const Badge = ({ result }: { result: Result | null }) => (
 
 type Props = {
   row: Row;
-  unit?: string;
+  units: Record<string, string>;
   onOpen: (work: Work) => void;
   onChange: (id: string, part: Partial<Work>) => void;
   onDelete: (row: Row) => void;
 };
-export default function WorkRow({ row, unit, onOpen, onChange, onDelete }: Props) {
+export default function WorkRow({ row, units, onOpen, onChange, onDelete }: Props) {
   const { id, task, result, older } = row,
     student = nameOf(row),
     who = `${student}, ${task.title}`;
@@ -79,9 +78,9 @@ export default function WorkRow({ row, unit, onOpen, onChange, onDelete }: Props
       </td>
       <td data-label="Result">
         <Badge result={result} />
-        {result?.score !== undefined && unit && (
+        {result?.score !== undefined && (
           <small>
-            {scoreText(unit, result.score)}
+            {scoreOf(row, units)}
             {result.stars !== undefined && `, ${result.stars} of 3 stars`}
           </small>
         )}

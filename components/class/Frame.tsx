@@ -32,7 +32,9 @@ export default function Frame({ here, children }: Props) {
       <main className={`${home.in} ${styles.main}`}>{children}</main>
       <footer className={home.foot}>
         <div className={home.in}>
-          <p>The names, the marks and the work of your students stay in your browser. No server gets them.</p>
+          <p>
+            The names, the marks and the work of your students stay in your browser. This website does not get them.
+          </p>
           <nav aria-label="Project">
             <Link href="/">Home page</Link>
             <a href={`${REPO}/issues/new/choose`}>Report an error</a>

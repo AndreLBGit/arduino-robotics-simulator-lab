@@ -135,6 +135,7 @@ export async function cards(open) {
       );
     };
   await pool(open, [
+    make('lessons', 'L03', 'class', ['Class mode', 'One link for your class', 'Free. No accounts.'], 330),
     ...v.lessons.map(l =>
       make(
         'lessons',

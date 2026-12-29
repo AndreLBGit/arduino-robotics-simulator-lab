@@ -34,10 +34,18 @@
   margin-top: 28px;
 }
 
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.page .split h2 {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.125rem);
+}
 .form {
   display: grid;
   gap: 22px;
-  max-width: 720px;
   padding: clamp(18px, 3vw, 32px);
   border-radius: 14px;
   background: var(--surface);
@@ -139,24 +147,24 @@
 }
 
 .steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 28px 32px;
-  margin: 32px 0 0;
+  margin: 24px 0 28px;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
 .steps li {
+  position: relative;
+  padding: 0 0 22px 50px;
   counter-increment: step;
 }
 .steps li::before {
   content: counter(step);
+  position: absolute;
+  left: 0;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  margin-bottom: 12px;
   border-radius: 50%;
   background: var(--acc);
   color: var(--onacc);
@@ -354,8 +362,12 @@ dialog .danger {
   .main {
     padding-block: 24px 64px;
   }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .page .nav {
-    gap: 16px;
+    gap: 14px;
+    white-space: nowrap;
     font-size: 0.9375rem;
   }
   .table,

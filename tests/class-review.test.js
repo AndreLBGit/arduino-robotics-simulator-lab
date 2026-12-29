@@ -1,5 +1,5 @@
 import { createChecker } from '../lib/class/checker.js';
-import { copyOf, isLate, readWork, rowsOf, sorted, tasksOf } from '../lib/class/works.js';
+import { cellsOf, copyOf, isLate, readWork, rowsOf, sorted, tasksOf } from '../lib/class/works.js';
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const noon = day => new Date(2027, 0, day, 12).getTime();
@@ -64,6 +64,25 @@ export default ({ AS, test, eq, ok }) => {
     );
     eq(rows.map(isLate), [false, true, false]);
     eq(tasksOf(rows).length, 1);
+  });
+  test('Class: the table for a spreadsheet has a cell for each column', () => {
+    const run = { task: { ...task, start: { type: 'challenge', id: 'c-line' } }, mark: '9', note: 'Good' },
+      result = { state: 'part', done: 1, total: 2, score: 14.26, stars: 2, problems: ['One', 'Two'] },
+      [head, row] = cellsOf(rowsOf([work('a', 'Zoë', noon(11), { ...run, result, file: 'z.json' })]), {
+        'c-line': 's'
+      });
+    eq(row.length, head.length);
+    const cell = name => row[head.indexOf(name)];
+    eq(['Student', 'Handed in', 'Late', 'Result', 'Score', 'Problems', 'Mark', 'File'].map(cell), [
+      'Zoë',
+      '2027-01-11 12:00',
+      'Late',
+      'Not complete',
+      '14.3 s',
+      'One\nTwo',
+      '9',
+      'z.json'
+    ]);
   });
   test('Class: a wrong file gives a clear reason', async () => {
     const reason = async (name, text) => (await readWork(file(name, text), AS)).error;

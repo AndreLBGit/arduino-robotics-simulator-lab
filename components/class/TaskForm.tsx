@@ -25,7 +25,8 @@ const optionsOf = (kind: Kind | 'free', starts: Starts): Group[] =>
     : starts[kind];
 const isLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-export default function TaskForm({ starts }: { starts: Starts }) {
+type Limits = Record<'title' | 'text' | 'group', number>;
+export default function TaskForm({ starts, limits }: { starts: Starts; limits: Limits }) {
   const [kind, setKind] = useState<Kind | 'free'>('lesson'),
     [groups, setGroups] = useState(starts.lesson),
     [id, setId] = useState(starts.lesson[0].items[0].id),
@@ -107,20 +108,25 @@ export default function TaskForm({ starts }: { starts: Starts }) {
       )}
       <label className={styles.field}>
         <span>Title</span>
-        <input required maxLength={80} value={title} onChange={e => setOwnTitle(e.target.value)} />
+        <input required maxLength={limits.title} value={title} onChange={e => setOwnTitle(e.target.value)} />
       </label>
       <label className={styles.field}>
         <span>
           Instructions <small>not necessary</small>
         </span>
-        <textarea name="text" rows={4} maxLength={2000} placeholder="Example: Make the two LEDs blink in turn." />
+        <textarea
+          name="text"
+          rows={4}
+          maxLength={limits.text}
+          placeholder="Example: Make the two LEDs blink in turn."
+        />
       </label>
       <div className={styles.pair}>
         <label className={styles.field}>
           <span>
             Class <small>not necessary</small>
           </span>
-          <input name="group" maxLength={60} placeholder="Example: Class 7B" autoComplete="off" />
+          <input name="group" maxLength={limits.group} placeholder="Example: Class 7B" autoComplete="off" />
         </label>
         <label className={styles.field}>
           <span>

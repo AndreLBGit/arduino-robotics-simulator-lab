@@ -6,6 +6,7 @@ import TaskForm, { type Starts } from '@/components/class/TaskForm';
 import styles from '@/components/class/class.module.css';
 import JsonLd from '@/components/JsonLd';
 import { BUILD_LEVELS, builds, challenges, examples, lessons, LEVELS } from '@/lib/catalog';
+import AS from '@/lib/engine/index.js';
 import { card, SITE } from '@/lib/site';
 
 const TITLE = 'Arduino class mode: give tasks and check the work',
@@ -81,21 +82,23 @@ export default function ClassPage() {
           page. It is free, and nobody needs an account.
         </p>
       </header>
-      <TaskForm starts={starts} />
-      <section className={styles.text}>
-        <h2>How class mode works</h2>
-        <ol className={styles.steps}>
-          {STEPS.map(([title, text]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-        <Link className={home.second} href="/class/review">
-          Check the work of your class
-        </Link>
-      </section>
+      <div className={styles.split}>
+        <TaskForm starts={starts} limits={AS.classTask.LIMITS} />
+        <section>
+          <h2>How class mode works</h2>
+          <ol className={styles.steps}>
+            {STEPS.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <Link className={home.second} href="/class/review">
+            Check the work of your class
+          </Link>
+        </section>
+      </div>
       <section className={styles.text}>
         <h2>Questions of teachers</h2>
         <dl className={styles.questions}>

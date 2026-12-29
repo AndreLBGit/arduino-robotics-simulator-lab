@@ -93,7 +93,7 @@ export const meterTests = ({ open, ok, finger }) => {
       await panel.getByText('Red: b9').waitFor();
       await value(1.93, 'V', 0.02);
       await t.click('b20');
-      await says('One point has no known voltage. It has no connection to the supply or to GND.');
+      await says('One point has no known voltage. No path of parts connects the two probes.');
       ok((await panel.locator('output').innerText()) === '- - -', 'the display shows an invented number');
       ok((await page.evaluate(() => JSON.stringify(window.AS.app.project))) === before, 'the meter is in the project');
       await page.keyboard.press('Escape');
@@ -187,7 +187,9 @@ export const meterTests = ({ open, ok, finger }) => {
       await says('There is no hole or pin with the name zz9.');
       for (const [text, name] of [
         ['D9', '9'],
-        ['d9', 'd9']
+        ['d9', 'd9'],
+        ['A5', 'A5'],
+        ['a5', 'a5']
       ]) {
         await red.fill(text);
         await page.keyboard.press('Tab');
@@ -210,6 +212,107 @@ export const meterTests = ({ open, ok, finger }) => {
       await t.value(MA, 'mA', 0.03);
       await page.keyboard.press('Escape');
       await panel.waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: 'Make a wire with the keyboard' }).press('Enter');
+      const wire = page.getByRole('dialog');
+      for (const [from, to] of [
+        ['A5', 'a5'],
+        ['D9', 'd9']
+      ]) {
+        await wire.getByRole('combobox', { name: 'From' }).fill(from);
+        await wire.getByRole('combobox', { name: 'To' }).fill(to);
+        await page.keyboard.press('Enter');
+        const ends = await page.evaluate(() => {
+          const w = window.AS.app.project.wires.at(-1);
+          return [w.a, w.b].map(
+            e => `${e.part}.${window.AS.geom.strip(e.part === 'uno' ? 'uno' : 'breadboard-half', e.pin)}`
+          );
+        });
+        ok(ends.join() === `uno.${from.replace('D', '')},bb1.lo${to.slice(1)}`, `${from} to ${to} made ${ends}`);
+      }
+      return t;
+    },
+    async 'multimeter: a push button, stopped and in a run'() {
+      const t = await bench(),
+        { page, says } = t,
+        code = `void setup() { pinMode(2, INPUT_PULLUP); Serial.begin(9600); }
+void loop() { Serial.println(digitalRead(2)); delay(50); }`,
+        p = AS.mk().gnd().put('button', 'BTN1', 'e15').wire('2', 'a15').wire('bn15', 'a17').done(code),
+        down = () => page.evaluate(() => window.AS.app.sim.held.has('BTN1')),
+        body = async () =>
+          t.at(
+            ...(await page.evaluate(() => {
+              const q = window.AS.app.project.parts.find(x => x.id === 'BTN1');
+              return [q.x + 1, q.y + 1.5];
+            }))
+          );
+      await page.evaluate(p => {
+        const A = window.AS.app;
+        A.load(p, { type: 'free', id: 'meter' });
+        A.ws.meter.set(true);
+      }, p);
+      await t.dial('beep');
+      await t.click('b15');
+      await t.click('b17');
+      const probes = () => page.evaluate(() => JSON.stringify(window.AS.app.ws.meter.meter.probes)),
+        before = await probes(),
+        closed = 'Beep: the two points are connected.',
+        open = 'OL: no path between the probes, or a very high resistance.';
+      await says(open);
+      await page.mouse.move(...(await body()));
+      await page.mouse.down();
+      await says(closed);
+      await page.mouse.up();
+      await says(open);
+      await page.locator('[data-id="BTN1"]').focus();
+      await page.keyboard.down(' ');
+      await says(closed);
+      await page.keyboard.up(' ');
+      await says(open);
+      await t.run();
+      await page.waitForFunction(() => window.AS.app.sim.serial.endsWith('1\r\n'));
+      await page.mouse.down();
+      await page.waitForFunction(() => window.AS.app.sim.serial.endsWith('0\r\n'));
+      await page.mouse.up();
+      ok((await probes()) === before, 'a press on the button moved a probe');
+      await t.stop();
+      await page.keyboard.down('Shift');
+      await page.mouse.click(...(await body()));
+      await page.keyboard.up('Shift');
+      await says(closed);
+      await t.panel.getByRole('button', { name: 'Close the multimeter' }).click();
+      ok(!(await down()), 'the button stays down after the meter closes');
+      return t;
+    },
+    async 'multimeter: the selected dial is readable under the pointer'() {
+      for (const colorScheme of ['light', 'dark']) {
+        const t = await bench({ ...desk, colorScheme });
+        await t.dial('ma');
+        const contrast = await t.panel.locator('input[value="ma"] + span').evaluate(async e => {
+          await new Promise(done => setTimeout(done, 300));
+          const s = getComputedStyle(e),
+            light = c => {
+              const [r, g, b] = c
+                .match(/[\d.]+/g)
+                .map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+            },
+            [a, b] = [light(s.color), light(s.backgroundColor)];
+          return Math.max(a, b) / Math.min(a, b);
+        });
+        ok(contrast >= 4.5, `the contrast is ${contrast.toFixed(2)} in the ${colorScheme} theme`);
+        if (colorScheme === 'dark') return t;
+        ok(!t.errors.length, t.errors.join());
+        await t.page.context().close();
+      }
+    },
+    async 'multimeter: the panel leaves space in a lesson at 1024 x 640'() {
+      const t = await open('/lesson/9', { viewport: { width: 1024, height: 640 } });
+      await t.page.evaluate(() => window.AS.app.ws.meter.set(true));
+      const [k, right, left] = await t.page.evaluate(() => {
+        const { ws } = window.AS.app;
+        return [ws.view.k, ws.meter.el.offsetLeft + ws.meter.el.offsetWidth, ws.screen(ws.bounds().x, 0).x];
+      });
+      ok(k > 0.4 && left >= right, `zoom ${k}, panel to ${right}, circuit from ${left}`);
       return t;
     },
     async 'multimeter: with a finger at 390 px'() {
@@ -232,6 +335,29 @@ export const meterTests = ({ open, ok, finger }) => {
       if (await fuse.isVisible()) await fuse.tap();
       await t.value(MA, 'mA', 0.03);
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
+      await t.stop();
+      await page.evaluate(
+        p => {
+          const A = window.AS.app;
+          A.load(p, { type: 'free', id: 'meter' });
+          A.ws.meter.set(true);
+        },
+        AS.mk().put('button', 'BTN1', 'e15').done(HIGH8)
+      );
+      await t.dial('beep');
+      await press(...(await t.hole('b15')));
+      await press(...(await t.hole('b17')));
+      await says('OL: no path between the probes, or a very high resistance.');
+      const button = await page.evaluate(() => {
+          const q = window.AS.app.project.parts.find(x => x.id === 'BTN1');
+          return [q.x + 1, q.y + 1.5];
+        }),
+        cdp = await page.context().newCDPSession(page),
+        [x, y] = await t.at(...button);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await says('Beep: the two points are connected.');
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await says('OL: no path between the probes, or a very high resistance.');
       return t;
     }
   };

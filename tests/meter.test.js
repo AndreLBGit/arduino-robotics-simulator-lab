@@ -95,6 +95,33 @@ export default ({ AS, test, near, eq, ok, run }) => {
     eq(live(AS.mk().done(), EMPTY, meterAt('vac', '7', 'GND1')).state, 'unknown');
   });
 
+  test('a battery with no wire to the Uno has its true voltage', () => {
+    const b = () => AS.mk().at('battery', 'BAT1', 40, 20, { volts: '6' }),
+      split = b()
+        .put('resistor', 'R1', 'c5', { ohms: 1000 })
+        .put('resistor', 'R2', 'd9', { ohms: 1000 })
+        .wire('BAT1.P', 'a5')
+        .wire('BAT1.N', 'a13');
+    const v = (p, red, com) => live(p.done(), EMPTY, meterAt('vdc', red, com));
+    near(v(b(), 'BAT1.P', 'BAT1.N').v, 6, 0.01);
+    near(v(b(), 'BAT1.N', 'BAT1.P').v, -6, 0.01);
+    near(v(split, 'b9', 'BAT1.N').v, 3, 0.01);
+    eq(v(split, 'b9', 'GND1').state, 'unknown');
+    eq(v(b().at('battery', 'BAT2', 50, 20), 'BAT1.P', 'BAT2.N').state, 'unknown');
+  });
+  test('an open contact and a diode that blocks are not a path', () => {
+    const base = () => AS.mk().at('battery', 'BAT1', 40, 20).wire('BAT1.P', 'a5').wire('BAT1.N', 'a20');
+    const button = base().put('button', 'BTN1', 'e5').done(),
+      right = AS.netlist(button).leads.find(l => l.part === 'BTN1' && l.pin === '2a').hole.pin,
+      m = meterAt('vdc', right, 'BAT1.N'),
+      { s, state } = live(button, EMPTY, m);
+    eq(state, 'unknown');
+    s.press('BTN1', true);
+    s.runFor(700);
+    near(m.read(s).v, 6, 0.01);
+    eq(live(base().put('diode', 'D1', 'c1').done(), EMPTY, meterAt('vdc', 'a1', 'BAT1.N')).state, 'unknown');
+  });
+
   // ---------- Current ----------
   test('the current of an LED, in series in a wire', () => {
     for (const [dial, own] of [
@@ -208,6 +235,30 @@ export default ({ AS, test, near, eq, ok, run }) => {
     eq(stopped(AS.mk().done(), meterAt('beep', 'a5', 'f5')).beep, false);
     eq(stopped(loose(1), meterAt('ohm', 'a5', 'a9')).beep, false);
   });
+  test('continuity of a pressed and a released button, and of a switch', () => {
+    const p = AS.mk().put('button', 'BTN1', 'e5').put('switch', 'SW1', 'c20', { on: false }).done(),
+      hole = pin => AS.netlist(p).leads.find(l => l.part === 'BTN1' && l.pin === pin).hole.pin,
+      m = meterAt('beep', hole('1a'), hole('2a')),
+      s = new AS.Sim(p),
+      beep = () => m.read(s).beep;
+    eq(beep(), false);
+    s.press('BTN1', true);
+    eq(beep(), true);
+    s.press('BTN1', false);
+    eq(beep(), false);
+    s.start();
+    s.press('BTN1', true);
+    s.runFor(50);
+    s.stop();
+    eq(beep(), true);
+    s.press('BTN1', false);
+    eq(beep(), false);
+    const contact = on => {
+      p.parts.find(q => q.id === 'SW1').props.on = on;
+      return stopped(p, meterAt('beep', 'a21', 'a22')).beep;
+    };
+    eq([contact(false), contact(true)], [false, true]);
+  });
   test('diode and LED: the forward voltage, or OL in the other direction', () => {
     const p = AS.mk().put('diode', 'D1', 'c5').put('led', 'LED1', 'e12', { color: 'red' });
     p.put('led', 'LED2', 'e16', { color: 'white' });
@@ -223,6 +274,14 @@ export default ({ AS, test, near, eq, ok, run }) => {
     for (const dial of ['ohm', 'beep', 'diode'])
       eq(live(loose(220), EMPTY, meterAt(dial, 'a5', 'a9'), 50).state, 'stop');
     for (const dial of ['vdc', 'vac', 'ma', 'a10']) eq(stopped(loose(220), meterAt(dial, 'a5', 'a9')).state, 'run');
+  });
+  test('a dial for a stopped sketch adds nothing during a run', () => {
+    const code =
+      'void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); Serial.println(digitalRead(2)); } void loop() {}';
+    for (const dial of ['ohm', 'beep', 'diode']) {
+      const { s } = live(AS.mk().done(), code, meterAt(dial, '2', 'GND1'), 100);
+      eq([lastLine(s), s.circuit.probe], ['1', null], dial);
+    }
   });
   test('the range has 1999 counts', () => {
     const f = v => AS.Meter.format(v, AS.DIALS.vdc.ranges).text;

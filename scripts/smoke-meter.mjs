@@ -315,6 +315,55 @@ void loop() { Serial.println(digitalRead(2)); delay(50); }`,
       ok(k > 0.4 && left >= right, `zoom ${k}, panel to ${right}, circuit from ${left}`);
       return t;
     },
+    async 'multimeter: from volts to current during a run, with a finger'() {
+      const t = await bench({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
+        { page, panel, says } = t,
+        press = await finger(page);
+      await press(...(await t.hole('b5')));
+      await press(...(await t.hole('bn1')));
+      await t.run();
+      await t.value(4.69, 'V', 0.02);
+      await t.dial('ma');
+      await says(/^Pin 8 supplies 19\d mA\..* Tap a wire to measure its current\.$/);
+      await page.waitForTimeout(600);
+      ok(!(await page.locator('.callout').isVisible()), 'the error card covers the circuit');
+      await press(...(await onWire(t, await wireOf(page, '8'))));
+      await t.value(MA, 'mA', 0.03);
+      const text = await panel.locator('.mmsg').textContent();
+      ok(text === 'The wire is open. Its current flows through the meter.', `the panel says: ${text}`);
+      return t;
+    },
+    async 'multimeter: an error that occurs one time stays in the panel'() {
+      const t = await bench(),
+        { page, panel, says } = t,
+        load = (parts, code) =>
+          page.evaluate(p => {
+            const A = window.AS.app;
+            A.load(p, { type: 'free', id: 'meter' });
+            A.ws.meter.set(true);
+            A.run();
+          }, parts.done(code)),
+        later = us => page.waitForFunction(us => window.AS.app.sim.us > us, us);
+      await load(
+        AS.mk().wire('8', 'GND1'),
+        'void setup() { pinMode(8, OUTPUT); digitalWrite(8, HIGH); delay(200); digitalWrite(8, LOW); }\nvoid loop() {}'
+      );
+      await later(1500000);
+      await says(/^Pin 8 .*Click a point for the red probe\.$/);
+      await t.click('b20');
+      await t.click('bn1');
+      await says(/^Pin 8 .*One point has no known voltage\./);
+      ok(!(await page.locator('.callout').isVisible()), 'the error card shows');
+      await load(
+        AS.mk().power().put('led', 'LED1', 'e9').wire('5V', 'a9').wire('a10', 'bn10'),
+        'void setup() {}\nvoid loop() {}'
+      );
+      await later(1500000);
+      await says(/^LED1 is burned\. .*Click a point for the red probe\.$/);
+      await panel.getByRole('button', { name: 'Close the multimeter' }).click();
+      await page.locator('.callout', { hasText: 'LED1 is burned' }).waitFor();
+      return t;
+    },
     async 'multimeter: with a finger at 390 px'() {
       const t = await bench({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
         { page, panel, says } = t,

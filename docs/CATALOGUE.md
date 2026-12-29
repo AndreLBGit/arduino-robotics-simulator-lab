@@ -121,7 +121,7 @@
 | nrf24 | 8 | SPI | virtual partner | 3 |
 | esp01 | 8 | UART | small AT command set | 3 |
 | sd-card | CS, SCK, MOSI, MISO, VCC, GND | SPI | virtual files | 3 |
-| dmm, scope, psu | probes | INS | dial, knobs | 1 |
+| scope, psu | probes | INS | dial, knobs | 1 |
 | fgen, logic8 | probes | INS | knobs | 2 |
 
 ## Engine additions

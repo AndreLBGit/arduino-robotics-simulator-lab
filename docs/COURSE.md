@@ -7,7 +7,7 @@ The plan has 72 lessons. "L" gives the present lesson that stays. The projects a
 | **1 Start** | | | | | |
 | 1 | Blink the LED on the board (L01) | Sketch, upload | uno | light | Period of pin 13 |
 | 2 | Your first circuit (L02) | Breadboard, resistor | led | light | LED current 5 to 20 mA |
-| 3 | Measure it | Multimeter: volts, continuity | dmm | instrument | Meter shows 5 V ± 0.1 |
+| 3 | Measure it | Multimeter: volts, continuity | multimeter (tool) | instrument | Meter shows 5 V ± 0.1 |
 | 4 | Traffic light (L03) | Sequence | 3 led | light | Order of 3 pins |
 | 5 | Talk to your board (L04) | Serial | uno | communication | Serial text |
 | 6 | Read a push button (L05) | Input, pull-up | button | home | LED follows the button |
@@ -22,7 +22,7 @@ The plan has 72 lessons. "L" gives the present lesson that stays. The projects a
 | 14 | Thermometer (L10) | Sensor formula | tmp36 | weather | Serial °C ± 1 |
 | 15 | Color mixer (L11) | RGB | rgb, 3 pot | light | 3 duties follow |
 | 16 | Play a melody (L12) | tone(), arrays | buzzer | sound | Note order |
-| 17 | Ohm's law | Current in series | dmm, resistor | instrument | Meter mA ± 5 % |
+| 17 | Ohm's law | Current in series | multimeter (tool), resistor | instrument | Meter mA ± 5 % |
 | 18 | Light bar meter | Thresholds | led-bar10, pot | instrument | Number of LEDs on |
 | **3 Motion and display** | | | | | |
 | 19 | Move a servo (L13) | Servo library | servo | robot | Arm angle |
@@ -76,8 +76,8 @@ The plan has 72 lessons. "L" gives the present lesson that stays. The projects a
 | 63 | Balance a beam | PID with an angle | mpu6050, servo | robot | Level within 2° |
 | 64 | Maze robot | Plan and memory | robot | robot | Finds the exit |
 | **8 Professional** | | | | | |
-| 65 | Read a datasheet | Limits, level shift | nmos, lamp12, dmm | power | No part above its limit |
-| 66 | Power budget | Current of each part | psu, dmm | power | Total below 400 mA, report filled |
+| 65 | Read a datasheet | Limits, level shift | nmos, lamp12, multimeter (tool) | power | No part above its limit |
+| 66 | Power budget | Current of each part | psu, multimeter (tool) | power | Total below 400 mA, report filled |
 | 67 | Noise and decoupling | Capacitors, supply drop | motor, capacitor, scope | power | Ripple below 100 mV |
 | 68 | Clean analog | Averaging, reference, op-amp | opamp, thermistor | instrument | Noise below 2 counts |
 | 69 | Watchdog and safe states | Recovery from a hang | relay-module | home | Output is off 2 s after a hang |

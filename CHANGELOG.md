@@ -10,6 +10,10 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - File names keep all letters of languages such as Hindi.
 - A project file with wrong values gives a message, and a sketch with a very large macro does not stop the page.
 
+## 2.2.2
+
+- The website has a file that lets Google Search Console confirm its owner. The app does not change.
+
 ## 2.2.1
 
 - **A text for each lesson, project, challenge and example.** It is below the workbench, with the parts, the steps and related pages. Lessons and projects also have a list of words. Scroll down, or click **File**, then **About this page**.

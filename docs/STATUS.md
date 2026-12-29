@@ -57,6 +57,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 ### Version 2.2.1: text for each public page
 - [x] Version 2.2.1 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.2.2: Google Search Console
+- [x] `public/google13eac73856c3a438.html` confirms the owner of the website. Do not remove or change this file. Google reads it again at intervals.
+- [x] Version 2.2.2 in `package.json`, and the list of changes in `CHANGELOG.md`
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser

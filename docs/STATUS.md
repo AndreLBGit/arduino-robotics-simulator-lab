@@ -71,6 +71,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Open the CSV file in a full spreadsheet program. The test used only the preview of macOS.
 - [x] Version 2.3.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.4.0: multimeter and circuit diagram
+- [x] Circuit diagram: `symbols.js`, `diagram.js` and `diagram-svg.js` in `lib/engine/circuit/`, `lib/ui/diagram.js`, with the tests `tests/diagram.test.js` and `scripts/smoke-diagram.mjs`
+
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
 - [ ] Oscilloscope, supply, function generator, logic analyser

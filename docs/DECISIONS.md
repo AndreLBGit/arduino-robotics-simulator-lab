@@ -71,3 +71,11 @@ One short record for each decision.
 - **Decision:** the home page shows the parts as images from `/drawings/<kind>.svg`.
 - **Reason:** Next.js sends a drawing in the page two times: as HTML and as data for React. The page had 474 kB and now has 265 kB.
 - **Limit:** the arm of the servo leaves its box, so this drawing stays in the page.
+
+## 13. The circuit diagram has tags, and no general wire router (29 Dec 2026)
+
+- **Decision:** `AS.diagram` starts at each pin of the Uno and draws the parts as a tree. A net with more than one piece gets a tag with its name at each piece.
+- **Reason:** each block has its own frame, so lines and symbols cannot overlap. Real diagrams use tags for supplies and long connections too.
+- **Symbols:** the resistor is the rectangle of IEC 60617. The app uses it everywhere in the diagram.
+- **Proof:** `tests/diagram-reader.js` reads the connections from the lines, dots and tags only. They must be equal to `AS.netlist`.
+- **Limit:** a net can have tags at two places that are near each other. A note and the remote control have no legs, so they are not in the diagram.

@@ -48,6 +48,7 @@ No install and no account. It is free.
 - **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.
 - **Teach a class:** Make one link for a task, then check the files of all students on one page. [See how](#for-teachers).
+- **Circuit diagram:** Click **Circuit diagram** to see your breadboard as a diagram with standard symbols. It changes with each edit. Save it as SVG or PNG. [See a picture](docs/media/circuit-diagram.png).
 - **Measure:** Voltmeter, plotter, pin scope, Serial Monitor, breakpoints and slow motion up to 1/1000 speed.
 
 <picture>

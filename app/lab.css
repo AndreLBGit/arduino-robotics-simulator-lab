@@ -3358,6 +3358,50 @@ summary {
   color: var(--good);
   overflow-wrap: anywhere;
 }
+.classtask .tasktext {
+  max-height: 40vh;
+  overflow: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.classtask h2 {
+  font-size: 22px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.classtask .facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  overflow-wrap: anywhere;
+}
+.classtask dt {
+  color: var(--ink2);
+}
+.classtask .namefield {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.classtask .namefield input {
+  height: 44px;
+  font-size: 16px;
+}
+.classtask .saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.classtask .nextsteps {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.classb {
+  flex: none;
+}
 .dropzone > div {
   display: grid;
   justify-items: center;

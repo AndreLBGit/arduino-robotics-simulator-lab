@@ -64,6 +64,17 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await field.focus();
       await field.selectOption(value);
     },
+    /** Types a value as a person does: a click or a tap, then the keys. No Enter. */
+    type = async (field, value) => {
+      const page = field.page();
+      await ((await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) ? field.tap() : field.click());
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type(value);
+    },
+    enter = async (field, value) => {
+      await type(field, value);
+      await field.page().keyboard.press('Enter');
+    },
     middle = async e => {
       const b = await e.boundingBox();
       return [b.x + b.width / 2, b.y + b.height / 2];
@@ -94,8 +105,8 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         const f = page.locator('.bcanvas').getByLabel(name, { exact: true });
         if ((await f.evaluate(e => e.tagName)) === 'SELECT') await choose(f, value);
         else {
-          await f.fill(value);
-          await f.press('Enter');
+          await type(f, value);
+          await page.locator('.bwhat').click();
         }
         await drawn(page, `after ${name} = ${value}`);
       }
@@ -197,6 +208,151 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       });
       await drawn(page, `after step ${id}`);
     };
+
+  /** After a typed value, the next click must have its effect one time, and the value must be in its own field. */
+  const afterTyping = async (page, press, wide) => {
+    const sketch = (note, wait, more = '') =>
+        `void setup() {\n}\n\nvoid loop() {\n  tone(8, ${note}, 500);\n  delay(${wait});\n${more}  digitalWrite(13, HIGH);\n}\n`,
+      field = name => page.locator('.bcanvas').getByLabel(name),
+      wait = field(/^time in wait/),
+      note = field(/^note in play/),
+      level = field(/^value in set pin/),
+      tool = name => page.locator('.btools').getByRole('button', { name }),
+      focus = async (e, why) =>
+        ok(await e.evaluate(n => n === document.activeElement), `${why}: the focus is not there`),
+      wrong = [];
+    const one = async (name, text, work) => {
+      await page.keyboard.press('Escape');
+      await page.evaluate(q => window.AS.app.editor.replaceAll(q), text);
+      await drawn(page, name);
+      await page.locator('.bcanvas').evaluate(e => (e.scrollTop = 0));
+      await work().catch(e => wrong.push(`${name}: ${e.message.split('\n')[0]}`));
+    };
+    page.setDefaultTimeout(4000 * (+process.env.SLOW || 1));
+    await one('a second field', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await press(note);
+      await focus(note, 'the note');
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type('880');
+      await page.keyboard.press('Enter');
+      await focus(note, 'after Enter');
+      await same(page, sketch(880, 250), 'two values');
+    });
+    await one('a second field with its letters', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await (wide ? note.dblclick() : note.selectText());
+      ok((await page.evaluate(() => String(getSelection()))) === '440', 'the letters are not selected');
+    });
+    await one('Tab', sketch(440, 1000), async () => {
+      await type(note, '880');
+      await page.keyboard.press('Tab');
+      await focus(field(/^pin in play/), 'after Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type('70');
+      await page.keyboard.press('Shift+Tab');
+      await focus(field(/^pin in play/), 'after Shift+Tab');
+      await same(page, sketch(880, 1000).replace('500', '70'), 'the values');
+    });
+    await one('a different block', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await press(block(page, /^play note/).getByText('play note', { exact: true }));
+      ok(
+        (await page.locator('.blk.sel').getAttribute('aria-label')).startsWith('play note'),
+        'the block is not selected'
+      );
+      await same(page, sketch(440, 250), 'the value');
+    });
+    for (const [name, done] of [
+      ['Copy', sketch(440, 250, '  delay(250);\n')],
+      ['Delete', sketch(440, 250).replace('  delay(250);\n', '')]
+    ])
+      await one(name, sketch(440, 1000), async () => {
+        await type(wait, '250');
+        await press(tool(name));
+        await same(page, done, 'the button');
+      });
+    await one('Move', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await press(tool('Move'));
+      await page.locator('.hole').first().waitFor();
+      ok((await page.locator('.bwhat').innerText()).startsWith('wait 250 '), 'the block in the hand has old words');
+      await press(tool('Cancel'));
+    });
+    await one('a list', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await level.focus();
+      ok((await level.locator('option').count()) > 1, 'the list is empty');
+      await level.selectOption('LOW');
+      await focus(level, 'after a choice');
+      ok((await level.locator('option').count()) > 1, 'the list is empty after a choice');
+      await same(page, sketch(440, 250).replace('HIGH', 'LOW'), 'the choice');
+    });
+    await one('a wrong value', sketch(440, 1000), async () => {
+      await type(note, '12);');
+      await press(wait);
+      await focus(wait, 'after a wrong value');
+      await page.locator('.bwhy.field').waitFor();
+      ok((await note.inputValue()) === '440', 'the wrong value stays');
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type('300');
+      await press(tool('Copy'));
+      await same(page, sketch(440, 300, '  delay(300);\n'), 'Copy after a reason');
+      ok(!(await page.locator('.bwhy').count()), 'the old reason stays');
+    });
+    await one('a wrong value, then Delete', sketch(440, 1000), async () => {
+      await type(wait, 'nothing');
+      await press(tool('Delete'));
+      await same(page, sketch(440, 250).replace('  delay(250);\n', ''), 'Delete');
+    });
+    await one('a wrong value, then a block below', sketch(440, 1000), async () => {
+      await type(wait, 'nothing');
+      await press(block(page, /^set pin 13/).getByText('set pin', { exact: true }));
+      ok(
+        (await page.locator('.blk.sel').getAttribute('aria-label')).startsWith('set pin 13'),
+        'the block is not selected'
+      );
+      await page.locator('.bwhy.field').waitFor();
+    });
+    const loop = (to, type, wait) =>
+      `void setup() {\n}\n\nvoid loop() {\n  for (${type} i = 0; i < ${to}; i++) {\n    delay(${wait});\n  }\n}\n`;
+    await one('a loop that changes its kind', loop(10, 'int', 5), async () => {
+      const times = field(/^(times|to) in (repeat|count)/).first(),
+        before = await times.getAttribute('aria-label');
+      await type(times, '5 + 5');
+      await press(wait);
+      await focus(wait, 'after the loop');
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type('7');
+      await page.keyboard.press('Enter');
+      await same(page, loop('5 + 5', 'int', 7), before);
+    });
+    await one('a value with its own blocks', sketch(440, 1000), async () => {
+      await type(wait, '5 * 5');
+      await press(note);
+      await focus(note, 'after a calculation');
+      await same(page, sketch(440, '5 * 5'), 'the calculation');
+    });
+    if (wide)
+      for (const [name, other] of [
+        ['the search', page.getByLabel('Search blocks')],
+        ['the project name', page.getByLabel('Project name')]
+      ])
+        await one(name, sketch(440, 1000), async () => {
+          await type(wait, '250');
+          await press(other);
+          await focus(other, name);
+          await same(page, sketch(440, 250), 'the value');
+        });
+    await one('a new block', sketch(440, 1000), async () => {
+      await type(wait, '250');
+      await press(card(page, wide ? 'set pin 13 as OUTPUT' : 'set pin 13 to HIGH'));
+      await page.locator('.hole').first().waitFor();
+      await same(page, sketch(440, 250), 'the value');
+    });
+    ok(!wrong.length, wrong.join(' | '));
+  };
 
   return {
     async 'blocks: a blinking LED with the mouse'() {
@@ -326,7 +482,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       });
       seen.push(await state());
       await page.locator('.ta').press('ControlOrMeta+End');
-      await page.keyboard.type('// end');
+      await page.keyboard.type('//end');
       seen.push(await state());
       await page.evaluate(() => window.AS.app.look.put(window.AS.lookup.find('millis')[0]));
       seen.push(await state());
@@ -348,6 +504,98 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         await redo.click();
         ok((await state()) === s, `redo: ${await state()} is not ${s}`);
       }
+      return t;
+    },
+    async 'blocks: Undo of typed text for a person who uses only the code'() {
+      const start = 'void setup() {\n}\n\nvoid loop() {\n\n}\n',
+        t = await open('/project/new', DESKTOP),
+        { page } = t,
+        state = () =>
+          page.evaluate(() =>
+            (({ value, selectionStart: a, selectionEnd: b }) => [value, a, b])(window.AS.app.editor.ta)
+          ),
+        /** Does this work at a line, then gives the text after each Undo. The last one must be the start, with its cursor. */
+        steps = async (line, work) => {
+          await page.evaluate(
+            ([text, line]) => {
+              const { app } = window.AS;
+              app.undoL = [];
+              app.editor.setCode(text);
+              app.editor.goto(line);
+            },
+            [start, line]
+          );
+          const before = JSON.stringify(await state()),
+            out = [];
+          await work(page.keyboard);
+          const end = (await state())[0];
+          for (let i = 0; i < 40 && JSON.stringify(await state()) !== before; i++) {
+            await page.keyboard.press('ControlOrMeta+z');
+            out.push((await state())[0]);
+          }
+          ok(JSON.stringify(await state()) === before, `Undo gives ${JSON.stringify(await state())}`);
+          for (const text of [...out.slice(0, -1).reverse(), end]) {
+            await page.keyboard.press('ControlOrMeta+Shift+z');
+            ok((await state())[0] === text, `Redo gives ${JSON.stringify((await state())[0])}`);
+          }
+          return out.map(q => q.split('\n')[line - 1]).join('|');
+        },
+        is = (now, right, why) => ok(now === right, `${why}: ${now}`);
+      is(await steps(5, k => k.type('int abc = 5;')), 'int abc = |int abc |int |', 'words');
+      is(
+        await steps(5, async k => {
+          await k.type('x1');
+          await k.press('Enter');
+          await k.type('y2');
+        }),
+        'x1|x1|',
+        'two lines'
+      );
+      is(
+        await steps(5, async k => {
+          await k.type('x1');
+          await k.press('ArrowLeft');
+          await k.press('ArrowLeft');
+          await k.type('y2');
+        }),
+        'x1|',
+        'a different place'
+      );
+      is(
+        await steps(5, async k => {
+          await k.type('x1');
+          await k.press('Backspace');
+        }),
+        'x1|',
+        'typed and removed'
+      );
+      is(
+        await steps(1, async k => {
+          for (let i = 0; i < 5; i++) await k.press('Delete');
+        }),
+        'void setup() {',
+        'removed letters'
+      );
+      await page.evaluate(text => {
+        const { editor } = window.AS.app;
+        editor.setCode(text);
+        editor.ta.focus();
+        editor.ta.setSelectionRange(0, 14);
+      }, start);
+      await page.keyboard.type('Q');
+      await page.keyboard.press('ControlOrMeta+z');
+      is(JSON.stringify(await state()), JSON.stringify([start, 0, 14]), 'Undo of a replaced selection');
+      const kept = await page.evaluate(() => {
+        const { app } = window.AS,
+          { editor } = app;
+        app.undoL = [];
+        for (let i = 0; i < 300; i++) {
+          editor.ta.focus();
+          editor.ins('x', i % 2 ? 0 : editor.code.length, i % 2 ? 0 : editor.code.length);
+        }
+        return app.undoL.length;
+      });
+      ok(kept === 300, `only ${kept} of 300 steps stay`);
       return t;
     },
     async 'blocks: the blocks follow each change of the text'() {
@@ -399,6 +647,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await page.evaluate(q => window.AS.app.editor.replaceAll(q), text);
       await mouse(page).add('wait 1000 milliseconds', 'in loop, at the start');
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
+      await same(page, text, 'Undo');
       await block(page, /^wait 1 milliseconds/)
         .locator('.bicon')
         .click();
@@ -431,7 +680,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
           }),
         type = async () => {
           await page.locator('.ta').press('ControlOrMeta+End');
-          await page.keyboard.type('// a');
+          await page.keyboard.type('//a');
         },
         wire = () =>
           page.evaluate(() => {
@@ -641,15 +890,13 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await page.evaluate(q => window.AS.app.editor.replaceAll(q), loop(5));
       await drawn(page);
       const field = page.locator('.bcanvas [data-slot$="/times"] > input');
-      await field.fill('n');
-      await field.press('Enter');
+      await enter(field, 'n');
       await same(page, loop('n'), 'the loop');
       const [value, slot] = await focused();
       ok(value === 'n' && slot.endsWith('/to'), `the focus is at ${value} ${slot}`);
       await page.keyboard.press('ControlOrMeta+z');
       await same(page, loop(5), 'Undo of the loop');
-      await field.fill('40000');
-      await field.press('Enter');
+      await enter(field, '40000');
       ok(await page.locator('.bwhy').isVisible(), 'no reason for a loop that is too long');
       await same(page, loop(5), 'a wrong number changes the loop');
       return t;
@@ -776,45 +1023,69 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await look('a hand-in');
       return t;
     },
-    async 'blocks: a sketch with 2000 variables opens, and a larger one shows a message'() {
-      const large = n =>
-          `${Array.from({ length: n }, (_, i) => `int v${i} = ${i};\n`).join('')}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
+    async 'blocks: no large sketch blocks the page'() {
+      const lines = (n, line) => Array.from({ length: n }, (_, i) => line(i)).join(''),
+        call = (names, calls) =>
+          `void f(${names.map(n => 'int ' + n).join(', ')}) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n${`  f(${names.map(() => 1).join(', ')});\n`.repeat(calls)}}\n`,
+        names = n => Array.from({ length: n }, (_, i) => 'p' + i),
+        long = 'a'.repeat(50000),
+        variables = n =>
+          `${lines(n, i => `int v${i} = ${i};\n`)}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
+        // The name, the sketch, and true if the view must show its blocks.
+        cases = [
+          ['1400 variables', variables(1400), true],
+          ['4000 variables', variables(4000), false],
+          ['300 parameters', call(names(300), 1), true],
+          ['1000 parameters', call(names(1000), 1), true],
+          ['2900 parameters', call(names(2900), 1), true],
+          ['2900 calls with 2 parameters', call(names(2), 2900), true],
+          ['15000 parameters', call(names(15000), 1), false],
+          ['a long name, 20 calls', call([long], 20), true],
+          ['a long name, 2900 calls', call([long], 2900), false],
+          ['a long name, 5900 calls', call([long], 5900), false]
+        ],
         t = await blocks('/project/new'),
-        { page } = t,
-        r = await page.evaluate(
-          ([text, normal]) => {
-            const { app } = window.AS,
-              time = work => {
-                const start = performance.now();
-                work();
-                document.body.getBoundingClientRect();
-                return performance.now() - start;
+        { page } = t;
+      for (const [name, text, shows] of cases) {
+        const work = page.evaluate(
+            ([text, normal]) => {
+              const { app } = window.AS,
+                time = work => {
+                  const start = performance.now();
+                  work();
+                  document.body.getBoundingClientRect();
+                  return performance.now() - start;
+                };
+              let n = 0;
+              const slower = Math.max(
+                1,
+                time(() => {
+                  for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
+                }) / normal
+              );
+              app.editor.setCode(text);
+              const open = time(() => app.blocks.sync()),
+                e = app.blocks.tree.all.findLast(q => q.body && !q.block.fixed);
+              if (e) app.blocks.select(e.block.key);
+              return {
+                open: Math.round(open),
+                edit: e ? Math.round(time(() => app.blocks.copy())) : 0,
+                slower,
+                shows: !!e,
+                elements: document.querySelectorAll('.blocks *').length,
+                n
               };
-            let n = 0;
-            const slower = Math.max(
-              1,
-              time(() => {
-                for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
-              }) / normal
-            );
-            app.editor.setCode(text);
-            const open = time(() => app.blocks.sync()),
-              key = app.blocks.tree.all.find(e => e.block.kind === 'delay').block.key;
-            app.blocks.select(key);
-            const edit = time(() => app.blocks.copy());
-            return { open, edit, slower, elements: document.querySelectorAll('.blocks *').length, n };
-          },
-          [large(2000), 30]
-        );
-      console.log(
-        `     2000 variables: open ${Math.round(r.open)} ms, edit ${Math.round(r.edit)} ms, ${r.elements} elements`
-      );
-      await drawn(page);
-      ok(r.elements < 60000, `${r.elements} elements`);
-      ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `too slow: ${JSON.stringify(r)}`);
-      await page.evaluate(q => window.AS.app.editor.setCode(q), large(3100));
-      await page.getByText('This sketch is too large for the blocks.').waitFor();
-      ok((await page.locator('.bcanvas .blk').count()) === 0, 'a sketch that is too large has blocks');
+            },
+            [text, 30]
+          ),
+          r = await Promise.race([work, new Promise(done => setTimeout(done, 20000 * (+process.env.SLOW || 1)))]);
+        ok(r, `${name}: the page does not answer`);
+        console.log(`     ${name}: open ${r.open} ms, edit ${r.edit} ms, ${r.elements} elements`);
+        ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `${name} is too slow: ${JSON.stringify(r)}`);
+        ok(r.shows === shows, `${name}: the view shows ${r.shows ? 'blocks' : 'no blocks'}`);
+        if (shows) await drawn(page, name);
+        else await page.getByText('This sketch is too large for the blocks.').waitFor();
+      }
       await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
       return t;
@@ -856,6 +1127,18 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await phone.page.context().close();
       return t;
     },
+    async 'blocks: a typed value, and then a click without Enter'() {
+      const t = await blocks('/project/new'),
+        { page } = t;
+      await afterTyping(page, e => e.click(), true);
+      return t;
+    },
+    async 'blocks: a typed value, and then a tap at 390 px'() {
+      const t = await blocks('/project/new', PHONE),
+        { page } = t;
+      await afterTyping(page, e => e.tap(), false);
+      return t;
+    },
     async 'blocks: the comment of a block, also beside a parameter with the name note'() {
       const t = await blocks('/project/new'),
         { page } = t,
@@ -863,8 +1146,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
           `void f(int note) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n  f(${value});  // ${remark}\n}\n`,
         row = page.locator('.bcanvas .blk.g-functions:not(.holds) > .bline'),
         change = async (field, value) => {
-          await field.fill(value);
-          await field.press('Enter');
+          await enter(field, value);
         };
       await page.evaluate(q => window.AS.app.editor.replaceAll(q), text(5, 'hello'));
       await drawn(page);
@@ -1068,6 +1350,21 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         }
       return t;
     },
+    async 'blocks: the card of an own function changes with the type of its parameter'() {
+      const t = await blocks('/project/new'),
+        { page } = t,
+        say = async (type, start) => {
+          await page.evaluate(
+            q => window.AS.app.editor.replaceAll(q),
+            `void show(${type} words) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n}\n`
+          );
+          await page.locator(`.bcard[data-say="show words ${start}"]`).waitFor({ state: 'attached' });
+        };
+      await say('int', '0');
+      await say('float', '0.0');
+      await say('int', '0');
+      return t;
+    },
     async 'blocks: the home page starts lesson 1 with blocks, and the browser keeps this choice'() {
       const t = await open('/lesson/1', DESKTOP),
         { page } = t;
@@ -1130,8 +1427,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         'the text of the code block'
       );
       const field = page.locator('.bcanvas').getByLabel('time in wait 1000 milliseconds', { exact: true });
-      await field.fill('12);');
-      await field.press('Enter');
+      await enter(field, '12);');
       const reason = page.locator('.bcanvas .blk.g-time > .bwhy');
       ok(await reason.isVisible(), 'no reason for the wrong value');
       await own.locator('.bwhy').waitFor();
@@ -1190,8 +1486,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       );
       for (let i = 0; i < 2; i++) {
         const f = marked.first().locator('input').first();
-        await f.fill('200');
-        await f.press('Enter');
+        await enter(f, '200');
         await page.waitForTimeout(100);
       }
       await pass(page, 'fast');
@@ -1223,9 +1518,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         ui = mouse(page),
         field = (name, value, nth) => {
           const f = page.locator('.bcanvas').getByLabel(name, { exact: true });
-          return (nth === 'last' ? f.last() : f.first())
-            .fill(value)
-            .then(() => (nth === 'last' ? f.last() : f.first()).press('Enter'));
+          return enter(nth === 'last' ? f.last() : f.first(), value);
         };
       await page.getByRole('button', { name: 'Start stage 1' }).click();
 
@@ -1319,12 +1612,10 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await ui.add('LCD lcd : show Hello', 'in if dry == true, else');
       await field('value in LCD lcd : show Hello', ' '.repeat(14));
       await ui.add('LCD lcd : go to column 0 , row 0', `in loop, after ${beep}`);
-      await page
-        .locator('.bcanvas')
-        .getByLabel('row in LCD lcd : go to column 0 , row 0', { exact: true })
-        .first()
-        .fill('1');
-      await page.keyboard.press('Enter');
+      await enter(
+        page.locator('.bcanvas').getByLabel('row in LCD lcd : go to column 0 , row 0', { exact: true }).first(),
+        '1'
+      );
       await ui.set('time in wait 500 milliseconds', '200');
       await pass(page, 'call');
       ok(!(await page.locator('.blk.g-code').count()), 'the sketch has a code block');

@@ -431,6 +431,9 @@
 .bwhy .ico {
   flex: none;
 }
+.bwhy.past {
+  visibility: hidden;
+}
 .bbroken {
   display: grid;
   justify-items: start;

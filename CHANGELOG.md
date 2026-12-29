@@ -11,19 +11,22 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - There are blocks for pins, time, control, values, variables, text, sound, parts and your own functions. Search finds a block by its words.
 - Click a block to see its lines in the code. Click a line to see its block.
 - Change numbers, pins and names in the fields of a block. A wrong value shows a short reason and does not change your sketch.
+- Type a value and click the next field, block or button. **Enter** is not necessary.
 - A block changes only its own place in the code. Your comments, blank lines and indents stay.
 - Code with no block, for example `switch`, shows as a code block. It stays letter for letter the same.
 - A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
 - If you change the numbers of a loop, the app refuses a loop that never comes to its end. It cannot know this for variables and sensors.
 - A pause, an error, a stop line and the next action of a lesson show at their block.
-- A sketch with more than 6000 blocks shows a message and a button to the code.
+- A sketch with more than 3000 blocks or 6000 fields shows a message and a button to the code. An error of the blocks does not stop the app.
 - **Start with blocks:** the home page has a button. You can also add `?view=blocks` to the address of a page.
 - Students can use blocks in a class task. The teacher gets the same C++ sketch.
 
 **Undo in the code**
 
-- **Undo** and **Redo** now have the typed text, the blocks and the wires in one order. This is new for all users, also without blocks.
-- Typed text without a pause of 1 second is one step.
+- **Undo** now goes back one word or one action. This is new for all users, also without blocks.
+- Typed text, blocks and wires have one order. **Undo** and **Redo** go through all of them, in the two views.
+- The cursor goes back to its place.
+- The app keeps 1000 steps, and fewer for a very long sketch.
 - Undo of a full replacement, for example "Show the answer", also brings the stop lines back.
 
 **Corrections**

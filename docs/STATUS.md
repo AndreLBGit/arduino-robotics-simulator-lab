@@ -94,8 +94,9 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Loops: the check does not know the number of a constant, for example `const int MAX = 300;` as the limit of a `byte`
 - [ ] Tests: no test changes a loop that is endless already (`stopsNever()` in `start.js`)
 - [ ] Loops: a step such as `i -= 0.5` with an `int` ends on a real board, but the engine refuses it
-- [ ] The field of "wait" accepts `-5` and `1e99`. It must show a reason (`edit.js`)
-- [ ] Test the blocks with a real screen reader and on a real phone. The present tests use Chrome with touch mode.
+- [ ] A code block with a long line keeps its scroll position after a different block moves to its place
+- [ ] Text by composition, for example Japanese or accents, can give an extra Undo step
+- [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`

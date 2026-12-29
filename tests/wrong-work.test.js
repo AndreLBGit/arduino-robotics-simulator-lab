@@ -88,13 +88,15 @@ export default ({ AS, test, ok }) => {
       shortened.set(
         proof,
         (async () => {
-          for (const a of answers) await AS.recheck(start, a);
+          for (const a of answers) await AS.recheck(start, a, slow);
           for (const s of [...proof.steps, proof.challenge])
             if (s?.passed) s.runMs = Math.min(s.runMs || 3000, 2 * s.passed + 2000);
         })()
       );
     return shortened.get(proof);
   }
+  // Without a limit, a slow computer cannot hide a wrong result behind the message about too much time.
+  const slow = { maxWork: Infinity };
   const cases = [];
   const collect = (type, list) => {
     for (const x of [...list]) {
@@ -122,7 +124,7 @@ export default ({ AS, test, ok }) => {
     if (i % parts !== part) return;
     test(`Wrong work ${item.id}: ${name}`, async () => {
       await shorten(proof, start, answers);
-      const r = await AS.recheck(start, project);
+      const r = await AS.recheck(start, project, slow);
       ok(r.state !== 'complete' && r.problems.length, JSON.stringify(r));
     });
   });

@@ -24,6 +24,8 @@ export default ({ AS, test, ok, eq }) => {
     p.parts.reverse();
     return p;
   };
+  // The result must not depend on the speed of the computer.
+  const slow = { maxWork: Infinity };
   const items = [
     ...AS.lessons.map(x => ['lesson', x]),
     ...AS.projects.map(x => ['build', x]),
@@ -36,23 +38,23 @@ export default ({ AS, test, ok, eq }) => {
       const start = { type, id: x.id },
         steps = x.steps?.length ?? 1;
       test(`Recheck ${x.id}: the answer is complete`, async () => {
-        const r = await AS.recheck(start, answer(x));
+        const r = await AS.recheck(start, answer(x), slow);
         if (byPerson.includes(x.id)) return eq(r.state, 'look');
         eq([r.state, r.done, r.total, r.problems], ['complete', steps, steps, []]);
         if (type === 'challenge') ok(r.score > 0 && r.stars === 2, JSON.stringify(r));
       });
       test(`Recheck ${x.id}: the answer with other names is complete`, async () => {
-        const r = await AS.recheck(start, renamed(answer(x)));
+        const r = await AS.recheck(start, renamed(answer(x)), slow);
         eq(r.state, byPerson.includes(x.id) ? 'look' : 'complete', JSON.stringify(r));
       });
       test(`Recheck ${x.id}: the start is not complete`, async () => {
-        const r = await AS.recheck(start, x.start());
+        const r = await AS.recheck(start, x.start(), slow);
         eq(r.state, byPerson.includes(x.id) ? 'look' : 'part', JSON.stringify(r));
         ok(r.done < r.total && r.total === steps && r.problems.length, JSON.stringify(r));
       });
       if (x.challenge)
         test(`Recheck ${x.id}: the answer of the extra task is also complete`, async () => {
-          const r = await AS.recheck(start, x.challenge.sol());
+          const r = await AS.recheck(start, x.challenge.sol(), slow);
           eq([r.state, r.done], ['complete', steps]);
         });
     });

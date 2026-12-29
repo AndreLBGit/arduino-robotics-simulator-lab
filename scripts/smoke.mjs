@@ -171,7 +171,7 @@ async function handIn(page) {
   await page.getByRole('heading', { name: 'Send the file to your teacher' }).waitFor();
   await page.getByRole('button', { name: 'Back to my work' }).click();
   ok(work, 'the file is not a class file');
-  return { ...work, file: file.suggestedFilename() };
+  return { ...work, file: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
 }
 
 const tests = {
@@ -213,6 +213,10 @@ const tests = {
     ok(first.project.code === mine && first.place.done.length === 2, 'the file has the wrong work');
     await setCode(page, mine + '// corrected\n');
     ok((await handIn(page)).project.code.includes('corrected'), 'the second file has the old work');
+    await page.evaluate(text => void window.AS.app.files.openText(text), first.text);
+    await page.getByRole('button', { name: /^Open the file/ }).click();
+    await page.waitForFunction(code => window.AS.app.editor.code === code, mine);
+    ok(await page.evaluate(() => window.AS.app.cur.task === 'smoketask1'), 'the file left the class task');
     await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[4]));
     ok((await codeOf(page)) === own, 'the class task changed the own work');
     ok(await page.evaluate(() => window.AS.app.learn.run.done.size === 1), 'the class task changed the own steps');
@@ -266,6 +270,18 @@ const tests = {
     ok(await page.evaluate(() => !window.AS.app.mine().length), 'the task is in the list of own projects');
     await page.getByRole('button', { name: /^Look at the curve ?Asha/ }).tap();
     await page.waitForFunction(() => window.AS.app.editor.code === '// Asha\n');
+    await page.reload();
+    await page.getByText('Welcome back, Asha.').waitFor();
+    await page.getByRole('button', { name: 'Lessons', exact: true }).first().tap();
+    await page.getByRole('tab', { name: 'My work' }).tap();
+    await page.getByRole('button', { name: 'Delete Look at the curve' }).first().tap();
+    await page.getByRole('button', { name: 'Delete', exact: true }).tap();
+    ok(
+      await page.evaluate(
+        () => window.AS.classWork.all().map(r => r.name) + '' === 'Ben' && !localStorage.getItem('as.p.task-smoketask2')
+      ),
+      'the delete button did not remove only the work of Asha'
+    );
     return t;
   },
   async 'class task: a robot challenge keeps its own stars'() {

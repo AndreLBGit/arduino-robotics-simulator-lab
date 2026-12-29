@@ -1,4 +1,4 @@
-// The browser test of the multimeter and the circuit diagram at the same time. scripts/smoke.mjs runs it.
+// The browser tests of the multimeter and the circuit diagram at the same time. scripts/smoke.mjs runs them.
 import AS from '../lib/engine/index.js';
 
 const led = () =>
@@ -98,14 +98,10 @@ export const togetherTests = ({ open, ok }) => {
     ok((await page.evaluate(() => JSON.stringify(window.AS.app.project))) === project, 'the project is different');
     return t;
   };
-  return {
-    async 'together: the multimeter and the circuit diagram'() {
-      const [last, ...others] = await Promise.all(SIZES.map(check));
-      for (const { page, errors } of others) {
-        ok(!errors.length, errors.join());
-        await page.context().close();
-      }
-      return last;
-    }
-  };
+  return Object.fromEntries(
+    SIZES.map(options => [
+      `together: the multimeter and the circuit diagram at ${options.viewport.width} px`,
+      () => check(options)
+    ])
+  );
 };

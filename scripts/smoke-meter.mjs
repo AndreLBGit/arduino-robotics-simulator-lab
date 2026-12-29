@@ -329,10 +329,10 @@ void loop() { Serial.println(digitalRead(2)); delay(50); }`,
         top = await t.hole('tp1');
       ok(box.x >= 0 && box.x + box.width <= 390, 'the panel is too wide');
       ok(top[1] > box.y + box.height, 'the panel covers the breadboard');
+      await t.stop();
       await t.dial('ma');
       await press(...(await onWire(t, await wireOf(page, '8'))));
-      const fuse = panel.getByRole('button', { name: 'Put in a new fuse' });
-      if (await fuse.isVisible()) await fuse.tap();
+      await t.run();
       await t.value(MA, 'mA', 0.03);
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
       await t.stop();

@@ -264,4 +264,142 @@ export default ({ AS, test, ok, eq, run }) => {
       eq(e.label, words);
     }
   });
+
+  // ---------- The second review ----------
+  const setFirst = (text, slot, value, more = '') => B.set(more + loop(text), FIRST, slot, value);
+  test('Second review 2: the step of a loop is never 0', () => {
+    const code = loop('  int gap = 2;\n  for (int i = 0; i < 10; i += abs(gap)) {\n    Serial.println(1);\n  }'),
+      step = 'top/1/body/1/step',
+      print = 'top/1/body/1/body/0/value';
+    for (const r of [B.remove(code, step), B.move(code, step, { slot: print })])
+      ok(done(r).includes('i += 1)'), r.code);
+    ok(done(B.remove(code.replace('abs(gap)', 'gap * 2'), step + '/a')).includes('i += 1 * 2)'));
+    const count = '  for (byte i = 0; i < 250; i += 5) {\n    delay(i);\n  }';
+    for (const [slot, value] of [
+      ['step', '0'],
+      ['step', '-1'],
+      ['step', '0.5'],
+      ['step', '7'],
+      ['to', '252'],
+      ['to', '255']
+    ])
+      ok(/^This loop /.test(setFirst(count, slot, value).error), `${slot} ${value}`);
+    ok(setFirst(count.replace('250', '251'), 'op', '<=').error, 'a sign that makes the loop endless');
+    ok(setFirst('  for (byte i = 9; i > 0; i--) {\n    delay(i);\n  }', 'op', '>=').error, 'byte down to 0');
+    done(setFirst(count, 'step', '6'));
+    done(setFirst(count.replace('byte', 'float'), 'step', '0.5'));
+    const [place] = B.places(
+      code,
+      B.catalogue.find(e => e.kind === 'number')
+    ).filter(p => p.slot === step);
+    eq(B.catalogue.find(e => e.kind === 'number').make(code, place), '1');
+  });
+  test('Second review 2: a value that leaves the condition of a loop does not make it endless', () => {
+    const top = 'const int MAX = 5;\nint x = 1;\nint y = 2;\nbool on = true;\n';
+    for (const [condition, slot, want] of [
+      ['on && x < 5', '', 'false'],
+      ['on && x < 5', '/a', 'false && x < 5'],
+      ['!(on || x < 5)', '/a/a', '!(true || x < 5)'],
+      ['x < 5', '/a', '5 < 5'],
+      ['x <= 5', '/a', '6 <= 5'],
+      ['x >= 0', '/a', '-1 >= 0'],
+      ['x < MAX', '/a', 'MAX < MAX'],
+      ['x <= MAX', '/a', 'MAX + 1 <= MAX'],
+      ['MAX > x', '/b', 'MAX > MAX'],
+      ['x != 0', '/a', '0 != 0'],
+      ['x == 0', '/a', '1 == 0'],
+      ['digitalRead(2) == LOW', '/a', 'HIGH == LOW'],
+      ['!(x < 5)', '/a/a', '!(4 < 5)'],
+      ['x + 5 > 0', '/a/a', '-5 + 5 > 0']
+    ])
+      eq(
+        done(B.remove(top + loop(`  while (${condition}) {\n  }`), `top/5/body/0/condition${slot}`))
+          .split('while ')[1]
+          .split(' {')[0],
+        `(${want})`,
+        condition + slot
+      );
+    eq(
+      inLoop(B.remove(loop('  delay(9 / abs(2));\n  delay(9 % abs(2));'), `${FIRST}/time/b`)).split('\n')[0],
+      '  delay(9 / 1);'
+    );
+    const wait = loop('  while (digitalRead(2) == LOW) {\n  }');
+    for (const e of B.catalogue.filter(x => /^(logic|compare|not|math|level|number)$/.test(x.kind))) {
+      const slot = `${FIRST}/condition`,
+        r = done(B.insert(wait, { slot }, e.make(wait, { slot }))),
+        text = /while \((.*)\) \{/.exec(r)[1];
+      ok(!Function(`const HIGH = 1, LOW = 0; return ${text};`)(), `${e.label}: ${text}`);
+    }
+  });
+  test('Second review 5: a macro without a semicolon does not lock the blocks', () => {
+    const top = '#define FOREVER while (1)\n#define NEXT x++;\n#define WHEN(a) if (a)\n#define MANY FOREVER\n';
+    for (const [text, want] of [
+      ['  FOREVER {\n    delay(1);\n  }', 'code'],
+      ['  FOREVER {\n    delay(1);\n  }\n  delay(2);', 'code delay'],
+      ['  MANY delay(1);\n  delay(2);', 'code delay'],
+      ['  NEXT\n  if (x) {\n  } else {\n  }', 'code if'],
+      ['  NEXT;\n  delay(1);', 'code delay'],
+      ['  WHEN(x) delay(1);\n  else delay(3);\n  delay(2);', 'code delay'],
+      ['  if (x) NEXT\n  delay(2);', 'if code delay']
+    ])
+      eq(kinds(top + loop(text)), 'code code code code setup loop ' + want, text);
+    eq(kinds('#define PINS const int A = 1;\nPINS\nint b = 1;'), 'code code make');
+    const log = '#ifdef DEBUG\n#define LOG(x) Serial.println(x);\n#else\n#define LOG(x)\n#endif\n';
+    eq(kinds(log + loop('  LOG(5)\n  delay(1);\n  LOG(6);\n  delay(2);')), 'code setup loop code delay code delay');
+  });
+  test('Second review 6: a statement goes between two comments of one line', () => {
+    const code = loop('  delay(1); /* a */ // b');
+    for (const place of B.places(code, { shape: 'statement', kind: 'delay' })) {
+      const r = done(B.insert(code, place, 'delay(9);'));
+      ok(live(r.replace('/* a */', '')).includes('delay(9);') && /\/\/ b\n/.test(r) && r.includes('/* a */'), r);
+    }
+  });
+  test('Second review 8: a name must also work on a real board', () => {
+    for (const name of 'mutable explicit noexcept alignas typeid bitand xor_eq PORTB DDRD PINC PB5 B1 B0101 TCNT1 OCR1A SREG UDR0 main __x _X PROGMEM int64_t'.split(
+      ' '
+    ))
+      ok(setFirst('  int a = 0;', 'name', name).error, name);
+    for (const name of ['mutableSpeed', 'portB', 'PORT', 'B2', 'BOX', 'pin_', 'bits', 'SPEED', 'PIN', 'TIMER'])
+      done(setFirst('  int a = 0;', 'name', name));
+  });
+  test('Second review 10: a comment on its own line stays on its own line', () => {
+    const code = "void setup() {}\nvoid loop() {\n  delay(1);\n#define X 5\n  // it's\n  delay(X); }\n";
+    ok(/delay\(1\);\n\s*\/\/ it's\n/.test(done(B.remove(code, 'top/1/body/1'))), 'the comment moved');
+  });
+  test('Second review 11: a new name changes only in its own function', () => {
+    const f = name => `void ${name}(int n) {\n  int a = n;\n  delay(a);\n}\n`,
+      code = f('one') + f('two') + 'void setup() {}\nvoid loop() {}\n';
+    eq(
+      done(B.set(code, 'top/0/body/0', 'name', 'b')),
+      code.replace('int a = n;\n  delay(a);', 'int b = n;\n  delay(b);')
+    );
+    eq(
+      done(B.set(code, 'top/1/body/0', 'name', 'b')),
+      f('one') + f('two').replace('int a', 'int b').replace('(a)', '(b)') + 'void setup() {}\nvoid loop() {}\n'
+    );
+  });
+  test('A // comment stays separate when the block in front of it leaves', () => {
+    const code = 'int a = 1; /* n */ // m\nint b = 2;\nvoid setup() { /* n */ // on\n  delay(1); }\nvoid loop() {}\n';
+    for (const [key, body, index] of [
+      ['top/1', 'top/4/body', 0],
+      ['top/1', 'top', 6],
+      ['top/4/body/0', 'top/4/body', 3],
+      ['top/4/body/0', 'top/5/body', 0]
+    ]) {
+      const r = B.move(code, key, { body, index });
+      eq(kinds(done(r)).split(' ').sort(), kinds(code).split(' ').sort(), r.code);
+      ok(/\n[ \t]*\/\/ (m|on)\n/.test(r.code), r.code);
+    }
+  });
+  test('No loop of the app keeps going when its step leaves', () => {
+    let count = 0;
+    for (const { name, code } of all)
+      walk(B.read(code).tops, b => {
+        if (b.kind !== 'count') return;
+        count++;
+        const r = B.remove(code, `${b.key}/step`);
+        ok(/(\+\+|--|[-+]= *1)\)/.test(done(r).slice(b.from).split('{')[0]), name);
+      });
+    ok(count > 50, `only ${count} loops`);
+  });
 };

@@ -288,7 +288,7 @@ export default ({ AS, test, ok, eq }) => {
       inLoop(B.move(body('  delay(1);  // one\n\n  delay(2);'), FIRST, { body: 'top/1/body', index: 2 })),
       '\n  delay(2);\n  delay(1);  // one'
     );
-    eq(inLoop(B.set(body('  delay(1);  // one'), FIRST, 'note', 'two \\')), '  delay(1);  // two');
+    eq(inLoop(B.set(body('  delay(1);  // one'), FIRST, '-note', 'two \\')), '  delay(1);  // two');
     eq(inLoop(B.set(body('  /* one */'), FIRST, 'text', 'two */ delay(1);')), '  /* two  delay(1); */');
     eq(inLoop(B.set(body('  //'), FIRST, 'text', 'two\nlines')), '  // two lines');
   });

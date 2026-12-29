@@ -84,6 +84,8 @@ const DIFFICULT = {
     'int x=1,y=2;int z=3;void setup(){z=x*-1;z=x-y;z=-x+-y;z=x&&!y;if(z>-1){z++;}}\nvoid loop(){delay(x*(y+z)%7);z=x<y;}\n',
   texts:
     'String s = "a // b";\nvoid setup() {\n  Serial.begin(9600);\n  Serial.println("}{ \\" /*"); // }\n  Serial.println(s + "x"); Serial.println(\'"\');\n}\nvoid loop() {\n  s = "\\\\"; // {\n}\n',
+  'names of each object':
+    '#define valueOf 5\nint constructor = 1;\nint toString() {\n  return 1;\n}\nvoid hasOwnProperty(int note, int isPrototypeOf) {\n  delay(note + isPrototypeOf);\n}\nvoid setup() {}\nvoid loop() {\n  hasOwnProperty(5, valueOf); // hello\n  constructor = toString();\n  toString();\n}\n',
   'no line end': '// top */\nint n = 0; int m = 1; // two\nvoid setup() { n = m; }\nvoid loop() { m++; } // end'
 };
 export const inLoop = text => `void setup() {\n}\n\nvoid loop() {\n${text}\n}\n`;

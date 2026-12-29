@@ -436,4 +436,138 @@ export default ({ AS, test, eq, ok, run, print }) => {
         '#define M12 1\nint x = M0;\nvoid setup() {}\nvoid loop() {}';
     ok(AS.cpp.compile(code).diagnostics[0].message.includes('too large'));
   });
+
+  const many = (text, n) => text.repeat(n),
+    line4 = code => `int a;\nint f(int x) { return x; }\nvoid setup() {\n${code}\n}\nvoid loop() {}\n`,
+    DEEP = {
+      '( )': n => line4(`a = ${many('(', n)}1${many(')', n)};`),
+      '{ }': n => line4(many('{', n) + many('}', n)),
+      '[ ]': n => 'int b[2];' + line4(`a = ${many('b[', n)}0${many(']', n)};`),
+      'if in if': n => line4(many('if (a) {', n) + many('}', n)),
+      'else if': n => line4('if (a) {}' + many(' else if (a) {}', n)),
+      'do in do': n => line4(many('do ', n) + 'a = 1;' + many(' while (a);', n)),
+      'switch in switch': n => line4(many('switch (a) { case 1: ', n) + many('}', n)),
+      calls: n => line4(`a = ${many('f(', n)}1${many(')', n)};`),
+      casts: n => line4(`a = ${many('(int)', n)}1;`),
+      signs: n => line4(`a = ${many('- ', n)}1;`),
+      choices: n => line4(`a = ${many('a ? 1 : ', n)}1;`),
+      'a long sum': n => line4(`a = 1${many(' + 1', n)};`),
+      'brackets with sums': n => line4(`a = ${many('(', n)}1${many(many(' + 1', 10) + ')', n)};`),
+      'macros in macros': n => '#define F(x) x\n' + line4(`a = ${many('F(', n)}1${many(')', n)};`)
+    };
+  test('code with very many levels gives an error at its line', () => {
+    for (const [name, make] of Object.entries(DEEP)) {
+      ok(AS.cpp.compile(make(8)).ok, name + ' with 8 levels');
+      const { ok: good, diagnostics } = AS.cpp.compile(make(name === 'brackets with sums' ? 300 : 10000));
+      ok(!good && /too many levels|is too large/.test(diagnostics[0].message), `${name}: ${diagnostics[0]?.message}`);
+      eq(diagnostics[0].line, name === 'macros in macros' ? 5 : 4, name);
+    }
+    const { diagnostics } = AS.cpp.compile(`int${many('*', 10000)} p;\nvoid setup() {}\nvoid loop() {}`);
+    ok(diagnostics[0].message.includes('too many levels'), 'pointers');
+  });
+  // The largest number of levels that compiles, for each kind.
+  const mostOf = make => {
+    let low = 8,
+      high = 1000;
+    while (high - low > 1) {
+      const n = (low + high) >> 1;
+      if (AS.cpp.compile(make(n)).ok) low = n;
+      else high = n;
+    }
+    return low;
+  };
+  test('code with the most levels also runs', () => {
+    const kinds = {
+      ...DEEP,
+      'a sum of variables': n => line4(`a = 1${many(' + a', n)};`),
+      'a product': n => line4(`a = 1${many(' * a', n)};`),
+      'a text': n => line4(`String s = String("a")${many(' + "b"', n)};`),
+      and: n => line4(`a = 1${many(' && a', n)};`),
+      pointers: n => line4(`int *q = &a; a = ${many('*&', n)}a;`),
+      'loops in loops': n => line4(many('for (int i = 0; i < 1; i++) ', n) + 'a++;'),
+      structs: n => structs(n) + line4(`a = 1; Q${n - 1} q; q.a = 2;`)
+    };
+    for (const [name, make] of Object.entries(kinds)) {
+      const most = mostOf(make),
+        sim = run(make(most), 1);
+      ok(most >= 40 || name === 'brackets with sums', `${name}: only ${most} levels`);
+      ok(most < 340, `${name}: ${most} levels are too many for a browser with a small stack`);
+      eq([sim.state, sim.problems().filter(p => p.severity === 'error')], ['running', []], `${name}, ${most} levels`);
+      if (process.env.SHOW) console.log(`${name}: ${most}`);
+    }
+  });
+  const structs = (n, more = '') =>
+    Array.from({ length: n }, (_, i) => `struct Q${i} { int a; ${i ? `Q${i - 1} s${more};` : ''} };\n`).join('');
+  test('structs in structs have a limit', () => {
+    for (const [n, more] of [
+      [400, ''],
+      [400, '[1]'],
+      [10000, '']
+    ]) {
+      const [first] = AS.cpp.compile(structs(n, more) + `Q${n - 1} q;\nvoid setup() {}\nvoid loop() {}`).diagnostics;
+      ok(
+        first.message.includes('too many levels') && first.line > 40 && first.line < 340,
+        `${n}: line ${first.line} ${first.message}`
+      );
+    }
+  });
+  test('a fault of the compiler gives a normal message, and the console shows the real error', () => {
+    const { parse } = AS.cpp,
+      { error } = console,
+      deep = () => deep();
+    const faults = [
+      [deep, 'too many levels'],
+      [
+        () => {
+          throw Object.assign(new Error('too much recursion'), { name: 'InternalError' });
+        },
+        'too many levels'
+      ],
+      [() => new Array(-1), 'internal error'],
+      [() => (1).toFixed(200), 'internal error'],
+      [() => 'a'.repeat(-1), 'internal error'],
+      [() => null.x, 'internal error']
+    ];
+    try {
+      for (const [fault, says] of faults) {
+        const shown = [];
+        console.error = e => shown.push(e);
+        AS.cpp.parse = fault;
+        const { ok: good, program, diagnostics } = AS.cpp.compile('void setup() {}\nvoid loop() {}');
+        ok(!good && !program && diagnostics.length === 1 && diagnostics[0].severity === 'error', 'one error');
+        ok(diagnostics[0].message.includes(says), diagnostics[0].message);
+        ok(shown.length === 1 && shown[0] instanceof Error && shown[0].stack, 'the console shows the real error');
+      }
+    } finally {
+      AS.cpp.parse = parse;
+      console.error = error;
+    }
+  });
+  test('a struct that contains itself gives its own error at the field', () => {
+    const code = field => `struct Node {\n  int v;\n  ${field}\n};\nNode n;\nvoid setup() {}\nvoid loop() {}\n`;
+    for (const field of ['Node next;', 'Node next[2];', 'int a; Node b, c;']) {
+      const [first] = AS.cpp.compile(code(field)).diagnostics;
+      eq(
+        [first?.line, first?.message, first?.hint],
+        [3, "'Node' cannot contain itself", 'Use a pointer: Node* next;'.replace('next', /Node (\w+)/.exec(field)[1])]
+      );
+    }
+    ok(AS.cpp.compile(code('Node* next;')).ok, 'a pointer');
+  });
+  test('the error of too many levels shows at the line of the deepest part', () => {
+    const code = n =>
+        'int a;\nvoid setup() {\n' +
+        many('if (a) {\n', 10) +
+        `a = 1${many(' + a', n)};\n` +
+        many('}\n', 10) +
+        '}\nvoid loop() {}\n',
+      lines = new Set();
+    for (let n = 100; n < 520; n++) for (const d of AS.cpp.compile(code(n)).diagnostics) lines.add(d.line);
+    eq([...lines], [13]);
+  });
+  test('100 blocks in blocks and a sum of 200 parts still compile', () => {
+    ok(AS.cpp.compile(DEEP['{ }'](100)).ok);
+    ok(AS.cpp.compile(DEEP['a long sum'](200)).ok);
+    ok(AS.cpp.compile(DEEP['else if'](200)).ok);
+  });
 };

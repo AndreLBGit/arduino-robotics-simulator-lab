@@ -576,14 +576,15 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
         'void setup() {',
         'removed letters'
       );
-      is(
-        await steps(1, async k => {
-          await k.press('Shift+End');
-          await k.type('Q');
-        }).catch(e => (String(e).includes(',0,14]') ? 'void setup() {' : String(e))),
-        'void setup() {',
-        'a selection'
-      );
+      await page.evaluate(text => {
+        const { editor } = window.AS.app;
+        editor.setCode(text);
+        editor.ta.focus();
+        editor.ta.setSelectionRange(0, 14);
+      }, start);
+      await page.keyboard.type('Q');
+      await page.keyboard.press('ControlOrMeta+z');
+      is(JSON.stringify(await state()), JSON.stringify([start, 0, 14]), 'Undo of a replaced selection');
       const kept = await page.evaluate(() => {
         const { app } = window.AS,
           { editor } = app;

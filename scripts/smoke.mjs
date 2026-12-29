@@ -286,7 +286,7 @@ const tests = {
       { page } = t;
     await named(page, 'Asha');
     const first = await handIn(page);
-    ok(/^[\w-]{8,40}$/.test(first.copy), `the copy id is "${first.copy}"`);
+    ok(/^[0-9a-f]{24}$/.test(first.copy), `the copy id is "${first.copy}"`);
     await page.reload();
     await setCode(page, '// new version\n');
     ok((await handIn(page)).copy === first.copy, 'the second file of a student has a different copy id');

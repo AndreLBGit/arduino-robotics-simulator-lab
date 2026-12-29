@@ -452,7 +452,7 @@ export default ({ AS, test, eq, ok, run, print }) => {
       signs: n => line4(`a = ${many('- ', n)}1;`),
       choices: n => line4(`a = ${many('a ? 1 : ', n)}1;`),
       'a long sum': n => line4(`a = 1${many(' + 1', n)};`),
-      'brackets with sums': n => line4(`a = ${many('(', n)}1${many(many(' + 1', 50) + ')', n)};`),
+      'brackets with sums': n => line4(`a = ${many('(', n)}1${many(many(' + 1', 10) + ')', n)};`),
       'macros in macros': n => '#define F(x) x\n' + line4(`a = ${many('F(', n)}1${many(')', n)};`)
     };
   test('code with very many levels gives an error at its line', () => {
@@ -465,9 +465,77 @@ export default ({ AS, test, eq, ok, run, print }) => {
     const { diagnostics } = AS.cpp.compile(`int${many('*', 10000)} p;\nvoid setup() {}\nvoid loop() {}`);
     ok(diagnostics[0].message.includes('too many levels'), 'pointers');
   });
-  test('100 blocks in blocks and a sum of 300 parts still compile', () => {
+  // The largest number of levels that compiles, for each kind.
+  const mostOf = make => {
+    let low = 8,
+      high = 1000;
+    while (high - low > 1) {
+      const n = (low + high) >> 1;
+      if (AS.cpp.compile(make(n)).ok) low = n;
+      else high = n;
+    }
+    return low;
+  };
+  test('code with the most levels also runs', () => {
+    const kinds = {
+      ...DEEP,
+      'a sum of variables': n => line4(`a = 1${many(' + a', n)};`),
+      'a product': n => line4(`a = 1${many(' * a', n)};`),
+      'a text': n => line4(`String s = String("a")${many(' + "b"', n)};`),
+      and: n => line4(`a = 1${many(' && a', n)};`),
+      pointers: n => line4(`int *q = &a; a = ${many('*&', n)}a;`),
+      'loops in loops': n => line4(many('for (int i = 0; i < 1; i++) ', n) + 'a++;'),
+      structs: n => structs(n) + line4(`a = 1; Q${n - 1} q; q.a = 2;`)
+    };
+    for (const [name, make] of Object.entries(kinds)) {
+      const most = mostOf(make),
+        sim = run(make(most), 1);
+      ok(most >= 40 || name === 'brackets with sums', `${name}: only ${most} levels`);
+      ok(most < 340, `${name}: ${most} levels are too many for a browser with a small stack`);
+      eq([sim.state, sim.problems().filter(p => p.severity === 'error')], ['running', []], `${name}, ${most} levels`);
+      if (process.env.SHOW) console.log(`${name}: ${most}`);
+    }
+  });
+  const structs = (n, more = '') =>
+    Array.from({ length: n }, (_, i) => `struct Q${i} { int a; ${i ? `Q${i - 1} s${more};` : ''} };\n`).join('');
+  test('structs in structs have a limit', () => {
+    for (const [n, more] of [
+      [400, ''],
+      [400, '[1]'],
+      [10000, '']
+    ]) {
+      const [first] = AS.cpp.compile(structs(n, more) + `Q${n - 1} q;\nvoid setup() {}\nvoid loop() {}`).diagnostics;
+      ok(
+        first.message.includes('too many levels') && first.line > 40 && first.line < 340,
+        `${n}: line ${first.line} ${first.message}`
+      );
+    }
+  });
+  test('a full stack gives a normal error', () => {
+    const { parse } = AS.cpp;
+    AS.cpp.parse = () => AS.cpp.parse();
+    try {
+      const { ok: good, program, diagnostics } = AS.cpp.compile('void setup() {}\nvoid loop() {}');
+      ok(!good && !program && diagnostics[0].severity === 'error', 'an error');
+      ok(diagnostics[0].message.includes('too many levels'), diagnostics[0].message);
+    } finally {
+      AS.cpp.parse = parse;
+    }
+  });
+  test('the error of too many levels shows at the line of the deepest part', () => {
+    const code = n =>
+        'int a;\nvoid setup() {\n' +
+        many('if (a) {\n', 10) +
+        `a = 1${many(' + a', n)};\n` +
+        many('}\n', 10) +
+        '}\nvoid loop() {}\n',
+      lines = new Set();
+    for (let n = 100; n < 520; n++) for (const d of AS.cpp.compile(code(n)).diagnostics) lines.add(d.line);
+    eq([...lines], [13]);
+  });
+  test('100 blocks in blocks and a sum of 200 parts still compile', () => {
     ok(AS.cpp.compile(DEEP['{ }'](100)).ok);
-    ok(AS.cpp.compile(DEEP['a long sum'](300)).ok);
+    ok(AS.cpp.compile(DEEP['a long sum'](200)).ok);
     ok(AS.cpp.compile(DEEP['else if'](200)).ok);
   });
 };

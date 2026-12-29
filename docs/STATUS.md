@@ -31,9 +31,11 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Project file: save, open, continue (`lib/engine/learn/file.js`, `lib/ui/files.js`, `components/home/OpenFile.tsx`)
 - [x] Code guide (`lib/engine/learn/lookup.js`, `lib/ui/lookup.js`)
 - [x] 16 projects in four levels (`lib/engine/learn/projects-1.js` to `projects-4.js`, `app/(lab)/build/`)
-- [x] Class mode, student side: task link, own place, hand in (`app/(lab)/class/task/`, `lib/ui/class.js`)
 - [x] Website on Vercel, search data (`lib/site.ts`, `app/sitemap.ts`, `app/robots.ts`, `components/Questions.tsx`)
 - [x] Text for each public page, for people and search engines (`lib/pages.js`, `lib/titles.js`, `components/About.tsx`, `scripts/pages.mjs`)
+- [x] Class mode, part A: the task link, the hand-in file, the new check and the table (`lib/engine/learn/class.js`, `lib/engine/learn/recheck.js`)
+- [x] Class mode, part B: the task link, the own place and the hand-in (`app/(lab)/class/task/`, `lib/ui/class.js`)
+- [ ] Class mode, part C: the pages of the teacher
 
 ## M2. Part platform and P1 catalogue
 - [ ] One file for each part, contract test, demos
@@ -54,6 +56,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.2.1: text for each public page
 - [x] Version 2.2.1 in `package.json`, and the list of changes in `CHANGELOG.md`
+
+### Version 2.2.2: Google Search Console
+- [x] `public/google13eac73856c3a438.html` confirms the owner of the website. Do not remove or change this file. Google reads it again at intervals.
+- [x] Version 2.2.2 in `package.json`, and the list of changes in `CHANGELOG.md`
 
 ## M3. Instruments
 - [ ] Multimeter with probes and fuses
@@ -82,4 +88,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 565 unit tests, 123 sketches and the build. 23 browser tests.
+29 Dec 2026: format, lint, typecheck, 699 unit tests, 123 sketches and the build. 27 browser tests.

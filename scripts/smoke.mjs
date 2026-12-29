@@ -14,10 +14,10 @@ const ok = (v, m) => {
 };
 
 /** Opens a page with an empty store, so the test does not change your projects. */
-async function open(url, { init, answers = {}, ...options }) {
+async function open(url, { init, items, answers = {}, ...options }) {
   const context = await browser.newContext(options),
     errors = [];
-  await noStore(context);
+  await noStore(context, items);
   if (init) await context.addInitScript({ path: init });
   for (const [path, json] of Object.entries(answers)) await context.route(path, r => r.fulfill({ json }));
   const page = await context.newPage();
@@ -159,6 +159,18 @@ const setCode = (page, code) =>
     window.AS.app.codeChanged();
     window.AS.app.saveNow();
   }, code);
+/** Finishes the first n steps of the open lesson. */
+const finish = (page, n) =>
+  page.evaluate(n => {
+    const L = window.AS.app.learn;
+    L.begin();
+    for (const s of L.lesson.steps.slice(0, n)) L.run.done.add(s.id);
+    L.save();
+    L.show();
+    window.AS.app.coach.sync();
+  }, n);
+const stepsOf = page => page.evaluate(() => window.AS.app.learn.run.done.size);
+const focusOn = (page, text) => page.waitForFunction(text => document.activeElement.textContent.trim() === text, text);
 const codeOf = page => page.evaluate(() => window.AS.app.editor.code);
 /** Clicks "Hand in" in the class task and reads the file. */
 async function handIn(page) {
@@ -169,6 +181,7 @@ async function handIn(page) {
     ]),
     work = AS.handIn.read(await readFile(await file.path(), 'utf8'));
   await page.getByRole('heading', { name: 'Send the file to your teacher' }).waitFor();
+  await focusOn(page, 'Back to my work');
   await page.getByRole('button', { name: 'Back to my work' }).click();
   ok(work, 'the file is not a class file');
   return { ...work, file: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
@@ -224,6 +237,102 @@ const tests = {
     await page.goBack();
     await page.waitForFunction(code => window.AS.app.editor.code.startsWith(code), mine);
     ok(!sent.some(s => s.includes('Zephyrine')), 'the name went to a server');
+    return t;
+  },
+  async 'class task: two students and two tasks in a started lesson'() {
+    const second = await taskLink({ id: 'smoketask5', title: 'The second task' }),
+      t = await open(await taskLink(), { viewport: { width: 1280, height: 800 } }),
+      { page } = t,
+      work = '// Asha\nvoid setup() {}\nvoid loop() {}\n',
+      task = () => page.evaluate(() => window.AS.app.cur.task);
+    await named(page, 'Asha');
+    await focusOn(page, 'Class task');
+    await finish(page, 1);
+    await setCode(page, work);
+    const file = await handIn(page);
+    await page.getByRole('button', { name: 'Class task', exact: true }).click();
+    await page.getByRole('button', { name: 'I am not Asha' }).click();
+    await page.keyboard.press('Escape');
+    ok((await task()) === TASK.id && (await codeOf(page)) === work, 'Escape did not keep the work of Asha');
+    await page.getByRole('button', { name: 'Class task', exact: true }).click();
+    await page.getByRole('button', { name: 'I am not Asha' }).click();
+    await named(page, 'Ben');
+    ok((await codeOf(page)) !== work && !(await stepsOf(page)), 'Ben got the work of Asha');
+    await finish(page, 2);
+    await page.evaluate(text => void window.AS.app.files.openText(text), file.text);
+    await page.getByText('This file is the work of Asha. Your name is Ben.').waitFor();
+    await page.getByRole('button', { name: /^Keep my present work/ }).click();
+    ok((await stepsOf(page)) === 2, 'Ben lost his steps');
+    await page.evaluate(hash => (location.hash = hash), second.split('#')[1]);
+    await page.getByRole('dialog').getByRole('heading', { name: 'The second task' }).waitFor();
+    await named(page, 'Ben');
+    await finish(page, 1);
+    await page.goBack();
+    await page.waitForFunction(() => window.AS.app.cur.task.startsWith('smoketask1'));
+    ok((await stepsOf(page)) === 2, 'Back lost the steps');
+    await page.goForward();
+    await page.waitForFunction(() => window.AS.app.cur.task === 'smoketask5');
+    ok((await stepsOf(page)) === 1, 'Forward lost the steps');
+    await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[0]));
+    await finish(page, 1);
+    await page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[1]));
+    await page.locator('#learn').getByRole('heading', { name: AS.lessons[1].title }).waitFor();
+    return t;
+  },
+  async 'class task: an older file asks before it removes steps'() {
+    const t = await open(await taskLink(), { viewport: { width: 1280, height: 800 } }),
+      { page } = t;
+    await named(page, 'Asha');
+    await finish(page, 1);
+    const old = await handIn(page);
+    await finish(page, 3);
+    await page.evaluate(text => void window.AS.app.files.openText(text), old.text);
+    await page.getByText(/In the file: .*step 2 of/).waitFor();
+    await page.getByRole('button', { name: /^Keep my present work/ }).click();
+    ok((await stepsOf(page)) === 3, 'the old file removed steps');
+    return t;
+  },
+  async 'class task: the work of a student does not go to a second browser'() {
+    const size = { viewport: { width: 1280, height: 800 } },
+      one = await open('/lesson/5', size),
+      sent = () =>
+        one.page.evaluate(() => {
+          window.AS.app.flush();
+          return window.sent;
+        });
+    await finish(one.page, 1);
+    await setCode(one.page, '// own\n');
+    const own = await sent();
+    ok(own['p.L05'] && own.progress.v.L05.done.length === 1, 'the test server got no work');
+    await one.page.goto(URL0 + (await taskLink()));
+    await named(one.page, 'Asha');
+    await finish(one.page, 2);
+    await setCode(one.page, '// Asha\n');
+    const items = { ...own, ...(await sent()) };
+    ok(!JSON.stringify(items).includes('smoketask1'), 'the class task went to the server');
+    ok(!one.errors.length, one.errors.join());
+    await one.page.context().close();
+    const two = await open(await taskLink(), { ...size, items });
+    await named(two.page, 'Ben');
+    ok(!(await codeOf(two.page)).includes('Asha') && !(await stepsOf(two.page)), 'Ben got the work of Asha');
+    await two.page.evaluate(() => window.AS.app.openLesson(window.AS.lessons[4]));
+    ok((await codeOf(two.page)) === '// own\n', 'the test server gave no work');
+    return two;
+  },
+  async 'class task: a browser with a full storage'() {
+    const t = await open('/', { viewport: { width: 1280, height: 800 } }),
+      { page } = t;
+    await page.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (/^as\.(class|p)\./.test(k)) throw new DOMException('full', 'QuotaExceededError');
+        set.call(this, k, v);
+      };
+    });
+    await page.goto(URL0 + (await taskLink()));
+    await named(page, 'Asha');
+    await page.getByText('Not saved. Click Save to keep a file.').waitFor();
+    ok((await handIn(page)).student === 'Asha', 'the student cannot hand in');
     return t;
   },
   async 'class task: a damaged link and a page that is not in the search index'() {

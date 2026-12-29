@@ -7,6 +7,16 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - **Class tasks for students:** open the link of your teacher, write a first name or a nickname, and work. **Class task** at the top shows the task again.
 - **Hand in** saves one file for the teacher. You can correct your work and hand in again.
 - A class task has its own place. It never changes your own lessons and projects. **My work** shows your class tasks.
+- A change from a started lesson to a new lesson does not stop the guide.
+- **Class mode, the engine:** a teacher's task goes into a link, and a student's work goes into a file. The file also opens as a usual project.
+- The simulator runs the checks of a lesson, project or challenge again on the work of a student. It does not trust the result in the file.
+- A table of results for a spreadsheet, with no formulas in its cells
+- File names keep all letters of languages such as Hindi.
+- A project file with wrong values gives a message, and a sketch with a very large macro does not stop the page.
+
+## 2.2.2
+
+- The website has a file that lets Google Search Console confirm its owner. The app does not change.
 
 ## 2.2.1
 

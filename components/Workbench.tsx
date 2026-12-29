@@ -65,8 +65,10 @@ export default function Workbench({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Next.js scrolls to the text below the workbench. Only a link to #about must show it.
     if (location.hash !== '#about') scrollTo({ top: 0, behavior: 'instant' });
-    if (path === CLASS_TASK) void app.current?.desk.follow();
-    else app.current?.go(curOf(path));
+    // React can report an address late, after a second change. The browser has the present one.
+    const { pathname } = location;
+    if (pathname === CLASS_TASK) void app.current?.desk.follow();
+    else app.current?.go(curOf(pathname));
   }, [path]);
 
   return (

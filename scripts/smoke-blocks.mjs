@@ -1042,9 +1042,14 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
           ['15000 parameters', call(names(15000), 1), false],
           ['a long name, 20 calls', call([long], 20), true],
           ['a long name, 2900 calls', call([long], 2900), false],
-          ['a long name, 5900 calls', call([long], 5900), false]
+          ['a long name, 5900 calls', call([long], 5900), false],
+          ['4000 variables after the largest sketch', variables(4000), false]
         ],
-        t = await blocks('/project/new'),
+        // The largest sketches are longer than the limit of the local server.
+        t = await blocks('/project/new', {
+          ...DESKTOP,
+          answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }
+        }),
         { page } = t;
       for (const [name, text, shows] of cases) {
         const work = page.evaluate(
@@ -1084,7 +1089,7 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
         ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `${name} is too slow: ${JSON.stringify(r)}`);
         ok(r.shows === shows, `${name}: the view shows ${r.shows ? 'blocks' : 'no blocks'}`);
         if (shows) await drawn(page, name);
-        else await page.getByText('This sketch is too large for the blocks.').waitFor();
+        else await page.getByText('This sketch is too large for the blocks.').waitFor({ timeout: 8000 * r.slower });
       }
       await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');

@@ -17,7 +17,9 @@ export default ({ AS, test, ok }) => {
     L20: /extra task: no bb1$/, // The extra task needs only a wire on the Uno.
     L18: /LED1|R1\b|constant|\b8-|a18-|HIGH and LOW/, // The goal is the count. A count at the release is also correct.
     L23: /BTN1|\b2-|a29-/, // The button is for the extra task.
-    L24: /empty loop|5V-BOT1|GND1-BOT1/ // The way is in setup(). The motors have their own battery.
+    L24: /empty loop|5V-BOT1|GND1-BOT1/, // The way is in setup(). The motors have their own battery.
+    L25: /pins of ENA and IN1/, // The robot still drives 3 meters with no contact.
+    L26: /pins of (ENA and IN1|LEFT and MID|MID and RIGHT)/ // The robot still follows the line to the goal.
   };
   // A robot reaches its goal without the wires of the sensors that the sketch does not need, and without the pins for driving back.
   const SPARE = /IN2|IN4|TRIG|ECHO|LEFT|MID|RIGHT/;

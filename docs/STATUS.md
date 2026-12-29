@@ -80,6 +80,11 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Some tag names in the diagram are not clear, for example `M1.wire B`
 - [ ] Test both tools with a real screen reader and on a real phone. The present tests use Chrome with touch mode.
 
+### Version 2.5.0: block coding
+- [x] Engine: `AS.blocks` in `lib/engine/blocks/` reads a sketch as blocks and changes it as text, with the tests `tests/blocks*.test.js`. `EACH=1` tries each move that the blocks offer
+- [ ] View: the blocks beside the code (`lib/ui/blocks*.js`)
+- [ ] Blocks for `switch`, `do` and lists of values. Now they are code blocks.
+
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser

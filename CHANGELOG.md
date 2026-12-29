@@ -2,6 +2,15 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+**Block coding: the engine**
+
+- The engine reads each sketch as blocks: pins, time, control, values, variables, text, sound, parts and your own functions.
+- Each change of a block changes only its own place in the code. Your comments, blank lines and indents stay.
+- Code that has no block stays letter for letter the same.
+- A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
+
 ## 2.4.0
 
 **Circuit diagram**

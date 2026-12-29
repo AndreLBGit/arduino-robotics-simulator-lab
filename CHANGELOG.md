@@ -8,7 +8,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - The simulator runs the checks of a lesson, project or challenge again on the work of a student. It does not trust the result in the file.
 - A table of results for a spreadsheet, with no formulas in its cells
 - File names keep all letters of languages such as Hindi.
-- **Better checks:** a step now looks at the LEDs, the wires and the sound, not only at the pins of the Uno. This changes the lessons 2, 7, 8, 11, 17, 21, 23 and 25 and six projects. Your finished steps stay finished.
+- **Better checks:** a step now looks at the LEDs, the wires and the sound, not only at the pins of the Uno. This changes the lessons 2, 3, 5, 7, 8, 11, 17, 19, 21, 23 and 25 and seven projects. Your finished steps stay finished.
 - A buzzer without a way to GND makes no sound, as on a real board.
 - A project file with wrong values gives a message, and a sketch with a very large macro does not stop the page.
 

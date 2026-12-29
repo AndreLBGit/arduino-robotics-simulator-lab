@@ -112,7 +112,7 @@ export default ({ AS, test, ok, eq }) => {
       const P = AS.projects.find(p => p.id === id),
         r = await AS.recheck({ type: 'build', id }, P.steps.at(-2).sol());
       eq([r.state, r.done], ['part', 4], id);
-      ok(/in the EEPROM\./.test(r.problems[0]), r.problems[0]);
+      ok(/in the EEPROM,/.test(r.problems[0]), r.problems[0]);
     }
   });
   test('Recheck: other random times do not change the result', async () => {

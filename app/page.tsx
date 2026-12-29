@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Brand from '@/components/Brand';
 import ActionWatch from '@/components/home/ActionWatch';
 import Bench from '@/components/home/Bench';
+import BlocksLink from '@/components/home/BlocksLink';
 import Clip from '@/components/home/Clip';
 import OpenFile from '@/components/home/OpenFile';
 import Parts, { Part } from '@/components/home/Parts';
@@ -18,6 +19,7 @@ import { REPO, SITE } from '@/lib/site';
 import '@/lib/ui/editor.js';
 import real from '@/docs/media/real-uno.png';
 import canvas from '@/docs/media/canvas.png';
+import blocks from '@/docs/media/blocks-sensor.png';
 import pkg from '@/package.json';
 import styles from './home.module.css';
 
@@ -85,9 +87,12 @@ export default async function Home() {
               <h1>
                 <span>Learn robotics.</span> <span>No robot needed.</span>
               </h1>
-              <p>A free Arduino Uno simulator in your browser. Build circuits, write real code and race a robot.</p>
+              <p>
+                A free Arduino Uno simulator in your browser. Build circuits, use blocks or real code, and race a robot.
+              </p>
               <div className={styles.actions}>
                 <StartButton {...start} />
+                <BlocksLink />
                 <Link className={styles.second} href="/project/new">
                   Build freely
                 </Link>
@@ -101,8 +106,8 @@ export default async function Home() {
 
         <nav className={styles.verbs} aria-label="Features">
           <p className={styles.in}>
-            In the lab you <a href="#build">build a circuit</a>, <a href="#write">write code</a>,{' '}
-            <a href="#faults">find faults</a>, <a href="#inside">measure signals</a>,{' '}
+            In the lab you <a href="#build">build a circuit</a>, <a href="#blocks">use blocks</a>,{' '}
+            <a href="#write">write code</a>, <a href="#faults">find faults</a>, <a href="#inside">measure signals</a>,{' '}
             <a href="#lessons">learn step by step</a>, <a href="#projects">make a large project</a>,{' '}
             <a href="#challenges">race a robot</a>, <a href="#share">share your work</a> and{' '}
             <a href="#real">send it to a real Uno</a>.
@@ -113,6 +118,25 @@ export default async function Home() {
         <div className={styles.in}>
           <Bench circuit={benchHtml(circuit)} code={AS.highlight(circuit.code.trimEnd()).split('\n')} />
         </div>
+
+        <section id="blocks" className={styles.block}>
+          <div className={styles.in}>
+            <h2>New to code? Start with blocks.</h2>
+            <p className={styles.lead}>
+              Drag a block to its place. The C++ code beside it changes at the same time. When you are ready, click Code
+              and type.
+            </p>
+            <Image
+              className={styles.still}
+              src={blocks}
+              alt="The sketch of a motion alarm as blocks, with the same sketch as C++ code beside it"
+              sizes="(max-width: 1288px) 100vw, 1288px"
+            />
+            <p className={styles.blocksStart}>
+              <BlocksLink>Do lesson 1 with blocks</BlocksLink>
+            </p>
+          </div>
+        </section>
 
         <section className={styles.ask}>
           <div className={styles.in}>
@@ -394,7 +418,10 @@ export default async function Home() {
                   </div>
                   <div>
                     <dt>Editor</dt>
-                    <dd>Four layouts, undo, copy and paste, notes, a small map, and a light and a dark theme.</dd>
+                    <dd>
+                      Blocks or text, four layouts, undo, copy and paste, notes, a small map, and a light and a dark
+                      theme.
+                    </dd>
                   </div>
                   <div>
                     <dt>Browser</dt>
@@ -431,6 +458,10 @@ export default async function Home() {
                 <ul>
                   <li>Upload to a real board from this website. Your own copy of the app can do it.</li>
                   <li>An oscilloscope</li>
+                  <li>
+                    Blocks for <code>switch</code>, <code>do</code> and lists of values. They show as code in the
+                    sketch.
+                  </li>
                   <li>
                     More parts. The <a href={`${REPO}/blob/main/docs/CATALOGUE.md`}>plan</a> has more than 100.
                   </li>
@@ -472,6 +503,11 @@ export default async function Home() {
                 <h3>You are a student</h3>
                 <p>Start with lesson 1. You need no board and no experience with code.</p>
                 <StartButton {...start} />
+              </li>
+              <li>
+                <h3>You are a young beginner</h3>
+                <p>Start with blocks. You see the C++ code beside them, and you can change to the code at any time.</p>
+                <BlocksLink />
               </li>
               <li>
                 <h3>You are a teacher</h3>

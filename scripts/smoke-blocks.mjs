@@ -37,7 +37,7 @@ const difference = () =>
     return wrong ? `a field shows ${wrong.value}` : '';
   });
 
-export const blockTests = ({ open, load, ok, named, taskLink }) => {
+export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
   const drawn = async (page, when = '') => {
       const d = await page.evaluate(difference);
       ok(!d, `the blocks are old ${when}: ${d}`);
@@ -1066,6 +1066,39 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
           await page.locator('.bfoot').getByRole('button', { name: 'Delete', exact: true }).click();
           await same(page, before, why);
         }
+      return t;
+    },
+    async 'blocks: the home page starts lesson 1 with blocks, and the browser keeps this choice'() {
+      const t = await open('/lesson/1', DESKTOP),
+        { page } = t;
+      await page.goto(new URL('/', page.url()).href);
+      await page.getByRole('link', { name: 'Start with blocks' }).first().click();
+      await page.locator('.bcanvas .blk').first().waitFor();
+      ok(new URL(page.url()).pathname === '/lesson/1', page.url());
+      await load(page, '/lesson/2');
+      await page.locator('.bcanvas .blk').first().waitFor();
+      return t;
+    },
+    async 'blocks: a class task from the link to the page of the teacher'() {
+      const t = await open('/lesson/1', DESKTOP),
+        { page } = t;
+      await load(page, await taskLink({ start: { type: 'lesson', id: 'L01' } }));
+      await named(page, 'Sam');
+      await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
+      for (let i = 0; i < 2; i++) {
+        const field = page.locator('.bcanvas').getByLabel('time in wait 1000 milliseconds', { exact: true }).first();
+        await field.fill('200');
+        await field.press('Enter');
+      }
+      await drawn(page);
+      const work = await handIn(page);
+      ok(work.project.code.match(/delay\(200\);/g)?.length === 2, work.project.code);
+      await page.goto(new URL('/class/review', page.url()).href);
+      await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles({ name: work.file, mimeType: 'application/json', buffer: Buffer.from(work.text) });
+      await page.getByRole('row', { name: /Sam/ }).getByText('2 of 2').first().waitFor();
       return t;
     },
     async 'blocks: the choice of the view stays, and the first view is the code'() {

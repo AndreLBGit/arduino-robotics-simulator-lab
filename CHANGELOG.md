@@ -2,32 +2,37 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
-## Next version
+## 2.5.0
 
-**Blocks beside the code**
+**Block coding**
 
-- **Build your sketch with blocks.** Select **Blocks** above the code. The C++ code stays beside the blocks and changes with each block.
+- **Build your sketch with blocks.** Click **Blocks** above the sketch. The C++ code stays beside the blocks and changes with each block.
 - Drag a block to its place, or click the block and then click a place. A finger and the keyboard work too.
+- There are blocks for pins, time, control, values, variables, text, sound, parts and your own functions. Search finds a block by its words.
 - Click a block to see its lines in the code. Click a line to see its block.
 - Change numbers, pins and names in the fields of a block. A wrong value shows a short reason and does not change your sketch.
-- Code with no block shows as a code block. It stays letter for letter the same.
-- A pause, an error, a stop line and the next action of a lesson show at their block.
-- **Undo** and **Redo** have the blocks, the typed text and the wires in one order, in the two views.
-- If you change the sketch during a pause, the mark of the present line goes away until you click **Run again**.
-- A sketch with more than 6000 blocks shows a message and a button to the code. An error of the blocks does not stop the app.
-- Add `?view=blocks` to the address of a lesson or a project to open it with blocks.
-
-**Block coding: the engine**
-
-- The engine reads each sketch as blocks: pins, time, control, values, variables, text, sound, parts and your own functions.
-- Each change of a block changes only its own place in the code. Your comments, blank lines and indents stay.
-- Code that has no block stays letter for letter the same.
-- If you change the numbers of a loop, the engine refuses a loop that never comes to its end.
+- A block changes only its own place in the code. Your comments, blank lines and indents stay.
+- Code with no block, for example `switch`, shows as a code block. It stays letter for letter the same.
 - A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
+- If you change the numbers of a loop, the app refuses a loop that never comes to its end. It cannot know this for variables and sensors.
+- A pause, an error, a stop line and the next action of a lesson show at their block.
+- A sketch with more than 6000 blocks shows a message and a button to the code.
+- **Start with blocks:** the home page has a button. You can also add `?view=blocks` to the address of a page.
+- Students can use blocks in a class task. The teacher gets the same C++ sketch.
+
+**Undo in the code**
+
+- **Undo** and **Redo** now have the typed text, the blocks and the wires in one order. This is new for all users, also without blocks.
+- Typed text without a pause of 1 second is one step.
+- Undo of a full replacement, for example "Show the answer", also brings the stop lines back.
 
 **Corrections**
 
+- Very deep code, for example hundreds of brackets in brackets, gives a clear error at its line. Before, the page did not open such a sketch.
+- A struct that contains itself gives an error at the field, with the hint to use a pointer.
+- If you change the sketch during a pause, the mark of the present line goes away until you click **Run again**.
 - A click on a function in the code now shows the button that opens its help text.
+- The card "Start here" of an empty project is easy to read in a narrow work area.
 
 ## 2.4.0
 

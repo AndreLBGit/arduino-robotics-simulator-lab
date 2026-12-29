@@ -85,6 +85,17 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] Block view: `lib/ui/blocks.js` with `blocks-draw.js`, `blocks-places.js`, `blocks-palette.js` and `blocks-drag.js`, styles in `app/blocks.css`, tests in `scripts/smoke-blocks.mjs` and `tests/stops.test.js`. The editor sends one `change` event for each change of its text, and typed text is always in the undo list of the app
 - [ ] Blocks for `switch`, `do` and lists of values. Now they are code blocks.
 - [x] Loops: the engine calculates if a count block comes to its end (`lib/engine/blocks/turns.js`)
+- [x] README section with a picture (`node scripts/media.mjs blocks`), a start with blocks on the home page, and the texts for teachers
+- [x] Version 2.5.0 in `package.json`, and the list of changes in `CHANGELOG.md`
+- [ ] Loops, `!=`: a limit outside the range of the type is accepted, for example `i != 256` with a `byte`. The loop never ends (`turns.js`)
+- [ ] Loops, sign in a part of the step: the check must use the text after the edit, with its new `( )`. Now `2 - 1 * 1` can become `2 - (1 + 1)`, which is 0 (`edit.js`, `start.js`)
+- [ ] Loops, `==`: a new step of 0 is accepted in `i == 0` (`turns.js`)
+- [ ] `if (x) { LOG(5) }` on one line locks the blocks if the macro `LOG` can be empty (`read.js`)
+- [ ] Loops: the check does not know the number of a constant, for example `const int MAX = 300;` as the limit of a `byte`
+- [ ] Tests: no test changes a loop that is endless already (`stopsNever()` in `start.js`)
+- [ ] Loops: a step such as `i -= 0.5` with an `int` ends on a real board, but the engine refuses it
+- [ ] The field of "wait" accepts `-5` and `1e99`. It must show a reason (`edit.js`)
+- [ ] Test the blocks with a real screen reader and on a real phone. The present tests use Chrome with touch mode.
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`

@@ -664,6 +664,9 @@
 }
 
 /* The main action in the middle */
+.page p.blocksStart {
+  margin-top: 24px;
+}
 .ask {
   margin-top: var(--gap);
   border-block: 1px solid var(--line);

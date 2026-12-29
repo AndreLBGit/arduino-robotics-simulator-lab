@@ -19,7 +19,7 @@ const home = card({
   file: 'home',
   title: 'Free Arduino simulator online: learn robotics and code',
   description:
-    'Learn Arduino and robotics in your browser, with no board. Build circuits, write real code and race a robot. 26 free lessons for students. No account.',
+    'Learn Arduino and robotics in your browser, with no board. Build circuits, use blocks or C++ code and race a robot. 26 free lessons. No account.',
   alt: 'A yellow robot follows the USB cable of an Arduino Uno. Text: Learn robotics. No robot needed.'
 });
 export const metadata: Metadata = {

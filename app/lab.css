@@ -1081,13 +1081,42 @@ pre.code {
   stroke-width: 5;
   stroke-linecap: round;
 }
+.probe .edge {
+  stroke: #fff;
+  stroke-width: 7.5;
+}
+.p0,
 .p0 circle,
 .p0 path {
   stroke: #c22f26;
 }
+.p1,
 .p1 circle,
 .p1 path {
   stroke: #1c2326;
+}
+.wire .amp path {
+  stroke-width: 3;
+}
+.wire .amp circle {
+  fill: #fff;
+  stroke-width: 2;
+}
+.wire .amp .p0 {
+  stroke: #c22f26;
+}
+.wire .amp .p1 {
+  stroke: #1c2326;
+}
+.wire .amp .body {
+  fill: #ffc928;
+  stroke: #1c2326;
+  stroke-width: 1.4;
+}
+.amp text {
+  font: 700 10px var(--ui);
+  text-anchor: middle;
+  fill: #1c2326;
 }
 .k-robot text,
 .k-lcd text {
@@ -1193,6 +1222,198 @@ pre.code {
 }
 .hint .btn:hover {
   background: color-mix(in srgb, var(--panel) 18%, transparent);
+}
+.meter {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 270px;
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+.meter[hidden],
+.meter [hidden] {
+  display: none;
+}
+.coached .meter {
+  top: 84px;
+  max-height: calc(100% - 150px);
+}
+.meter header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.meter header .btn {
+  height: 28px;
+  width: 28px;
+  border-color: transparent;
+}
+.mscreen {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 4px 12px;
+  background: #cfd8c4;
+  color: #1c2326;
+  border-radius: 7px;
+}
+.mv {
+  font: 600 30px/40px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.mu {
+  min-width: 34px;
+  font-weight: 600;
+}
+.mdial {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mdial legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mdial label {
+  position: relative;
+  cursor: pointer;
+}
+.mdial input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mdial span {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r1);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mdial label:hover :not(:checked) + span {
+  background: var(--panel2);
+}
+.mdial :checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--panel);
+}
+.mdial :focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.mprobes {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 4px;
+}
+.mpick {
+  padding: 0 7px;
+  gap: 5px;
+  font-size: 12.5px;
+  overflow: hidden;
+}
+.mpick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mpick i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #c22f26;
+}
+.mpick.m1 i {
+  background: #1c2326;
+}
+.mmsg {
+  margin: 0;
+  min-height: 38px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.meter details {
+  font-size: 13px;
+}
+.meter summary {
+  cursor: pointer;
+  color: var(--link);
+}
+.mtype {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.mtype input,
+.mtype select {
+  width: 100%;
+}
+.tight .meter {
+  top: 10px;
+  width: 150px;
+  max-height: calc(100% - 20px);
+  gap: 5px;
+  padding: 5px 7px 7px;
+  z-index: 8;
+}
+.tight .coach {
+  visibility: hidden;
+}
+.tight .mdial {
+  grid-template-columns: repeat(3, 1fr);
+}
+.tight .mdial span {
+  height: 28px;
+  font-size: 12px;
+}
+.tight .mscreen {
+  padding: 2px 6px;
+}
+.tight .mv {
+  font-size: 20px;
+  line-height: 28px;
+}
+.tight .mu {
+  min-width: 24px;
+}
+.tight .mprobes,
+.tight .mtype {
+  grid-template-columns: 1fr;
+}
+.tight .mprobes .btn {
+  width: auto;
+  height: 28px;
+}
+.tight .mmsg {
+  font-size: 12px;
+  line-height: 16px;
+}
+.mtype label:last-child {
+  grid-column: 1 / -1;
 }
 .tip {
   position: absolute;
@@ -4306,6 +4527,35 @@ body:not([data-layout='learn']) .coach .tostep {
     width: auto;
     max-height: 60%;
     z-index: 8;
+  }
+  .meter,
+  .coached .meter {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-height: 62%;
+    gap: 6px;
+  }
+  .metering .coach {
+    visibility: hidden;
+  }
+  .mdial {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .mdial span {
+    height: 40px;
+  }
+  .mv {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .meter header .btn {
+    width: 44px;
+    height: 32px;
+  }
+  .meter summary {
+    padding: 6px 0;
   }
   .arena:not(.big) {
     width: 210px;

@@ -2,6 +2,22 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## Next version
+
+**Multimeter with two probes**
+
+- The multimeter replaces the voltmeter. It has a red probe and a black probe (COM). Click two points, drag a probe, or type the points.
+- **Voltage:** V DC shows the mean of 300 ms. V AC shows the RMS value without the DC part. The meter is a load of 10 MΩ, as a real meter.
+- **Current:** click a wire. The wire opens, and its current flows through the meter. A current input across a supply blows its fuse. The panel says why.
+- **Resistance, continuity and diode:** stop the sketch first. The meter then uses its own small source. Continuity makes a sound below 50 Ω.
+- Hold a push button to measure its contact. This works during a run and when the sketch is stopped.
+- The meter does not go into your project, your file or your link.
+
+**Corrections**
+
+- A transistor with an open emitter does not give the message that the simulator cannot calculate the circuit.
+- **Make a wire with the keyboard:** `d9` and `a5` are now holes. `D9` and `A5` are pins.
+
 ## 2.3.0
 
 **Class mode for teachers**

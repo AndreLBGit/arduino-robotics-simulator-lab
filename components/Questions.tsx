@@ -22,7 +22,7 @@ const QUESTIONS: [string, string][] = [
   ],
   [
     'Can I use blocks and not text?',
-    'Yes. Click Blocks above the sketch and drag blocks to their places. The C++ code stays beside them. Blocks and code are the same sketch, so you can change between them at any time.'
+    'Yes. Click Blocks above the sketch and drag blocks to their places. The C++ code is beside them. On a phone, tap Code to see it. Blocks and code are the same sketch, so you can change between them at any time.'
   ],
   [
     'Is it real Arduino code?',

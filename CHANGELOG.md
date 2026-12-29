@@ -6,7 +6,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 **Block coding**
 
-- **Build your sketch with blocks.** Click **Blocks** above the sketch. The C++ code stays beside the blocks and changes with each block.
+- **Build your sketch with blocks.** Click **Blocks** above the sketch. The C++ code changes with each block. It is beside the blocks. On a phone, tap **Code** to see it.
 - Drag a block to its place, or click the block and then click a place. A finger and the keyboard work too.
 - There are blocks for pins, time, control, values, variables, text, sound, parts and your own functions. Search finds a block by its words.
 - Click a block to see its lines in the code. Click a line to see its block.
@@ -15,10 +15,10 @@ Each version has a tag on the `main` branch and a release on GitHub.
 - A block changes only its own place in the code. Your comments, blank lines and indents stay.
 - Code with no block, for example `switch`, shows as a code block. It stays letter for letter the same.
 - A new block brings the lines that it needs at the top, for example `#include <Servo.h>`.
-- If you change the numbers of a loop, the app refuses a loop that never comes to its end. It cannot know this for variables and sensors.
+- If you change the numbers of a loop, the app refuses most loops that never come to their end. It does not find all of them, for example with variables and sensors.
 - A pause, an error, a stop line and the next action of a lesson show at their block.
 - A sketch with more than 3000 blocks or 6000 fields shows a message and a button to the code. An error of the blocks does not stop the app.
-- **Start with blocks:** the home page has a button. You can also add `?view=blocks` to the address of a page.
+- **Start with blocks:** the home page has a button. You can also add `?view=blocks` to the address of a lesson, a project, a challenge or an example.
 - Students can use blocks in a class task. The teacher gets the same C++ sketch.
 
 **Undo in the code**

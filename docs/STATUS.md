@@ -96,6 +96,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Loops: a step such as `i -= 0.5` with an `int` ends on a real board, but the engine refuses it
 - [ ] A code block with a long line keeps its scroll position after a different block moves to its place
 - [ ] Text by composition, for example Japanese or accents, can give an extra Undo step
+- [ ] A middle click on "Start with blocks" on the home page does not save the view (`BlocksLink.tsx`)
 - [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
 
 ## M3. Instruments

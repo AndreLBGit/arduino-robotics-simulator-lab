@@ -28,7 +28,7 @@ No install and no account. It is free.
 
 ## New in version 2.5: block coding
 
-**Drag blocks and see real C++ beside them.** A beginner starts with blocks and can change to code at any time.
+**Drag blocks and see real C++ beside them.** On a phone, tap **Code** to see it. A beginner starts with blocks and can change to code at any time.
 
 [![The sketch of a motion alarm two times: as colored blocks, and as C++ code beside them. The circuit is at the left. The block "play note 900 on pin 7" and its line in the code are marked.](docs/media/blocks-sensor.png)](https://arduino-robotics-simulator-lab.vercel.app/lesson/1?view=blocks)
 
@@ -40,7 +40,7 @@ No install and no account. It is free.
 - **Mouse, finger or keyboard:** Drag a block, or select it and then select a place.
 - **The lessons work with blocks:** The mark "Change this" shows at the block. The simulator checks the same sketch.
 
-To open a page with blocks, add `?view=blocks` to its address.
+To open a lesson, a project, a challenge or an example with blocks, add `?view=blocks` to its address.
 
 ## See it work
 
@@ -60,7 +60,7 @@ To open a page with blocks, add `?view=blocks` to its address.
 - **Point and learn:** Point at a port, a hole or a part. A card shows its function and its voltage. On a phone, use **Explain**.
 - **Build it for real:** The app makes a parts list and a list of each connection, with a box to mark.
 - **Code guide:** Click **Look it up** and type a function, a sign or a plain word such as `wait`. Each of the 70 entries has a short text and an example. One click puts the example into your sketch.
-- **Blocks or code:** Select **Blocks** above the sketch. The C++ code stays beside the blocks. [See the picture](#new-in-version-25-block-coding).
+- **Blocks or code:** Select **Blocks** above the sketch. The C++ code is beside the blocks. On a phone, tap **Code** to see it. [See the picture](#new-in-version-25-block-coding).
 - **Large canvas:** Use the layout **Canvas** to move, copy or duplicate many parts together. Add notes to explain your circuit. [See a picture](docs/media/canvas.png).
 - **Read about a page:** Scroll down in a lesson, project, challenge or example. You find the parts, the steps and related pages.
 - **Share with a link:** Click **File**, then **Share with a link**. The link has the full circuit and the sketch in it.

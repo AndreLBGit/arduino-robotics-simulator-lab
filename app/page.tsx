@@ -123,8 +123,8 @@ export default async function Home() {
           <div className={styles.in}>
             <h2>New to code? Start with blocks.</h2>
             <p className={styles.lead}>
-              Drag a block to its place. The C++ code beside it changes at the same time. When you are ready, click Code
-              and type.
+              Drag a block to its place. The C++ code changes at the same time. On a phone, tap Code to see it. When you
+              are ready, click Code and type.
             </p>
             <Image
               className={styles.still}
@@ -506,7 +506,7 @@ export default async function Home() {
               </li>
               <li>
                 <h3>You are a young beginner</h3>
-                <p>Start with blocks. You see the C++ code beside them, and you can change to the code at any time.</p>
+                <p>Start with blocks. Each block makes real C++ code. You can change to the code at any time.</p>
                 <BlocksLink />
               </li>
               <li>

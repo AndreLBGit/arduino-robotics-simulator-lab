@@ -85,3 +85,13 @@ One short record for each decision.
 - **Symbols:** the resistor is the rectangle of IEC 60617. The app uses it everywhere in the diagram.
 - **Proof:** `tests/diagram-reader.js` reads the connections from the lines, dots and tags only. They must be equal to `AS.netlist`.
 - **Limit:** a net can have tags at two places that are near each other. A note and the remote control have no legs, so they are not in the diagram.
+
+## 15. Blocks are a view of the sketch, with our own reader (29 Dec 2026)
+
+- **Decision:** the text of the sketch is the only truth. `AS.blocks` in `lib/engine/blocks/` reads it as blocks. Each block edit is one replacement in the text.
+- **Reason:** the code, the lessons, the checks and the files always agree. No block data goes into a project.
+- **Not Blockly:** Blockly keeps its own workspace and does not read C++. We need a reader in each case, and two truths can become different.
+- **Code with no block:** it shows as a code block with its real text. It can move, but it never changes.
+- **Damaged text:** the reader gives the line and the reason. It does not guess, and it refuses each edit.
+- **Limit:** a body without `{ }` gets them when a block goes in or out. They stay after the block goes back.
+- **Limit:** a block that shares its line with a different block goes to its own line, and it stays there.

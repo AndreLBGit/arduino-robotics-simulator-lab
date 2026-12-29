@@ -6,20 +6,37 @@ const NAMES = Object.getOwnPropertyNames(Object.prototype);
 const LINE_END = /[\r\n]/;
 const letters = text => text.replace(/[ \t\r\n\u00a0]+/g, '');
 
-/** The correct reasons why the compiler refuses a sketch after a block leaves or changes its place. */
-const REASONS = {
-  'a name that others use is not there, or is not there yet':
-    /is a function|expected '\)' before|was not declared|does not name a type|has not been declared/,
-  'two boxes have the same name': /redeclaration|redefinition|already/,
-  'a value has the wrong type for its place':
-    /cannot convert|invalid operand|no match|cannot use|needs|could not convert|must be|invalid conversion|not supported|not an integer|array subscript|request for member|forbids|no '|conversion from|no function|wrong type|no viable/i,
-  'a function has no answer, or an answer that it cannot give': /return/,
-  'a constant changes': /read-only|const/,
-  'a calculation divides by 0': /zero/,
-  'a list is too large for the memory': /^the variables need \d+ bytes, but the Uno has 2048 bytes$/,
-  'a list has a different length': /too many initializers|size of array|array size/
-};
-
+/** The correct reasons why the compiler refuses a sketch after an edit, and the edits that can have each reason. */
+const REASONS = [
+  {
+    why: 'a name that others use is not there, or is not there yet',
+    says: /is a function|expected '\)' before|was not declared|does not name a type|has not been declared/,
+    edits: ['insert', 'remove', 'move', 'move a value']
+  },
+  { why: 'two boxes have the same name', says: /redeclaration|redefinition/, edits: ['copy', 'move'] },
+  {
+    why: 'a value has the wrong type for its place',
+    says: /cannot convert|invalid operand|no match|could not convert|must be|invalid conversion|not an integer|array subscript|request for member|forbids|no '|conversion from/,
+    edits: ['insert', 'set', 'move a value']
+  },
+  {
+    why: 'a function has no answer, or an answer that it cannot give',
+    says: /return/,
+    edits: ['remove', 'move', 'set', 'move a value']
+  },
+  { why: 'a constant changes', says: /read-only|const/, edits: ['insert', 'set', 'move a value'] },
+  { why: 'a calculation divides by 0', says: /zero/, edits: ['set', 'move a value'] },
+  {
+    why: 'a list is too large for the memory',
+    says: /^the variables need \d+ bytes, but the Uno has 2048 bytes$/,
+    edits: ['set', 'move a value']
+  },
+  {
+    why: 'a list has a different length',
+    says: /too many initializers|size of array|array size/,
+    edits: ['insert', 'set', 'move a value']
+  }
+];
 export default ({ AS, test, ok, eq, run }) => {
   const B = AS.blocks,
     [part, parts] = (process.env.PART || '0/1').split('/').map(Number),
@@ -106,7 +123,7 @@ export default ({ AS, test, ok, eq, run }) => {
     const r = AS.cpp.compile(code),
       first = r.ok ? null : r.diagnostics.find(d => d.severity === 'error');
     if (!first) return;
-    const reason = Object.keys(REASONS).find(k => REASONS[k].test(first.message));
+    const reason = REASONS.find(x => x.says.test(first.message) && x.edits.includes(what.op))?.why;
     const [, name] = /'(\w+)' (was not|does not|is a function)/.exec(first.message) ?? [];
     ok(
       !name ||
@@ -384,7 +401,7 @@ export default ({ AS, test, ok, eq, run }) => {
               : CHOICES[slot.type]
         ),
         r = B.set(s.code, owner.key, slot.name, text);
-      if (/^(Write a whole number|This loop can count only)/.test(r.error)) return;
+      if (/^(Write a whole number|This loop (can|does not))/.test(r.error)) return;
       what.name += ` to ${text}`;
       good(s.code, r, what);
       const [from, to] =
@@ -445,6 +462,13 @@ export default ({ AS, test, ok, eq, run }) => {
     });
   });
 
+  /** The statement around a value. */
+  const ownerOf = (code, key, owner) => {
+    let at = owner;
+    while (/^(value|condition|text)$/.test(at.shape))
+      at = find(code, at.key.split('/').slice(0, -1).join('/')) ?? { kind: '' };
+    return at;
+  };
   /** Runs a sketch with short delays until the end of its first loop. False if it does not come there. */
   const ends = code => {
     const setup = readOnce(code).tops.find(b => b.kind === 'setup')?.bodies[0],
@@ -471,13 +495,24 @@ export default ({ AS, test, ok, eq, run }) => {
       if (/while|goto|#if/.test(s.code) || !/for \(/.test(s.code)) return;
       if (!useful.has(s.code)) useful.set(s.code, ends(s.code));
       if (useful.get(s.code) !== true) return;
-      const limit = random() < 0.5;
+      const choice = random(),
+        limit = choice < 0.4,
+        gone = choice > 0.7;
       let r;
       const limits = list(s.code).slots.filter(({ slot }) => /^(times|to)$/.test(slot.name) && slot.type === 'number');
       if (limit) {
         const { owner, slot } = pick(limits) ?? {};
         if (!slot) return;
         r = B.set(s.code, owner.key, slot.name, pick(['0', '3', '100', '127', '128', '255', '256', '300']));
+      } else if (gone) {
+        const { slot } =
+          pick(
+            list(s.code).slots.filter(
+              ({ owner, slot: q }) => q.takes.length && /^(count|repeat)$/.test(ownerOf(s.code, q.key, owner).kind)
+            )
+          ) ?? {};
+        if (!slot) return;
+        r = B.remove(s.code, slot.key);
       } else {
         const entry = pick(B.catalogue.filter(e => /^(statement|any)$/.test(e.shape)));
         if (/^(while|delay|return|break)$/.test(entry.kind)) return;
@@ -485,13 +520,13 @@ export default ({ AS, test, ok, eq, run }) => {
         if (!place) return;
         r = B.insert(s.code, place, entry.make(s.code, place), entry.needs(s.code, place));
       }
-      if (/^(Write a whole number|This loop can count only)/.test(r.error)) return;
+      if (/^(Write a whole number|This loop (can|does not))/.test(r.error)) return;
       ok(r.code, `${s.name}: ${r.error}`);
       runs++;
       const end = ends(r.code);
       // A larger number can go outside a list. The simulator tells the learner.
       ok(
-        end === null || end === true || (limit && /E_INDEX/.test(end)),
+        end === null || end === true || ((limit || gone) && /E_INDEX/.test(end)),
         `${s.name}: ${end}, this sketch does not end\n${r.code.slice(r.from - 80, r.to + 80)}`
       );
     });
@@ -520,7 +555,82 @@ export default ({ AS, test, ok, eq, run }) => {
     });
   });
 
-  test('Blocks: the compiler refuses an edit only for a known reason', () => {
+  /** The same sketch with comments and line ends at many places between its words. */
+  const withNotes = (code, random) =>
+    code
+      .split(
+        /(^[ \t]*#(?:\\\r?\n|[^\r\n])*|\/\/[^\r\n]*|\/\*[^]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[ \t]+|[;{}(),])/m
+      )
+      .map(part => {
+        if (/^[;{}(),]$/.test(part) && random() < 0.12)
+          return part + [' /* n */', ' // n\n', '\n', ' /* n */ // m\n', '\n/* n\n n */'][Math.floor(random() * 5)];
+        return part;
+      })
+      .join('');
+  test('Blocks: with comments at each possible place, an edit changes only its own words', () => {
+    let edits = 0,
+      stops = 0;
+    each(2, (s, pick, _, random) => {
+      const code = withNotes(s.code, random),
+        { ok: good, tops } = readOnce(code);
+      if (!good) return;
+      eq(lost(code, tops), '', s.name);
+      const found = list(code).blocks.filter(mayMove),
+        braces = piecesOf(code).filter(p => /^[{}]$/.test(p)).length;
+      for (const b of [pick(found), pick(found), pick(found)]) {
+        if (!b) return;
+        const own = code.slice(b.from, b.to),
+          place = pick(B.places(code, b, b.key)),
+          at = place && offsetOf(code, place),
+          rest = code.slice(0, b.from) + '\n' + code.slice(b.to);
+        const wants = [
+          [B.remove(code, b.key), rest],
+          [B.copy(code, b.key), code.slice(0, b.to) + '\n' + own + '\n' + code.slice(b.to), 'names']
+        ];
+        if (place) {
+          wants.push([B.insert(code, place, own), code.slice(0, at) + '\n' + own + '\n' + code.slice(at)]);
+          wants.push([
+            B.move(code, b.key, place),
+            at <= b.from
+              ? code.slice(0, at) + '\n' + own + '\n' + code.slice(at, b.from) + '\n' + code.slice(b.to)
+              : code.slice(0, b.from) + '\n' + code.slice(b.to, at) + '\n' + own + '\n' + code.slice(at)
+          ]);
+        }
+        for (const [n, [r, want, names]] of wants.entries()) {
+          const about = `${s.name}: ${['remove', 'copy', 'insert', 'move'][n]} ${own} at ${b.key}, place ${JSON.stringify(place)}`;
+          edits++;
+          if (r.error) {
+            stops++;
+            ok(names && r.error.includes('A sketch has one'), `${about}: ${r.error}\n${code}`);
+            continue;
+          }
+          const plain = text => piecesOf(text).filter(p => !/^[{}]$/.test(p)),
+            is = plain(r.code),
+            wanted = plain(want);
+          eq(is.length, wanted.length, `${about}: number of words`);
+          const other = is.filter((p, i) => p !== wanted[i]);
+          ok(names ? other.length <= 1 : !other.length, `${about}: ${other.slice(0, 3)}\n${code}\n=====\n${r.code}`);
+          const more =
+            piecesOf(r.code).filter(p => /^[{}]$/.test(p)).length - piecesOf(want).filter(p => /^[{}]$/.test(p)).length;
+          ok(more >= 0 && more <= 4 && more % 2 === 0 && braces >= 0, `${s.name}: ${more} more braces`);
+        }
+      }
+    });
+    if (process.env.SHOW) console.log(`${edits} edits with comments, ${stops} stopped`);
+  });
+
+  test('Blocks: a reason that is not in the list makes the test fail', () => {
+    const stops = (code, op) => {
+      try {
+        compile(code, { op, name: 'a' });
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    const code = 'void setup() {}\nvoid loop() {\n  int a = 1;\n  int a = 2;\n}\n';
+    ok(stops('void setup() { delay(1) }\nvoid loop() {}', 'remove'), 'a lost ;');
+    ok(stops(code, 'remove') && !stops(code, 'copy'), 'a reason of a different edit');
     for (const [why, n] of [...refused, ...lostText]) if (process.env.SHOW) console.log(`${n} x ${why}`);
   });
 };

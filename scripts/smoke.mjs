@@ -279,6 +279,33 @@ const tests = {
     await page.locator('#learn').getByRole('heading', { name: AS.lessons[1].title }).waitFor();
     return t;
   },
+  async 'class task: each student has one copy id'() {
+    const size = { viewport: { width: 1280, height: 800 } },
+      link = await taskLink(),
+      t = await open(link, size),
+      { page } = t;
+    await named(page, 'Asha');
+    const first = await handIn(page);
+    ok(/^[\w-]{8,40}$/.test(first.copy), `the copy id is "${first.copy}"`);
+    await page.reload();
+    await setCode(page, '// new version\n');
+    ok((await handIn(page)).copy === first.copy, 'the second file of a student has a different copy id');
+    await page.getByRole('button', { name: 'Class task', exact: true }).click();
+    await page.getByRole('button', { name: 'I am not Asha' }).click();
+    await named(page, 'Asha');
+    const other = await handIn(page);
+    ok(other.copy && other.copy !== first.copy, 'two students with one name have the same copy id');
+    const home = await open(link, size);
+    await named(home.page, 'Asha');
+    await setCode(home.page, '// at home\n');
+    await home.page.evaluate(text => void window.AS.app.files.openText(text), first.text);
+    await home.page.getByRole('button', { name: /^Open the file/ }).click();
+    await home.page.waitForFunction(code => window.AS.app.editor.code === code, first.project.code);
+    ok((await handIn(home.page)).copy === first.copy, 'a different browser lost the copy id');
+    ok(!home.errors.length, home.errors.join());
+    await home.page.context().close();
+    return t;
+  },
   async 'class task: an older file asks before it removes steps'() {
     const t = await open(await taskLink(), { viewport: { width: 1280, height: 800 } }),
       { page } = t;

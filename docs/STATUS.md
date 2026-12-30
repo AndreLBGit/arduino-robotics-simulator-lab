@@ -15,7 +15,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] API tests for the server routes
 - [x] CI file and licence
 - [ ] Skills `add-part` and `add-lesson`
-- [ ] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
+- [x] `docs/DECISIONS.md`
+- [ ] `docs/ARCHITECTURE.md`
 
 ## M1. Workbench
 - [x] Hover cards for each pin, board area, hole and part, Explain tool, key I, list of ports
@@ -101,6 +102,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] A phone tab and the layout with no code hide `#code` with `display: none`. In Chromium 161, a sketch of 3000 lines then needs more than 1 second to show again.
 - [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
 
+### Version 2.5.1: exact texts
+- [x] The home page, the README and `CLAUDE.md` say only what is true
+- [x] `attachInterrupt()` with `LOW` repeats while the pin is low (`lib/engine/rt/scheduler.js`)
+
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -129,4 +134,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1771 unit tests, 123 sketches and the build. 97 browser tests.
+30 Dec 2026: format, lint, typecheck, 1773 unit tests, 123 sketches and the build. 97 browser tests.

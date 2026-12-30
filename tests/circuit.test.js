@@ -192,6 +192,34 @@ export default ({ AS, test, near, eq, ok, run }) => {
     s.runFor(500);
     eq(s.serial, '3\r\n');
   });
+  test('an interrupt with LOW repeats while the pin is low, and the sketch goes on', () => {
+    const p = AS.mk().gnd().put('button', 'BTN1', 'f10', { bounce: false }).wire('2', 'a10').wire('a12', 'bn8').done(),
+      number = (s, name) => +s.debugInfo().globals.find(g => g.name === name).text;
+    const s = run(
+      'volatile long n = 0; long turns = 0; void hit() { n++; } void setup() { pinMode(2, INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(2), hit, LOW); } void loop() { delay(10); turns++; }',
+      100,
+      p
+    );
+    eq(number(s, 'n'), 0);
+    s.press('BTN1', true);
+    s.runFor(100);
+    const low = number(s, 'n'),
+      turns = number(s, 'turns');
+    ok(low > 1000, `only ${low} calls`);
+    ok(turns > 12, `the loop stops: ${turns} turns`);
+    s.press('BTN1', false);
+    s.runFor(100);
+    ok(number(s, 'n') <= low + 1, 'the calls continue on a high pin');
+  });
+  test('an interrupt with LOW starts on a pin that is low, waits for interrupts() and stops with detachInterrupt()', () => {
+    const p = AS.mk().gnd().wire('2', 'bn8').done(),
+      s = run(
+        'volatile int n = 0; void hit() { n++; if (n == 3) detachInterrupt(0); } void setup() { Serial.begin(9600); noInterrupts(); attachInterrupt(0, hit, LOW); delayMicroseconds(500); Serial.println(n); interrupts(); delay(5); Serial.println(n); } void loop() { }',
+        100,
+        p
+      );
+    eq(s.serial, '0\r\n3\r\n');
+  });
   test('button bounces', () => {
     const p = AS.mk().gnd().put('button', 'BTN1', 'f10').wire('2', 'a10').wire('a12', 'bn8').done();
     const s = run(

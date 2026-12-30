@@ -239,12 +239,14 @@ Then open **http://localhost:3000**. Your projects stay in the `data` folder on 
 
 ## Send your sketch to a real Uno
 
-![The panel Send to my Uno: the board is connected, the circuit is correct and the sketch runs on the real Uno](docs/media/real-uno.png)
+![The panel Send to my Uno with a simulated board: it is connected, the simulator finds no problem in the circuit, and the sketch runs](docs/media/real-uno.png)
+
+The picture shows a simulated board.
 
 | Function | Website | Your own copy |
 |---|---|---|
 | Parts list, wire list and circuit check | Yes | Yes |
-| Wire test: a small sketch tries each part and tells you what to look at | File for the Arduino IDE | One click |
+| Wire test: a small sketch tries your parts and tells you what to look at | File for the Arduino IDE | One click |
 | Send the sketch to the Uno | With the Arduino IDE | One click |
 | Text and plot of the real Uno beside the simulator | Yes | Yes |
 
@@ -279,7 +281,7 @@ flowchart LR
 ```
 
 - **The circuit is real math.** The solver calculates the voltage and current of each part. An LED without a resistor gets too much current, and the app tells you.
-- **The time is real.** The virtual Uno runs at the speed of your clock.
+- **The time is real.** The virtual Uno runs at the speed of your clock. A slow computer can fall behind. Then the app shows the speed in percent.
 - **The numbers are real.** `int` has 16 bits, so `1000 * 60` gives -5536, as on the Uno.
 - **A second compiler checks your sketch.** If your computer has `clang++` or `g++`, the app shows its messages in the Problems tab.
 

@@ -1095,7 +1095,10 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
     async 'blocks: a change of the view stays fast for a long sketch'() {
       let t;
       for (const options of [DESKTOP, PHONE]) {
-        await t?.page.context().close();
+        if (t) {
+          ok(!t.errors.length, t.errors.join());
+          await t.page.context().close();
+        }
         t = await blocks('/project/new', {
           ...options,
           answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }

@@ -271,6 +271,8 @@ If a sketch needs a library, the app shows the command that installs it.
 
 ## How it works
 
+How it works inside: [There is no Arduino in here](https://arbindprasad.dev/blogs/how-the-arduino-simulator-works), on the compiler, the clock, the circuit solver and the limits.
+
 ```mermaid
 flowchart LR
   A[Your sketch] --> B[C++ compiler for the simulator]

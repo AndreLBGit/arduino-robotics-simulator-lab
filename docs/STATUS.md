@@ -97,6 +97,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] A code block with a long line keeps its scroll position after a different block moves to its place
 - [ ] Text by composition, for example Japanese or accents, can give an extra Undo step
 - [ ] A middle click on "Start with blocks" on the home page does not save the view (`BlocksLink.tsx`)
+- [x] A change of the view keeps the boxes of the text field (`app/blocks.css`). Chromium 161 makes them slowly for a long sketch, and more slowly each time.
+- [ ] A phone tab and the layout with no code hide `#code` with `display: none`. In Chromium 161, a sketch of 3000 lines then needs more than 1 second to show again.
 - [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
 
 ## M3. Instruments
@@ -127,4 +129,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-29 Dec 2026: format, lint, typecheck, 1599 unit tests, 123 sketches and the build. 59 browser tests.
+30 Dec 2026: format, lint, typecheck, 1771 unit tests, 123 sketches and the build. 97 browser tests.

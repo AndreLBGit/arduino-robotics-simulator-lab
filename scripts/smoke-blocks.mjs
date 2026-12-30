@@ -37,7 +37,7 @@ const difference = () =>
     return wrong ? `a field shows ${wrong.value}` : '';
   });
 
-export const blockTests = ({ open, load, ok, named, taskLink }) => {
+export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
   const drawn = async (page, when = '') => {
       const d = await page.evaluate(difference);
       ok(!d, `the blocks are old ${when}: ${d}`);
@@ -57,6 +57,17 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       await t.page.locator('.bcanvas .blk').first().waitFor();
       return t;
     },
+    /** How many times slower this computer is than the one that set the limits. */
+    slowness = page =>
+      page.evaluate(() => {
+        const start = performance.now();
+        let n = 0;
+        for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
+        return n && Math.max(1, (performance.now() - start) / 30);
+      }),
+    /** A sketch with n variables and n blocks. */
+    variables = n =>
+      `${Array.from({ length: n }, (_, i) => `int v${i} = ${i};\n`).join('')}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
     card = (page, name) => page.locator('.bpal').getByRole('button', { name, exact: true }).first(),
     place = (page, name) => page.locator('.bcanvas').getByRole('button', { name, exact: true }),
     block = (page, name) => page.locator('.bcanvas').getByRole('group', { name }).first(),
@@ -1024,13 +1035,10 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
       return t;
     },
     async 'blocks: no large sketch blocks the page'() {
-      const lines = (n, line) => Array.from({ length: n }, (_, i) => line(i)).join(''),
-        call = (names, calls) =>
+      const call = (names, calls) =>
           `void f(${names.map(n => 'int ' + n).join(', ')}) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n${`  f(${names.map(() => 1).join(', ')});\n`.repeat(calls)}}\n`,
         names = n => Array.from({ length: n }, (_, i) => 'p' + i),
         long = 'a'.repeat(50000),
-        variables = n =>
-          `${lines(n, i => `int v${i} = ${i};\n`)}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
         // The name, the sketch, and true if the view must show its blocks.
         cases = [
           ['1400 variables', variables(1400), true],
@@ -1042,52 +1050,73 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
           ['15000 parameters', call(names(15000), 1), false],
           ['a long name, 20 calls', call([long], 20), true],
           ['a long name, 2900 calls', call([long], 2900), false],
-          ['a long name, 5900 calls', call([long], 5900), false]
+          ['a long name, 5900 calls', call([long], 5900), false],
+          ['4000 variables after the largest sketch', variables(4000), false]
         ],
-        t = await blocks('/project/new'),
+        // The largest sketches are longer than the limit of the local server.
+        t = await blocks('/project/new', {
+          ...DESKTOP,
+          answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }
+        }),
         { page } = t;
       for (const [name, text, shows] of cases) {
-        const work = page.evaluate(
-            ([text, normal]) => {
-              const { app } = window.AS,
-                time = work => {
-                  const start = performance.now();
-                  work();
-                  document.body.getBoundingClientRect();
-                  return performance.now() - start;
-                };
-              let n = 0;
-              const slower = Math.max(
-                1,
-                time(() => {
-                  for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
-                }) / normal
-              );
-              app.editor.setCode(text);
-              const open = time(() => app.blocks.sync()),
-                e = app.blocks.tree.all.findLast(q => q.body && !q.block.fixed);
-              if (e) app.blocks.select(e.block.key);
-              return {
-                open: Math.round(open),
-                edit: e ? Math.round(time(() => app.blocks.copy())) : 0,
-                slower,
-                shows: !!e,
-                elements: document.querySelectorAll('.blocks *').length,
-                n
+        const slower = await slowness(page),
+          work = page.evaluate(text => {
+            const { app } = window.AS,
+              time = work => {
+                const start = performance.now();
+                work();
+                document.body.getBoundingClientRect();
+                return performance.now() - start;
               };
-            },
-            [text, 30]
-          ),
+            app.editor.setCode(text);
+            const open = time(() => app.blocks.sync()),
+              e = app.blocks.tree.all.findLast(q => q.body && !q.block.fixed);
+            if (e) app.blocks.select(e.block.key);
+            return {
+              open: Math.round(open),
+              edit: e ? Math.round(time(() => app.blocks.copy())) : 0,
+              shows: !!e,
+              elements: document.querySelectorAll('.blocks *').length
+            };
+          }, text),
           r = await Promise.race([work, new Promise(done => setTimeout(done, 20000 * (+process.env.SLOW || 1)))]);
         ok(r, `${name}: the page does not answer`);
         console.log(`     ${name}: open ${r.open} ms, edit ${r.edit} ms, ${r.elements} elements`);
-        ok(r.open < 2000 * r.slower && r.edit < 2000 * r.slower, `${name} is too slow: ${JSON.stringify(r)}`);
+        ok(r.open < 2000 * slower && r.edit < 2000 * slower, `${name} is too slow: ${JSON.stringify(r)}`);
         ok(r.shows === shows, `${name}: the view shows ${r.shows ? 'blocks' : 'no blocks'}`);
         if (shows) await drawn(page, name);
-        else await page.getByText('This sketch is too large for the blocks.').waitFor();
+        else await page.getByText('This sketch is too large for the blocks.').waitFor({ timeout: 8000 * slower });
       }
       await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
+      return t;
+    },
+    async 'blocks: a change of the view stays fast for a long sketch'() {
+      let t;
+      for (const options of [DESKTOP, PHONE]) {
+        await t?.page.context().close();
+        t = await blocks('/project/new', {
+          ...options,
+          answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }
+        });
+        const { page } = t,
+          limit = 1000 * (await slowness(page)),
+          times = await page.evaluate(text => {
+            const { app } = window.AS;
+            app.editor.setCode(text);
+            app.blocks.sync();
+            document.body.getBoundingClientRect();
+            return [false, true, false, true, false, true].map(open => {
+              const start = performance.now();
+              app.blocks.set(open);
+              document.body.getBoundingClientRect();
+              return Math.round(performance.now() - start);
+            });
+          }, variables(4000));
+        console.log(`     ${options.viewport.width} pixels wide: ${times.join(', ')} ms`);
+        ok(Math.max(...times) < limit, `a change of the view is too slow: ${times.join(', ')} ms`);
+      }
       return t;
     },
     async 'blocks: the list of a field with the keyboard and a finger'() {
@@ -1348,6 +1377,57 @@ export const blockTests = ({ open, load, ok, named, taskLink }) => {
           await page.locator('.bfoot').getByRole('button', { name: 'Delete', exact: true }).click();
           await same(page, before, why);
         }
+      return t;
+    },
+    async 'blocks: the block of an own function has the start value of the present parameter type'() {
+      const t = await blocks('/project/new'),
+        { page } = t,
+        write = async type => {
+          await page.evaluate(
+            q => window.AS.app.editor.replaceAll(q),
+            `void show(${type} level) {\n}\n\nvoid setup() {\n}\n\nvoid loop() {\n}\n`
+          );
+          await drawn(page, `with ${type}`);
+          await card(page, 'show level level').waitFor({ state: 'attached' });
+        };
+      await write('int');
+      await write('float');
+      await mouse(page).add('show level level', 'in loop');
+      const code = await page.evaluate(() => window.AS.app.editor.code);
+      ok(code.includes('show(0.0);'), `the call has an old start value: ${code}`);
+      return t;
+    },
+    async 'blocks: the home page starts lesson 1 with blocks, and the browser keeps this choice'() {
+      const t = await open('/lesson/1', DESKTOP),
+        { page } = t;
+      await page.goto(new URL('/', page.url()).href);
+      await page.getByRole('link', { name: 'Start with blocks' }).first().click();
+      await page.locator('.bcanvas .blk').first().waitFor();
+      ok(new URL(page.url()).pathname === '/lesson/1', page.url());
+      await load(page, '/lesson/2');
+      await page.locator('.bcanvas .blk').first().waitFor();
+      return t;
+    },
+    async 'blocks: a class task from the link to the page of the teacher'() {
+      const t = await open('/lesson/1', DESKTOP),
+        { page } = t;
+      await load(page, await taskLink({ start: { type: 'lesson', id: 'L01' } }));
+      await named(page, 'Sam');
+      await page.locator('.views').getByRole('button', { name: 'Blocks' }).click();
+      for (let i = 0; i < 2; i++) {
+        const field = page.locator('.bcanvas').getByLabel('time in wait 1000 milliseconds', { exact: true }).first();
+        await field.fill('200');
+        await field.press('Enter');
+      }
+      await drawn(page);
+      const work = await handIn(page);
+      ok(work.project.code.match(/delay\(200\);/g)?.length === 2, work.project.code);
+      await page.goto(new URL('/class/review', page.url()).href);
+      await page
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles({ name: work.file, mimeType: 'application/json', buffer: Buffer.from(work.text) });
+      await page.getByRole('row', { name: /Sam/ }).getByText('2 of 2').first().waitFor();
       return t;
     },
     async 'blocks: the choice of the view stays, and the first view is the code'() {

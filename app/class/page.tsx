@@ -49,6 +49,10 @@ const QUESTIONS = [
     'No. They need a browser and your link. Ask them for a first name or a nickname only.'
   ],
   [
+    'Can my students use blocks?',
+    'Yes. A student clicks Blocks above the sketch. The file has the same C++ sketch, so you check it in the same way.'
+  ],
+  [
     'Where is the work of my students?',
     'It is in the browser of the student, in the file, and in your browser. No server of this website gets it.'
   ],

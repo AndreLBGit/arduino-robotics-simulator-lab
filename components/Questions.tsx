@@ -21,6 +21,10 @@ const QUESTIONS: [string, string][] = [
     'Start with lesson 1. You turn on one LED in five minutes. Each lesson adds one new idea, and lesson 26 is a robot that follows a line.'
   ],
   [
+    'Can I use blocks and not text?',
+    'Yes. Click Blocks above the sketch and drag blocks to their places. The C++ code is beside them. On a phone, tap Code to see it. Blocks and code are the same sketch, so you can change between them at any time.'
+  ],
+  [
     'Is it real Arduino code?',
     'Yes. You write C++ sketches with setup() and loop(), as in the Arduino IDE. It includes libraries for servo motors, displays, NeoPixels and sensors. Some libraries are not available yet.'
   ],
@@ -53,7 +57,7 @@ const data = [
     url: SITE,
     image: `${SITE}/og/home.png`,
     description:
-      'A free Arduino Uno simulator for students. Build circuits, write code and drive a robot in the browser.',
+      'A free Arduino Uno simulator for students. Build circuits, use blocks or C++ code and drive a robot in the browser.',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',

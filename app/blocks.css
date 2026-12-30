@@ -34,8 +34,11 @@
 [data-view='blocks'] #code {
   container: code / inline-size;
 }
-[data-view='blocks'] #editor {
+/* A grid in the two views. With a new display, the browser makes the text field again, slowly for a long sketch. */
+#editor {
   display: grid;
+}
+[data-view='blocks'] #editor {
   grid-template-rows: minmax(0, 1fr) 32%;
 }
 [data-view='blocks'] .ed {
@@ -601,7 +604,9 @@
   [data-view='blocks'] #editor {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }
-  [data-view='blocks'] .ed,
+  [data-view='blocks'] .ed {
+    visibility: hidden;
+  }
   [data-view='blocks'] .keyrow {
     display: none !important;
   }

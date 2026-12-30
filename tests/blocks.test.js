@@ -329,6 +329,9 @@ export default ({ AS, test, ok, eq }) => {
     for (const time of ['-5', '1e99', '1.5', '- 5'])
       for (const text of ['delay(5);', 'delayMicroseconds(5);', 'tone(8, 440, 500);']) no(text, 'time', time, '');
     no('delay(5);', 'time', '-5', '0 or more');
+    const own = 'void move(int time) {\n}\n' + body('  move(5);');
+    for (const time of ['-5', '1.5'])
+      ok(B.set(own, 'top/2/body/0', 'time', time).code?.includes(`move(${time});`), time);
     for (const time of ['0', '0x10', '1000UL', '4294967295', '5 - 1'])
       eq(inLoop(B.set(body('  delay(5);'), FIRST, 'time', time)), `  delay(${time});`);
     no('pinMode(13, OUTPUT);', 'mode', 'HIGH', 'from the list');

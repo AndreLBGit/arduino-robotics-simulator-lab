@@ -69,27 +69,38 @@ async function open(url, { init, items, answers = {}, ...options }) {
   return { page, at, uno, card, errors };
 }
 
-/** Drags the next marked part or wire of the lesson to its place. */
+/** Waits until the card of a part rests, and a click at its center hits it. Gives its center. */
+const restingCard = async (page, key) => {
+  const place = await page.waitForFunction(key => {
+    const e = document.querySelector(`#tray [data-card="${key}"]`);
+    if (!e) return false;
+    const { x, y, width, height } = e.getBoundingClientRect(),
+      center = [x + width / 2, y + height / 2],
+      last = window.lastCard,
+      rests = last?.e === e && last.center.join() === center.join() && e.contains(document.elementFromPoint(...center));
+    window.lastCard = { e, center };
+    return rests && center;
+  }, key);
+  return place.jsonValue();
+};
+/** Drags the next marked part or wire of the lesson to its place. It opens the next step if this step is complete. */
 async function dragNext({ page, at }) {
   const go = page.locator('.stepcard .go');
-  if (await go.isVisible()) await go.click();
+  await page.waitForFunction(
+    () => window.AS.app.coach.list.length || document.querySelector('.stepcard .go')?.offsetParent
+  );
+  if (await go.isVisible()) {
+    await go.click();
+    await page.waitForFunction(() => window.AS.app.coach.list.length);
+  }
   const a = await page.evaluate(() => {
     const m = window.AS.app.coach.list[0];
-    if (!m) return null;
     if (m.type === 'wire') return { from: [m.a.x, m.a.y], to: [m.b.x, m.b.y] };
     const P = window.AS.parts.get(m.kind).pins,
       mid = k => P.reduce((n, q) => n + q[k], 0) / P.length;
     return { card: m.key, to: [m.x + mid('x'), m.y + mid('y')] };
   });
-  if (!a) return false;
-  let from;
-  if (a.card) {
-    const c = page.locator(`#tray [data-card="${a.card}"]`);
-    await c.waitFor();
-    await page.waitForTimeout(250); // The list of parts changes with the step.
-    const b = await c.boundingBox();
-    from = [b.x + b.width / 2, b.y + b.height / 2];
-  } else from = await at(...a.from);
+  const from = a.card ? await restingCard(page, a.card) : await at(...a.from);
   await page.mouse.move(...from);
   await page.mouse.down();
   await page.mouse.move(...(await at(...a.to)), { steps: 12 });
@@ -101,8 +112,6 @@ async function dragNext({ page, at }) {
     old = await page.evaluate(mark);
   await page.mouse.up();
   await page.waitForFunction(`(${mark})() !== ${JSON.stringify(old)}`);
-  await page.waitForTimeout(350);
-  return true;
 }
 
 const serial = (page, text) => page.waitForFunction(q => window.AS.app.sim.serial.includes(q), text);
@@ -504,9 +513,8 @@ const tests = {
   async 'lesson 2 with a mouse'() {
     const t = await open('/lesson/2', { viewport: { width: 1280, height: 800 } });
     await t.page.getByRole('button', { name: 'Start', exact: true }).click();
-    let n = 0;
-    while (n < 8 && (await dragNext(t))) n++;
-    ok(n === 4, `4 drags are necessary, the test did ${n}`);
+    for (let n = 0; n < 4; n++) await dragNext(t);
+    ok(await t.page.evaluate(() => !window.AS.app.coach.list.length), 'more than 4 drags are necessary');
     await t.page.getByRole('button', { name: 'Run', exact: true }).first().click();
     await t.page.waitForFunction(() => (window.AS.store.get('progress')?.L02?.done || []).length >= 4);
     return t;
@@ -675,7 +683,7 @@ const tests = {
       t = await open('/lesson/2', view),
       { page } = t;
     await page.getByRole('button', { name: 'Start', exact: true }).click();
-    ok(await dragNext(t), 'there is no part to drag');
+    await dragNext(t);
     await page.evaluate(() => window.AS.app.editor.setCode(window.AS.app.editor.code + '\n// from home\n'));
     const mod = process.platform === 'darwin' ? 'Meta' : 'Control',
       [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press(mod + '+s')]),
@@ -897,7 +905,7 @@ const tests = {
     await t.page.getByText('LED1 is burned.').waitFor({ state: 'detached' });
     return t;
   },
-  ...blockTests({ open, load, ok, finger, named, taskLink }),
+  ...blockTests({ open, load, ok, finger, named, taskLink, handIn }),
   ...classTests({ open, load, ok, student: { named, handIn, setCode } }),
   ...diagramTests({ open, ok }),
   ...meterTests({ open, ok, finger }),

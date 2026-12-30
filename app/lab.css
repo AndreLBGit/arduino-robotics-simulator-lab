@@ -3544,6 +3544,7 @@ summary {
   bottom: 72px;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   width: max-content;
@@ -3556,7 +3557,7 @@ summary {
   z-index: 6;
 }
 .msgbar p {
-  flex: 1 1 200px;
+  flex: 1 1 260px;
 }
 .msgbar > .ico {
   color: var(--tealtx);

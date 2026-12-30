@@ -767,7 +767,7 @@ void loop() {
   async blocks() {
     const shots = [
       ['blocks-blink', '/lesson/1', {}, app => app.learn.begin()],
-      ['blocks-sensor', '/example/alarm', {}, () => document.querySelector('.blk.g-sound .bicon').click()],
+      ['blocks-sensor', '/example/alarm', { width: 1720 }, () => document.querySelector('.blk.g-sound .bicon').click()],
       ['blocks-code', '/example/scanner', { dark: true }, () => document.querySelector('.blk.g-code .bicon').click()],
       ['blocks-phone', '/example/alarm', { width: 390, height: 844, touch: true }, () => {}]
     ];
